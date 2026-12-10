@@ -31,7 +31,7 @@ beginnt nach einem einstellbaren Abstand von vorn.
 - **einmal drücken:** Schrift um 180° drehen (bleibt gespeichert)
 - **zweimal schnell drücken (Doppelklick):** Hotspot-Name, ggf. Passwort und IP-Adressen als Lauftext anzeigen. Ein erneuter Doppelklick blendet die Info wieder aus, sonst verschwindet sie nach 30 Sekunden.
 - **5 Sekunden gedrückt halten:** WLAN-Passwort des Hotspots zurücksetzen (Hotspot wieder ohne Passwort).
-  Ab 1 Sekunde zählt das Display 4-3-2-1 herunter, Loslassen vorher bricht ab. Name des Hotspots
+  In den letzten 3 Sekunden zeigt das Display „RESET 3“, „RESET 2“, „RESET 1“, Loslassen vorher bricht ab. Name des Hotspots
   und alle anderen Einstellungen bleiben erhalten.
 
 ### Serielle Konsole (USB, 115200 Baud)

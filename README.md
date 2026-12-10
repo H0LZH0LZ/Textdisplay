@@ -54,7 +54,6 @@ unverändert. `/help` zeigt alle Befehle.
 | `/height 64`, `/width 66`, `/thickness 9`, `/slant 8` | Schriftgeometrie |
 | `/brightness 80`, `/speed 50`, `/gap 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
 | `/flip 1` | Anzeige um 180° drehen |
-| `/bgr 0` | falls Rot und Blau vertauscht erscheinen |
 | `/wifi <SSID> <Passwort>` | mit Heimnetz verbinden (`/wifi` allein: Heimnetz entfernen) |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
 | `/info`, `/reset`, `/restart`, `/help` | Status, Werkseinstellungen, Neustart, Hilfe |

@@ -65,16 +65,15 @@ public:
     { const uint8_t d[] = {0x03, 0x1D, 0x07, 0x06, 0x2E, 0x2C, 0x29, 0x2D,
                            0x2E, 0x2E, 0x37, 0x3F, 0x00, 0x00, 0x02, 0x10};
       command(0xE1, d, 16); }                                         // Gamma -
-    setOrientation(false, true);
+    setOrientation(false);
     command(0x13); delay(10);                  // NORON
     command(0x29); delay(100);                 // DISPON
   }
 
-  // flip: Bild um 180 Grad drehen. bgr: Farbreihenfolge des Panels.
-  void setOrientation(bool flip, bool bgr) {
-    // Querformat: MV|MY bzw. MV|MX, 0x08 = BGR
-    uint8_t madctl = flip ? 0x60 : 0xA0;
-    if (bgr) madctl |= 0x08;
+  // flip: Bild um 180 Grad drehen.
+  void setOrientation(bool flip) {
+    // Querformat: MV|MY bzw. MV|MX, 0x08 = BGR-Farbreihenfolge des Panels
+    uint8_t madctl = (flip ? 0x60 : 0xA0) | 0x08;
     command(0x36, &madctl, 1);
   }
 

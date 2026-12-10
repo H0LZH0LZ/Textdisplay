@@ -37,7 +37,6 @@ struct Config {
   int speed = 50;              // Pixel pro Sekunde
   int gap = 60;                // Pixel Abstand vor Neustart
   bool flip = false;
-  bool bgr = true;             // Farbreihenfolge des Panels (nur per Konsole)
   String ssid, pass;           // Heimnetz (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
 };
@@ -76,7 +75,6 @@ static void loadConfig() {
   cfg.speed  = prefs.getInt("speed", cfg.speed);
   cfg.gap    = prefs.getInt("gap", cfg.gap);
   cfg.flip   = prefs.getBool("flip", cfg.flip);
-  cfg.bgr    = prefs.getBool("bgr", cfg.bgr);
   cfg.ssid   = prefs.getString("ssid", cfg.ssid);
   cfg.pass   = prefs.getString("pass", cfg.pass);
   cfg.apSsid = prefs.getString("apssid", cfg.apSsid);
@@ -99,7 +97,6 @@ static void saveConfig() {
   prefs.putInt("speed", cfg.speed);
   prefs.putInt("gap", cfg.gap);
   prefs.putBool("flip", cfg.flip);
-  prefs.putBool("bgr", cfg.bgr);
   prefs.putString("ssid", cfg.ssid);
   prefs.putString("pass", cfg.pass);
   prefs.putString("apssid", cfg.apSsid);
@@ -131,7 +128,7 @@ static void applyConfig(bool geometryChanged) {
     seg.build(g);
   }
   seg.setColors(cfg.on, cfg.ghost ? cfg.off : cfg.bg, cfg.bg);
-  lcd.setOrientation(cfg.flip, cfg.bgr);
+  lcd.setOrientation(cfg.flip);
   lcd.setBacklight((uint8_t)(cfg.bright * 255 / 100));
   String t = toDisplayText(cfg.text);
   if (t != shownText) { shownText = t; scrollPos = 0; }
@@ -329,7 +326,6 @@ static void printHelp() {
     "  /speed <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
     "  /gap <0-160>          Abstand vor Neustart des Lauftexts (Pixel)\n"
     "  /flip <0|1>           Anzeige um 180 Grad drehen\n"
-    "  /bgr <0|1>            Rot/Blau vertauscht? Dann umschalten\n"
     "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
     "  /info                 Einstellungen und Netzwerk anzeigen\n"
@@ -343,7 +339,7 @@ static void printInfo() {
   Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", (unsigned)cfg.on, (unsigned)cfg.off, (unsigned)cfg.bg, cfg.ghost);
   Serial.printf("Hoehe %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
                 cfg.height, cfg.width, cfg.thick, cfg.slant, cfg.bright);
-  Serial.printf("Tempo %d px/s, Abstand %d px, gedreht %d, bgr %d\n", cfg.speed, cfg.gap, cfg.flip, cfg.bgr);
+  Serial.printf("Tempo %d px/s, Abstand %d px, gedreht %d\n", cfg.speed, cfg.gap, cfg.flip);
   Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
                 cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
   if (cfg.ssid.length())
@@ -408,7 +404,6 @@ static void handleCommand(String line) {
   else if (cmd == "speed" && num) cfg.speed = arg.toInt();
   else if (cmd == "gap" && num) cfg.gap = arg.toInt();
   else if (cmd == "flip" && flag) cfg.flip = arg == "1";
-  else if (cmd == "bgr" && flag) cfg.bgr = arg == "1";
   else if ((cmd == "wifi" || cmd == "hotspot") && !none) {
     int s2 = arg.indexOf(' ');
     String ssid = s2 < 0 ? arg : arg.substring(0, s2);

@@ -50,7 +50,7 @@ unverändert. `/help` zeigt alle Befehle.
 | `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) | max. 200 Zeichen | – |
 | `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text | max. 200 Zeichen | – |
 | `/color <RRGGBB>` | Leuchtfarbe, z. B. `/color FF2000` | Hex-Farbe | `FF3010` |
-| `/off <RRGGBB>` | Farbe der unbeleuchteten Segmente | Hex-Farbe | `2A0804` |
+| `/off <RRGGBB>` | Farbe der unbeleuchteten Segmente | Hex-Farbe | `100301` |
 | `/background <RRGGBB>` | Hintergrundfarbe | Hex-Farbe | `000000` |
 | `/ghost <0\|1>` | unbeleuchtete Segmente anzeigen | 0 / 1 | `1` |
 | `/chars <3\|4\|5>` | so viele Zeichen passen aufs Display (bestimmt die Schriftgröße) | 3 – 5 | `4` |
@@ -60,7 +60,7 @@ unverändert. `/help` zeigt alle Befehle.
 | `/brightness <n>` | Helligkeit in % | 5 – 100 | `80` |
 | `/speed <n>` | Lauftext-Geschwindigkeit in Zeichen pro Sekunde | 1 – 10 | `3` |
 | `/gap <n>` | Leerstellen, bevor der Lauftext neu beginnt | 0 – 10 | `2` |
-| `/flip <0\|1>` | Anzeige um 180° drehen | 0 / 1 | `0` |
+| `/flip <0\|1>` | Anzeige um 180° drehen | 0 / 1 | `1` |
 | `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |
 | `/info` | aktuelle Einstellungen und Netzwerk anzeigen | | |

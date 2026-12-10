@@ -26,7 +26,7 @@
 struct Config {
   String text = DEFAULT_TEXT;
   uint32_t on = 0xFF3010;      // Leuchtfarbe
-  uint32_t off = 0x2A0804;     // unbeleuchtete Segmente
+  uint32_t off = 0x100301;     // unbeleuchtete Segmente
   uint32_t bg = 0x000000;      // Hintergrund
   bool ghost = true;
   int chars = 4;               // so viele Zeichen passen genau aufs Display (3-5)
@@ -36,7 +36,7 @@ struct Config {
   int bright = 80;             // %
   int speed = 3;               // Lauftext: Schritte (Zeichen) pro Sekunde
   int gap = 2;                 // Lauftext: Leerstellen vor dem Neustart
-  bool flip = false;
+  bool flip = true;            // Anzeige um 180 Grad gedreht
   String ssid, pass;           // Heimnetz (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
 };

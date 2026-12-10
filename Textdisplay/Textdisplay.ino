@@ -317,25 +317,25 @@ static void printHelp() {
     "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
     "Befehle beginnen mit / :\n"
     "  /text <Text>          Text setzen, der selbst mit / beginnt\n"
-    "  /farbe <RRGGBB>       Leuchtfarbe (z.B. /farbe FF2000)\n"
-    "  /aus <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
-    "  /hintergrund <RRGGBB> Hintergrundfarbe\n"
+    "  /color <RRGGBB>       Leuchtfarbe (z.B. /color FF2000)\n"
+    "  /off <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
+    "  /background <RRGGBB>  Hintergrundfarbe\n"
     "  /ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
-    "  /hoehe <20-80>        Zeichenhoehe in Pixel\n"
-    "  /breite <30-90>       Zeichenbreite in % der Hoehe\n"
-    "  /staerke <5-20>       Strichstaerke in % der Hoehe\n"
-    "  /schraeg <0-30>       Schraegstellung in %\n"
-    "  /hell <5-100>         Helligkeit in %\n"
-    "  /tempo <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
-    "  /abstand <0-160>      Abstand vor Neustart des Lauftexts (Pixel)\n"
-    "  /drehen <0|1>         Anzeige um 180 Grad drehen\n"
+    "  /height <20-80>       Zeichenhoehe in Pixel\n"
+    "  /width <30-90>        Zeichenbreite in % der Hoehe\n"
+    "  /thickness <5-20>     Strichstaerke in % der Hoehe\n"
+    "  /slant <0-30>         Schraegstellung in %\n"
+    "  /brightness <5-100>   Helligkeit in %\n"
+    "  /speed <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
+    "  /gap <0-160>          Abstand vor Neustart des Lauftexts (Pixel)\n"
+    "  /flip <0|1>           Anzeige um 180 Grad drehen\n"
     "  /bgr <0|1>            Rot/Blau vertauscht? Dann umschalten\n"
-    "  /wlan <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
+    "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
     "  /info                 Einstellungen und Netzwerk anzeigen\n"
     "  /reset                Werkseinstellungen\n"
-    "  /neustart             Controller neu starten\n"
-    "  /hilfe                diese Hilfe"));
+    "  /restart              Controller neu starten\n"
+    "  /help                 diese Hilfe"));
 }
 
 static void printInfo() {
@@ -372,7 +372,7 @@ static void setText(const String &t) {
   Serial.printf("Text gespeichert: %s\n", cfg.text.c_str());
 }
 
-// Zeilen, die mit "/" beginnen, sind Befehle (z.B. "/hell 50").
+// Zeilen, die mit "/" beginnen, sind Befehle (z.B. "/brightness 50").
 // Alles andere wird direkt als neuer Text uebernommen und gespeichert.
 static void handleCommand(String line) {
   line.trim();
@@ -383,33 +383,40 @@ static void handleCommand(String line) {
   String cmd = sp < 0 ? line : line.substring(0, sp);
   String arg = sp < 0 ? "" : line.substring(sp + 1);
   cmd.toLowerCase();
+  // fruehere deutsche Befehlsnamen weiterhin akzeptieren
+  static const char *const ALIAS[][2] = {
+    {"farbe", "color"}, {"aus", "off"}, {"hintergrund", "background"}, {"hoehe", "height"},
+    {"breite", "width"}, {"staerke", "thickness"}, {"schraeg", "slant"}, {"hell", "brightness"},
+    {"tempo", "speed"}, {"abstand", "gap"}, {"drehen", "flip"}, {"wlan", "wifi"},
+    {"neustart", "restart"}, {"hilfe", "help"}};
+  for (auto &a : ALIAS) if (cmd == a[0]) { cmd = a[1]; break; }
   arg.trim();
   bool num = isNumber(arg), col = isColor(arg), none = arg.isEmpty();
   bool flag = arg == "0" || arg == "1";
   bool geo = false;
 
   if (cmd == "text") { setText(arg); return; }
-  else if (cmd == "farbe" && col) cfg.on = parseColor(arg);
-  else if (cmd == "aus" && col) cfg.off = parseColor(arg);
-  else if (cmd == "hintergrund" && col) cfg.bg = parseColor(arg);
+  else if (cmd == "color" && col) cfg.on = parseColor(arg);
+  else if (cmd == "off" && col) cfg.off = parseColor(arg);
+  else if (cmd == "background" && col) cfg.bg = parseColor(arg);
   else if (cmd == "ghost" && flag) cfg.ghost = arg == "1";
-  else if (cmd == "hoehe" && num) { cfg.height = arg.toInt(); geo = true; }
-  else if (cmd == "breite" && num) { cfg.width = arg.toInt(); geo = true; }
-  else if (cmd == "staerke" && num) { cfg.thick = arg.toInt(); geo = true; }
-  else if (cmd == "schraeg" && num) { cfg.slant = arg.toInt(); geo = true; }
-  else if (cmd == "hell" && num) cfg.bright = arg.toInt();
-  else if (cmd == "tempo" && num) cfg.speed = arg.toInt();
-  else if (cmd == "abstand" && num) cfg.gap = arg.toInt();
-  else if (cmd == "drehen" && flag) cfg.flip = arg == "1";
+  else if (cmd == "height" && num) { cfg.height = arg.toInt(); geo = true; }
+  else if (cmd == "width" && num) { cfg.width = arg.toInt(); geo = true; }
+  else if (cmd == "thickness" && num) { cfg.thick = arg.toInt(); geo = true; }
+  else if (cmd == "slant" && num) { cfg.slant = arg.toInt(); geo = true; }
+  else if (cmd == "brightness" && num) cfg.bright = arg.toInt();
+  else if (cmd == "speed" && num) cfg.speed = arg.toInt();
+  else if (cmd == "gap" && num) cfg.gap = arg.toInt();
+  else if (cmd == "flip" && flag) cfg.flip = arg == "1";
   else if (cmd == "bgr" && flag) cfg.bgr = arg == "1";
-  else if ((cmd == "wlan" || cmd == "hotspot") && !none) {
+  else if ((cmd == "wifi" || cmd == "hotspot") && !none) {
     int s2 = arg.indexOf(' ');
     String ssid = s2 < 0 ? arg : arg.substring(0, s2);
     String pw = s2 < 0 ? "" : arg.substring(s2 + 1);
-    if (cmd == "wlan") { cfg.ssid = ssid; cfg.pass = pw; }
+    if (cmd == "wifi") { cfg.ssid = ssid; cfg.pass = pw; }
     else {
       if (pw.length() && pw.length() < 8) {
-        Serial.println("Fehler: hotspot <SSID> [Passwort mit min. 8 Zeichen]");
+        Serial.println("Fehler: /hotspot <SSID> [Passwort mit min. 8 Zeichen]");
         return;
       }
       cfg.apSsid = ssid; cfg.apPass = pw;
@@ -419,7 +426,7 @@ static void handleCommand(String line) {
     delay(300);
     ESP.restart();
   }
-  else if (cmd == "wlan" && none) {          // "wlan" allein: Heimnetz trennen
+  else if (cmd == "wifi" && none) {          // "/wifi" allein: Heimnetz trennen
     cfg.ssid = ""; cfg.pass = "";
     saveConfig();
     Serial.println("Heimnetz entfernt, starte neu ...");
@@ -433,10 +440,10 @@ static void handleCommand(String line) {
     delay(300);
     ESP.restart();
   }
-  else if (cmd == "neustart" && none) ESP.restart();
-  else if ((cmd == "hilfe" || cmd == "help" || cmd == "?") && none) { printHelp(); return; }
+  else if (cmd == "restart" && none) ESP.restart();
+  else if ((cmd == "help" || cmd == "?") && none) { printHelp(); return; }
   else {
-    Serial.printf("Unbekannter Befehl oder falsche Angabe: /%s  (/hilfe zeigt alle Befehle)\n", line.c_str());
+    Serial.printf("Unbekannter Befehl oder falsche Angabe: /%s  (/help zeigt alle Befehle)\n", line.c_str());
     return;
   }
 

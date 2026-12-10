@@ -41,23 +41,23 @@ z. B. Arduino Serial Monitor oder `pio device monitor`.
 **Text ändern:** einfach den Text eintippen und Enter drücken, z. B. `Hallo Welt`. Er wird sofort
 angezeigt und gespeichert.
 
-**Befehle beginnen mit `/`**, z. B. `/hell 50`. Groß-/Kleinschreibung ist bei Befehlen egal.
+**Befehle beginnen mit `/`**, z. B. `/brightness 50`. Groß-/Kleinschreibung ist bei Befehlen egal.
 Ein unbekannter Befehl oder eine falsche Angabe ergibt eine Fehlermeldung, der Text bleibt
-unverändert. `/hilfe` zeigt alle Befehle.
+unverändert. `/help` zeigt alle Befehle.
 
 | Eingabe | Wirkung |
 |---|---|
 | `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) |
 | `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text |
-| `/farbe FF2000` / `/aus 2A0804` / `/hintergrund 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
+| `/color FF2000` / `/off 2A0804` / `/background 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
 | `/ghost 0` | unbeleuchtete Segmente ausblenden |
-| `/hoehe 64`, `/breite 66`, `/staerke 9`, `/schraeg 8` | Schriftgeometrie |
-| `/hell 80`, `/tempo 50`, `/abstand 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
-| `/drehen 1` | Anzeige um 180° drehen |
+| `/height 64`, `/width 66`, `/thickness 9`, `/slant 8` | Schriftgeometrie |
+| `/brightness 80`, `/speed 50`, `/gap 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
+| `/flip 1` | Anzeige um 180° drehen |
 | `/bgr 0` | falls Rot und Blau vertauscht erscheinen |
-| `/wlan <SSID> <Passwort>` | mit Heimnetz verbinden (`/wlan` allein: Heimnetz entfernen) |
+| `/wifi <SSID> <Passwort>` | mit Heimnetz verbinden (`/wifi` allein: Heimnetz entfernen) |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
-| `/info`, `/reset`, `/neustart`, `/hilfe` | Status, Werkseinstellungen, Neustart, Hilfe |
+| `/info`, `/reset`, `/restart`, `/help` | Status, Werkseinstellungen, Neustart, Hilfe |
 
 **Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und
 `! " # $ % & ' ( ) * + , - . / < = > ? [ \ ] ^ _ { | }`.

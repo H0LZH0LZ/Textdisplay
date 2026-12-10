@@ -57,7 +57,7 @@ Der Sketch braucht **keine zusätzlichen Bibliotheken**.
 6. Board in den **Download-Modus** bringen, dann **Hochladen** (Pfeil-Symbol).
 7. Nach „Hard resetting…“ einmal **RESET** drücken.
 
-Danach kann man im **Seriellen Monitor** (115200 Baud) Text eintippen oder Befehle eingeben, z. B. `/hilfe`.
+Danach kann man im **Seriellen Monitor** (115200 Baud) Text eintippen oder Befehle eingeben, z. B. `/help`.
 
 ---
 

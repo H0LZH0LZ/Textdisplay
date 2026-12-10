@@ -14,7 +14,8 @@ beginnt nach einem einstellbaren Abstand von vorn.
 
 ### Weboberfläche (empfohlen)
 1. Das Display startet einen eigenen WLAN-Hotspot:
-   **SSID `Textdisplay`**, **Passwort `textdisplay`**.
+   **SSID `Textdisplay`**, **ohne Passwort**. Wer möchte, kann im Abschnitt *WLAN* der
+   Weboberfläche ein Passwort festlegen.
 2. Mit dem Handy verbinden. Die Einstellungsseite öffnet sich meist automatisch (Captive Portal),
    sonst im Browser **http://192.168.4.1** aufrufen.
 3. Dort lassen sich Text, Farben, Zeichengröße, Breite, Strichstärke, Schrägstellung, Helligkeit,
@@ -25,7 +26,7 @@ beginnt nach einem einstellbaren Abstand von vorn.
 
 **BOOT-Taste:**
 - **einmal drücken:** Schrift um 180° drehen (bleibt gespeichert)
-- **zweimal schnell drücken (Doppelklick):** Hotspot-Name, Passwort und IP-Adressen als Lauftext anzeigen. Ein erneuter Doppelklick blendet die Info wieder aus, sonst verschwindet sie nach 30 Sekunden.
+- **zweimal schnell drücken (Doppelklick):** Hotspot-Name, ggf. Passwort und IP-Adressen als Lauftext anzeigen. Ein erneuter Doppelklick blendet die Info wieder aus, sonst verschwindet sie nach 30 Sekunden.
 
 ### Serielle Konsole (USB, 115200 Baud)
 z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt alle):
@@ -40,7 +41,7 @@ z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt a
 | `drehen 1` | Anzeige um 180° drehen |
 | `bgr 0` | falls Rot und Blau vertauscht erscheinen |
 | `wlan <SSID> <Passwort>` | mit Heimnetz verbinden |
-| `hotspot <SSID> <Passwort>` | eigenen Hotspot ändern |
+| `hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
 | `info`, `reset`, `neustart` | Status, Werkseinstellungen, Neustart |
 
 **Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und

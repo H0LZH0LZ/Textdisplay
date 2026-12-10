@@ -65,7 +65,8 @@ small{color:#888}
 <label>Heimnetz SSID</label><input type="text" name="ssid" id="ssid">
 <label>Heimnetz Passwort</label><input type="password" name="pass" placeholder="(unverändert)">
 <label>Eigener Hotspot: Name</label><input type="text" name="apssid" id="apssid">
-<label>Eigener Hotspot: Passwort (min. 8 Zeichen, leer = offen)</label><input type="password" name="appass" placeholder="(unverändert)">
+<div class="chk"><input type="checkbox" id="apopen" name="apopen" value="1"><label for="apopen" style="margin:0">Hotspot ohne Passwort (offen)</label></div>
+<div id="appw"><label>Eigener Hotspot: Passwort (min. 8 Zeichen)</label><input type="password" name="appass" placeholder="(unverändert)"></div>
 <button type="submit" class="sec">WLAN speichern &amp; neu starten</button>
 <div id="wmsg"></div>
 </form>
@@ -77,6 +78,8 @@ const ranges=['height','width','thick','slant','bright','speed','gap'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
 function upd(){ranges.forEach(k=>document.getElementById('v_'+k).textContent=f[k].value)}
 let timer=null;
+function pwVis(){document.getElementById('appw').style.display=w.apopen.checked?'none':''}
+w.apopen.addEventListener('change',pwVis);
 async function send(live){
  const d=new URLSearchParams(new FormData(f));
  d.set('ghost',f.ghost.checked?1:0);d.set('flip',f.flip.checked?1:0);
@@ -93,7 +96,7 @@ fetch('/api/config').then(r=>r.json()).then(c=>{
  f.text.value=c.text;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.off.value=hex(c.off);f.bg.value=hex(c.bg);
  f.ghost.checked=c.ghost;f.flip.checked=c.flip;
- w.ssid.value=c.ssid;w.apssid.value=c.apssid;
+ w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();
  document.getElementById('info').textContent='Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?' · Heimnetz-IP: '+c.staip:'');
  upd();});
 </script></body></html>)HTML";

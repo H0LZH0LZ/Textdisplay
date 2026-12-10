@@ -12,9 +12,8 @@ verbinden. Nach ein paar Sekunden erscheint der Text.
 
 ## 2. Mit dem Handy verbinden
 1. Am Handy die **WLAN-Einstellungen** öffnen.
-2. Das WLAN **`Textdisplay`** auswählen.
-3. Passwort eingeben: **`textdisplay`**
-4. Falls das Handy meldet, dass dieses WLAN „kein Internet“ hat: **trotzdem verbunden bleiben**.
+2. Das WLAN **`Textdisplay`** auswählen. Ein Passwort ist nicht nötig.
+3. Falls das Handy meldet, dass dieses WLAN „kein Internet“ hat: **trotzdem verbunden bleiben**.
 
 ## 3. Einstellungsseite öffnen
 Meist öffnet sich die Einstellungsseite nach dem Verbinden von selbst.
@@ -46,7 +45,7 @@ Funktionen:
 | Drücken | Was passiert |
 |---|---|
 | **einmal** | Die Schrift dreht sich um 180°, falls sie auf dem Kopf steht. |
-| **zweimal schnell** | WLAN-Name, Passwort und Adresse laufen über das Display, falls du sie vergessen hast. |
+| **zweimal schnell** | WLAN-Name und Adresse laufen über das Display, falls du sie vergessen hast. |
 
 Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
 

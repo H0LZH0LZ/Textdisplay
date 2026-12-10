@@ -18,7 +18,7 @@
 
 #define DEFAULT_TEXT    "Hallo Welt"
 #define DEFAULT_AP_SSID "Textdisplay"
-#define DEFAULT_AP_PASS "textdisplay"
+#define DEFAULT_AP_PASS ""          // leer = offener Hotspot ohne Passwort
 #define HOSTNAME        "textdisplay"
 #define BUTTON_PIN      0      // BOOT-Taste
 #define MAX_TEXT_LEN    200
@@ -215,6 +215,7 @@ static void handleGetConfig() {
   j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
   j += "\"gap\":" + String(cfg.gap) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
   j += "\"ssid\":\"" + jsonEscape(cfg.ssid) + "\",\"apssid\":\"" + jsonEscape(cfg.apSsid) + "\",";
+  j += "\"apopen\":" + String(cfg.apPass.isEmpty() ? "true" : "false") + ",";
   j += "\"apip\":\"" + WiFi.softAPIP().toString() + "\",";
   j += "\"staip\":\"" + (WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : String()) + "\"}";
   server.send(200, "application/json", j);
@@ -244,15 +245,21 @@ static void handlePostConfig() {
 
 static void handlePostWifi() {
   String apPass = server.arg("appass");
-  if (apPass.length() > 0 && apPass.length() < 8) {
+  bool apOpen = server.arg("apopen") == "1";
+  if (!apOpen && apPass.length() > 0 && apPass.length() < 8) {
     server.send(400, "text/plain", "Hotspot-Passwort muss mindestens 8 Zeichen haben.");
+    return;
+  }
+  if (!apOpen && apPass.isEmpty() && cfg.apPass.isEmpty()) {
+    server.send(400, "text/plain", "Bitte ein Hotspot-Passwort eingeben oder \"ohne Passwort\" anhaken.");
     return;
   }
   cfg.ssid = server.arg("ssid");
   if (server.arg("pass").length()) cfg.pass = server.arg("pass");
   if (cfg.ssid.isEmpty()) cfg.pass = "";
   if (server.arg("apssid").length()) cfg.apSsid = server.arg("apssid");
-  if (apPass.length()) cfg.apPass = apPass;
+  if (apOpen) cfg.apPass = "";
+  else if (apPass.length()) cfg.apPass = apPass;
   saveConfig();
   server.send(200, "text/plain", "OK");
   restartPending = true;
@@ -304,7 +311,7 @@ static void printHelp() {
     "  drehen <0|1>         Anzeige um 180 Grad drehen\n"
     "  bgr <0|1>            Rot/Blau vertauscht? Dann umschalten\n"
     "  wlan <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
-    "  hotspot <SSID> [PW]  eigenen Hotspot einstellen (PW min. 8 Zeichen)\n"
+    "  hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
     "  info                 Einstellungen und Netzwerk anzeigen\n"
     "  reset                Werkseinstellungen\n"
     "  neustart             Controller neu starten"));

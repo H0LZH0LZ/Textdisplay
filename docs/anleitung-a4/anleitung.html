@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Textdisplay – Kurzanleitung</title>
+<title>Textdisplay – Anleitung</title>
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
@@ -32,14 +32,37 @@ dd { margin: .3mm 0 0; }
 .row2 { display: grid; grid-template-columns: 45mm 1fr; gap: 6mm; align-items: start; }
 ul { margin: 0; padding-left: 4.5mm; }
 li { margin: .6mm 0; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
 table { border-collapse: collapse; width: 100%; font-size: 9pt; }
 td { padding: 1mm 1.5mm 1mm 0; vertical-align: top; border-top: 0.25mm solid #e2d6d2; }
 tr:first-child td { border-top: 0; }
 td.k { font-weight: bold; white-space: nowrap; }
+.box td:nth-child(2), .section > table td:nth-child(2), table.nw td:nth-child(2) { padding-right: 4mm; }
+table.nw td { white-space: nowrap; }
 .foot { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; border-top: 0.4mm solid var(--accent); padding-top: 1.5mm;
   font-size: 8.2pt; color: #444; display: flex; justify-content: space-between; }
-.page { position: relative; }
+.page { position: relative; break-after: page; }
+.back { font-size: 9pt; }
+.back .section { margin-top: 3.2mm; }
+.back hr { margin: 2.5mm 0 3mm; }
+.page:last-child { break-after: auto; }
+.row3 { display: grid; grid-template-columns: 52mm 1fr; gap: 6mm; align-items: center; }
+.charsrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.charsrow figure { margin: 0; }
+.charsrow img { width: 100%; display: block; border-radius: 1.2mm; border: 0.6mm solid #222; }
+.charsrow figcaption { font-size: 8.4pt; text-align: center; margin-top: .8mm; }
+.charsrow figcaption b { color: var(--accent); }
+table.set td { padding: .9mm 2mm .9mm 0; }
+table.set { font-size: 8.6pt; }
+table.set td.k { width: 27mm; }
+table.set td.d { color: #555; white-space: nowrap; text-align: right; padding-right: 0; }
+ol { margin: 0; padding-left: 5mm; }
+ol li { margin: .7mm 0; }
+.cmd { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; white-space: nowrap; }
+table.cmds { font-size: 8.4pt; }
+table.cmds td { padding: .4mm 2mm .4mm 0; }
+.note { color: #555; font-size: 8.5pt; margin: 1.5mm 0 0; }
+.box { background: var(--soft); border-radius: 2mm; padding: 2.4mm 4mm; }
 </style></head>
 <body><div class="page">
 <h1>Textdisplay – Kurzanleitung</h1>
@@ -130,27 +153,125 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
     <p style="margin:1.5mm 0 0">Änderungen an den Reglern werden sofort angezeigt.
       Dauerhaft übernommen werden sie erst mit <b>Speichern</b>.</p>
 
-    <h2 style="margin-top:3.5mm">Hinweise zur Darstellung</h2>
+    <h2 style="margin-top:3.5mm">Gut zu wissen</h2>
     <ul>
-      <li>Die Anzeige verwendet ausschließlich Großbuchstaben.</li>
-      <li>Umlaute werden ausgeschrieben (ä → AE, ö → OE, ü → UE, ß → SS).</li>
-      <li>Emojis und die Zeichen : ; @ ~ werden nicht angezeigt und entfallen.</li>
-      <li>Maximal 200 Zeichen. Der Text bleibt auch ohne Strom gespeichert.</li>
-      <li>Nach dem Einstellen das Gerät wieder mit dem gewohnten WLAN verbinden.</li>
+      <li>Die Anzeige zeigt nur Großbuchstaben; Umlaute werden ausgeschrieben (ä → AE).</li>
+      <li>Nach dem Einstellen das Handy wieder mit dem gewohnten WLAN verbinden.</li>
     </ul>
+    <p style="margin:2.5mm 0 0;color:#555">Alle Einstellungen im Detail, Heimnetz, Passwort und
+      weitere Hilfe stehen auf der <b>Rückseite</b>.</p>
   </div>
 </div>
 
 <div class="section" style="background:var(--soft);border-radius:2mm;padding:2.4mm 4mm">
   <h2>Fehlerbehebung</h2>
-  <table>
+  <table class="nw">
     <tr><td class="k">WLAN nicht sichtbar</td><td>Strom kurz trennen, 10 s warten.</td>
-        <td class="k">Text auf dem Kopf</td><td>BOOT-Taste einmal drücken.</td></tr>
-    <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten ausschalten, Adresse erneut eingeben.</td>
-        <td class="k">Passwort vergessen</td><td>BOOT-Taste 5 Sekunden halten.</td></tr>
+        <td class="k">Text auf dem Kopf</td><td>BOOT-Taste 1× drücken.</td></tr>
+    <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten aus, Adresse neu eingeben.</td>
+        <td class="k">Passwort vergessen</td><td>BOOT-Taste 5 s halten.</td></tr>
   </table>
-</div>
 </div>
 
 <div class="foot"><span>WLAN: <b>Textdisplay</b></span><span>Passwort: keins (Standard)</span><span>Adresse: <b>192.168.4.1</b></span></div>
-</div></body></html>
+</div>
+
+<!-- ============================== Rückseite ============================== -->
+<div class="page back">
+<h1>Textdisplay – Einstellungen und Hilfe</h1>
+<hr>
+
+<div class="row3">
+  <div>
+    <h2>Schriftgröße</h2>
+    <p style="margin:0">Unter <b>Zeichen auf dem Display</b> wird festgelegt, wie viele Zeichen gleichzeitig
+      zu sehen sind. Weniger Zeichen ergeben eine größere Schrift; längere Texte laufen durch.</p>
+  </div>
+  <div class="charsrow">
+    <figure><img src="chars3.png" alt="3 Zeichen"><figcaption><b>3</b> – sehr groß</figcaption></figure>
+    <figure><img src="chars4.png" alt="4 Zeichen"><figcaption><b>4</b> – Standard</figcaption></figure>
+    <figure><img src="chars5.png" alt="5 Zeichen"><figcaption><b>5</b> – mehr Text</figcaption></figure>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Alle Einstellungen der Seite</h2>
+  <div class="cols"><table class="set"><tr><td class="k">Zeichen</td><td>3, 4 oder 5 Zeichen</td><td class="d">4</td></tr><tr><td class="k">Leuchtfarbe</td><td>leuchtende Segmente</td><td class="d">rot</td></tr><tr><td class="k">Unbeleuchtet</td><td>ausgeschaltete Segmente</td><td class="d">dunkelrot</td></tr><tr><td class="k">Unbel. anzeigen</td><td>Segmente schwach zeigen</td><td class="d">an</td></tr><tr><td class="k">Hintergrund</td><td>freie Fläche</td><td class="d">schwarz</td></tr><tr><td class="k">Zeichenbreite</td><td>schmal bis breit</td><td class="d">66</td></tr></table><table class="set"><tr><td class="k">Strichstärke</td><td>dünn bis kräftig</td><td class="d">9</td></tr><tr><td class="k">Schrägstellung</td><td>0 = senkrecht</td><td class="d">8</td></tr><tr><td class="k">Helligkeit</td><td>Leuchtstärke</td><td class="d">80 %</td></tr><tr><td class="k">Geschwindigkeit</td><td>Tempo des Lauftexts</td><td class="d">50</td></tr><tr><td class="k">Abstand</td><td>Lücke vor Neustart</td><td class="d">60</td></tr><tr><td class="k">Drehen</td><td>Anzeige um 180°</td><td class="d">aus</td></tr></table></div>
+  <p class="note">Rechts steht jeweils der Standardwert. Änderungen sind sofort zu sehen und bleiben nach <b>Speichern</b> erhalten.</p>
+</div>
+
+<div class="cols section">
+  <div>
+    <h2>Mit dem Heimnetz verbinden (optional)</h2>
+    <ol>
+      <li>Einstellungsseite öffnen (Vorderseite, Schritte 1–3).</li>
+      <li>Unter <b>WLAN</b> Name und Passwort des Heimnetzes eintragen.</li>
+      <li><b>WLAN speichern &amp; neu starten</b> antippen.</li>
+      <li>Handy zurück ins Heimnetz, <span class="mono">textdisplay.local</span> aufrufen.</li>
+    </ol>
+    <p class="note">Klappt die Adresse nicht (häufig bei Android): BOOT-Taste 2× drücken, das Display
+      zeigt die Heimnetz-IP. Der eigene Hotspot bleibt zusätzlich erhalten.</p>
+  </div>
+  <div>
+    <h2>Hotspot-Passwort</h2>
+    <ul>
+      <li><b>Festlegen:</b> unter WLAN „Hotspot ohne Passwort“ abwählen, Passwort (mind. 8 Zeichen)
+        eingeben, speichern, mit dem Passwort neu verbinden.</li>
+      <li><b>Entfernen:</b> Haken „Hotspot ohne Passwort“ setzen, speichern.</li>
+      <li><b>Vergessen:</b> BOOT-Taste 5 s halten, bis 3 – 2 – 1 abgelaufen ist.</li>
+    </ul>
+    <p class="note">Dort lässt sich auch der Name des Hotspots ändern.</p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Welche Zeichen gehen?</h2>
+  <p style="margin:0">Buchstaben (immer groß), Ziffern und die meisten Satzzeichen. Umlaute werden ausgeschrieben
+    (ä → AE, ö → OE, ü → UE, ß → SS), Akzente entfallen (é → E). Emojis und : ; @ ~ werden weggelassen.
+    Höchstens 200 Zeichen; der Text bleibt auch ohne Strom gespeichert.</p>
+</div>
+
+<div class="section box">
+  <h2>Hilfe bei Problemen</h2>
+  <table>
+    <tr><td class="k">WLAN nicht sichtbar</td><td>Strom kurz trennen.</td>
+        <td class="k">Display dunkel</td><td>Kabel und Netzteil prüfen.</td></tr>
+    <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten aus, <span class="mono">192.168.4.1</span></td>
+        <td class="k">Zeichen fehlen</td><td>nicht darstellbar (s. oben)</td></tr>
+    <tr><td class="k">Text auf dem Kopf</td><td>BOOT-Taste 1× drücken.</td>
+        <td class="k">Passwort vergessen</td><td>BOOT-Taste 5 s halten.</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Für Technikinteressierte: USB-Konsole</h2>
+  <p style="margin:0 0 1mm">USB am Computer, serieller Monitor mit 115200 Baud. Text ohne <span class="cmd">/</span> wird angezeigt, Befehle beginnen mit <span class="cmd">/</span>.</p>
+  <div class="cols" style="gap:5mm">
+    <table class="cmds">
+      <tr><td class="cmd">/text &lt;Text&gt;</td><td>Text, der mit / beginnt</td></tr>
+      <tr><td class="cmd">/color RRGGBB</td><td>Leuchtfarbe (FF3010)</td></tr>
+      <tr><td class="cmd">/off RRGGBB</td><td>unbeleuchtet (2A0804)</td></tr>
+      <tr><td class="cmd">/background RRGGBB</td><td>Hintergrund (000000)</td></tr>
+      <tr><td class="cmd">/ghost 0|1</td><td>Unbeleuchtete zeigen (1)</td></tr>
+      <tr><td class="cmd">/chars 3|4|5</td><td>Zeichen auf dem Display (4)</td></tr>
+      <tr><td class="cmd">/width 30–90</td><td>Zeichenbreite (66)</td></tr>
+      <tr><td class="cmd">/thickness 5–20</td><td>Strichstärke (9)</td></tr>
+      <tr><td class="cmd">/slant 0–30</td><td>Schrägstellung (8)</td></tr>
+    </table>
+    <table class="cmds">
+      <tr><td class="cmd">/brightness 5–100</td><td>Helligkeit (80)</td></tr>
+      <tr><td class="cmd">/speed 5–200</td><td>Lauftext-Tempo (50)</td></tr>
+      <tr><td class="cmd">/gap 0–160</td><td>Abstand Lauftext (60)</td></tr>
+      <tr><td class="cmd">/flip 0|1</td><td>um 180° drehen (0)</td></tr>
+      <tr><td class="cmd">/wifi SSID [PW]</td><td>Heimnetz (ohne SSID: entfernen)</td></tr>
+      <tr><td class="cmd">/hotspot SSID [PW]</td><td>Hotspot (PW min. 8 Zeichen)</td></tr>
+      <tr><td class="cmd">/info</td><td>Einstellungen anzeigen</td></tr>
+      <tr><td class="cmd">/reset · /restart</td><td>Werkseinstellung · Neustart</td></tr>
+      <tr><td class="cmd">/help</td><td>alle Befehle anzeigen</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="foot"><span>Textdisplay · Rückseite</span><span>Heimnetz: <b>textdisplay.local</b></span><span>Hotspot: <b>192.168.4.1</b></span></div>
+</div>
+</body></html>

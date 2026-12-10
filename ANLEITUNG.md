@@ -1,6 +1,6 @@
 # Anleitung: Text auf dem Display ändern
 
-> Zum Ausdrucken gibt es diese Anleitung auch als **eine DIN-A4-Seite mit Bildern**: [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf)
+> Zum Ausdrucken gibt es diese Anleitung auch als **DIN-A4-Blatt mit Bildern** (Vorder- und Rückseite, beidseitig drucken): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf)
 
 Das kleine Display zeigt einen Text als Leuchtschrift an. Ist der Text zu lang, läuft er
 von rechts nach links durch. Den Text kannst du ganz einfach mit dem Handy ändern. Eine App

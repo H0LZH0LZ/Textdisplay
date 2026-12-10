@@ -9,7 +9,7 @@ WLAN-Namen und die Adresse der Einstellungsseite an.
 ![Vorschau](vorschau.png)
 
 > **Nur den Text ändern?** Dafür gibt es die einfache Schritt-für-Schritt-[ANLEITUNG](ANLEITUNG.md)
-> und eine **Kurzanleitung zum Ausdrucken** (eine DIN-A4-Seite mit Bildern): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf).
+> und eine **Kurzanleitung zum Ausdrucken** (ein DIN-A4-Blatt, beidseitig, mit Bildern): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf).
 
 ## Bedienung
 
@@ -45,19 +45,31 @@ angezeigt und gespeichert.
 Ein unbekannter Befehl oder eine falsche Angabe ergibt eine Fehlermeldung, der Text bleibt
 unverändert. `/help` zeigt alle Befehle.
 
-| Eingabe | Wirkung |
-|---|---|
-| `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) |
-| `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text |
-| `/color FF2000` / `/off 2A0804` / `/background 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
-| `/ghost 0` | unbeleuchtete Segmente ausblenden |
-| `/chars 4` | wie viele Zeichen aufs Display passen (3, 4 oder 5; bestimmt die Schriftgröße) |
-| `/width 66`, `/thickness 9`, `/slant 8` | Schriftform (Breite, Strichstärke, Schrägstellung) |
-| `/brightness 80`, `/speed 50`, `/gap 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
-| `/flip 1` | Anzeige um 180° drehen |
-| `/wifi <SSID> <Passwort>` | mit Heimnetz verbinden (`/wifi` allein: Heimnetz entfernen) |
-| `/hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
-| `/info`, `/reset`, `/restart`, `/help` | Status, Werkseinstellungen, Neustart, Hilfe |
+| Eingabe | Wirkung | Werte | Standard |
+|---|---|---|---|
+| `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) | max. 200 Zeichen | – |
+| `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text | max. 200 Zeichen | – |
+| `/color <RRGGBB>` | Leuchtfarbe, z. B. `/color FF2000` | Hex-Farbe | `FF3010` |
+| `/off <RRGGBB>` | Farbe der unbeleuchteten Segmente | Hex-Farbe | `2A0804` |
+| `/background <RRGGBB>` | Hintergrundfarbe | Hex-Farbe | `000000` |
+| `/ghost <0\|1>` | unbeleuchtete Segmente anzeigen | 0 / 1 | `1` |
+| `/chars <3\|4\|5>` | so viele Zeichen passen aufs Display (bestimmt die Schriftgröße) | 3 – 5 | `4` |
+| `/width <n>` | Zeichenbreite in % der Höhe | 30 – 90 | `66` |
+| `/thickness <n>` | Strichstärke in % der Höhe | 5 – 20 | `9` |
+| `/slant <n>` | Schrägstellung in % | 0 – 30 | `8` |
+| `/brightness <n>` | Helligkeit in % | 5 – 100 | `80` |
+| `/speed <n>` | Lauftext-Geschwindigkeit in Pixel/s | 5 – 200 | `50` |
+| `/gap <n>` | Abstand in Pixeln, bevor der Lauftext neu beginnt | 0 – 160 | `60` |
+| `/flip <0\|1>` | Anzeige um 180° drehen | 0 / 1 | `0` |
+| `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
+| `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |
+| `/info` | aktuelle Einstellungen und Netzwerk anzeigen | | |
+| `/reset` | Werkseinstellungen, danach Neustart | | |
+| `/restart` | Controller neu starten | | |
+| `/help` oder `/?` | alle Befehle anzeigen | | |
+
+Zahlen außerhalb des Bereichs werden auf den nächsten erlaubten Wert gesetzt. Alle Änderungen
+werden sofort angezeigt und gespeichert.
 
 **Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und
 `! " # $ % & ' ( ) * + , - . / < = > ? [ \ ] ^ _ { | }`.
@@ -98,6 +110,6 @@ Nach dem Flashen einmal **RESET** drücken.
 - `Textdisplay/webpage.h`: Weboberfläche
 - `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin`
 - `web/`: Flash-Webseite (ESP Web Tools)
-- `docs/Anleitung-A4.pdf`: Kurzanleitung zum Ausdrucken (Quelle: `docs/anleitung-a4/anleitung.html`,
+- `docs/Anleitung-A4.pdf`: Anleitung zum Ausdrucken (2 Seiten, beidseitig) (Quelle: `docs/anleitung-a4/anleitung.html`,
   im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
 - `.github/workflows/firmware.yml`: automatischer Build und Release

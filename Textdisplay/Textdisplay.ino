@@ -395,6 +395,52 @@ static void pollSerial() {
   }
 }
 
+// ---------------------------------------------------------------- BOOT-Taste
+// Einfacher Klick: Anzeige um 180 Grad drehen (wird gespeichert).
+// Doppelklick: WLAN-Informationen als Lauftext ein-/ausblenden.
+
+#define DEBOUNCE_MS     30
+#define DOUBLECLICK_MS  400
+
+static void onSingleClick() {
+  cfg.flip = !cfg.flip;
+  applyConfig(false);
+  saveConfig();
+  Serial.printf("Taste: Anzeige gedreht (%d)\n", cfg.flip);
+}
+
+static void onDoubleClick() {
+  if (overlayUntil) {                     // Info laeuft schon -> ausblenden
+    overlayUntil = 0;
+    scrollPos = 0;
+  } else {
+    showOverlay(networkInfo(), 30000);
+  }
+  Serial.println("Taste: WLAN-Info");
+}
+
+static void pollButton() {
+  static bool stable = false, lastRaw = false;
+  static uint32_t lastChange = 0, firstRelease = 0;
+  static uint8_t clicks = 0;
+  uint32_t now = millis();
+
+  bool raw = digitalRead(BUTTON_PIN) == LOW;
+  if (raw != lastRaw) { lastRaw = raw; lastChange = now; }
+  if (now - lastChange >= DEBOUNCE_MS && raw != stable) {
+    stable = raw;
+    if (!stable) {                        // Taste losgelassen = ein Klick
+      clicks++;
+      firstRelease = now;
+      if (clicks >= 2) { clicks = 0; onDoubleClick(); }
+    }
+  }
+  if (clicks == 1 && !stable && now - firstRelease > DOUBLECLICK_MS) {
+    clicks = 0;
+    onSingleClick();
+  }
+}
+
 // ---------------------------------------------------------------- Hauptprogramm
 
 void setup() {
@@ -416,11 +462,7 @@ void loop() {
   server.handleClient();
   pollSerial();
 
-  // BOOT-Taste: WLAN-Daten als Lauftext anzeigen
-  static bool btnPrev = false;
-  bool btn = digitalRead(BUTTON_PIN) == LOW;
-  if (btn && !btnPrev) showOverlay(networkInfo(), 25000);
-  btnPrev = btn;
+  pollButton();
 
   if (restartPending && millis() > restartAt) ESP.restart();
 

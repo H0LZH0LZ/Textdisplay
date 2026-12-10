@@ -20,7 +20,9 @@ beginnt nach einem einstellbaren Abstand von vorn.
 4. Optional kann im Abschnitt *WLAN* ein Heimnetz eingetragen werden. Das Display ist dann
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
 
-**BOOT-Taste drücken:** zeigt Hotspot-Name, Passwort und IP-Adressen als Lauftext.
+**BOOT-Taste:**
+- **einmal drücken:** Schrift um 180° drehen (bleibt gespeichert)
+- **zweimal schnell drücken (Doppelklick):** Hotspot-Name, Passwort und IP-Adressen als Lauftext anzeigen. Ein erneuter Doppelklick blendet die Info wieder aus, sonst verschwindet sie nach 30 Sekunden.
 
 ### Serielle Konsole (USB, 115200 Baud)
 z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt alle):

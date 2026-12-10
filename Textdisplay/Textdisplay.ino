@@ -312,7 +312,7 @@ static void printHelp() {
 
 static void printInfo() {
   Serial.printf("Text: %s\n", cfg.text.c_str());
-  Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", cfg.on, cfg.off, cfg.bg, cfg.ghost);
+  Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", (unsigned)cfg.on, (unsigned)cfg.off, (unsigned)cfg.bg, cfg.ghost);
   Serial.printf("Hoehe %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
                 cfg.height, cfg.width, cfg.thick, cfg.slant, cfg.bright);
   Serial.printf("Tempo %d px/s, Abstand %d px, gedreht %d, bgr %d\n", cfg.speed, cfg.gap, cfg.flip, cfg.bgr);

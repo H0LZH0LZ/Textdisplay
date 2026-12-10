@@ -5,7 +5,7 @@
 #include <Arduino.h>
 #include <SPI.h>
 
-// Pinbelegung laut Waveshare-Schaltplan / CircuitPython-Boarddefinition
+// Pinbelegung, Offsets und MADCTL geprueft gegen Waveshare-Schaltplan und -Democode (LCD096.cpp)
 #define LCD_PIN_SCK   10
 #define LCD_PIN_MOSI  11
 #define LCD_PIN_CS     9

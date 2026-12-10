@@ -57,13 +57,13 @@ static const uint32_t SEG_FONT[95] = {
   S_A1 | S_A2 | S_B | S_C,                          // '7'
   S_A1 | S_A2 | S_B | S_C | S_D1 | S_D2 | S_E | S_F | S_G1 | S_G2, // '8'
   S_A1 | S_A2 | S_B | S_C | S_D1 | S_D2 | S_F | S_G1 | S_G2,  // '9'
-  S_I | S_L,                                    // ':'
-  S_I | S_M,                                    // ';'
+  0,                                        // ':'  (nicht darstellbar)
+  0,                                        // ';'  (nicht darstellbar)
   S_J | S_K,                                    // '<'
   S_G1 | S_G2 | S_D1 | S_D2,                        // '='
   S_H | S_M,                                    // '>'
   S_A1 | S_A2 | S_B | S_G2 | S_L | S_DP,                // '?'
-  S_A1 | S_A2 | S_B | S_C | S_D1 | S_D2 | S_E | S_F | S_G2 | S_I, // '@'
+  0,                                        // '@'  (nicht darstellbar)
   S_A1 | S_A2 | S_B | S_C | S_E | S_F | S_G1 | S_G2,        // 'A'
   S_A1 | S_A2 | S_B | S_C | S_D1 | S_D2 | S_G2 | S_I | S_L,   // 'B'
   S_A1 | S_A2 | S_F | S_E | S_D1 | S_D2,                // 'C'
@@ -101,7 +101,7 @@ static const uint32_t SEG_FONT[95] = {
   S_A2 | S_I | S_L | S_D2 | S_G1,                     // '{'
   S_I | S_L,                                    // '|'
   S_A1 | S_I | S_L | S_D1 | S_G2,                     // '}'
-  S_G1 | S_G2,                                  // '~'
+  0,                                        // '~'  (nicht darstellbar)
 };
 
 static inline uint32_t segPattern(char c) {
@@ -110,14 +110,24 @@ static inline uint32_t segPattern(char c) {
   return SEG_FONT[c - 32];
 }
 
+// true, wenn das (ASCII-)Zeichen eine Darstellung in der 16-Segment-Schrift hat
+static inline bool segDisplayable(char c) {
+  if (c == ' ') return true;
+  if (c < 32 || c > 126) return false;
+  return segPattern(c) != 0;
+}
+
 // Wandelt UTF-8-Text in darstellbare ASCII-Zeichen um (Umlaute -> AE/OE/UE, ss).
+// Zeichen ohne Darstellung (Emojis, Akzente, ':' usw.) werden entfernt,
+// dabei entstehende doppelte Leerzeichen zusammengefasst.
 static String toDisplayText(const String &in) {
-  String out;
+  String raw;
   const uint8_t *s = (const uint8_t *)in.c_str();
   while (*s) {
     uint8_t ch = *s;
     if (ch < 0x80) {
-      out += (ch >= 32) ? (char)ch : ' ';
+      char c = (ch < 32) ? ' ' : (char)ch;     // Tab/Zeilenumbruch -> Leerzeichen
+      if (segDisplayable(c)) raw += c;
       s++;
       continue;
     }
@@ -129,15 +139,30 @@ static String toDisplayText(const String &in) {
     s++;
     for (int i = 0; i < len && (*s & 0xC0) == 0x80; i++, s++) cp = (cp << 6) | (*s & 0x3F);
     switch (cp) {
-      case 0xC4: case 0xE4: out += "AE"; break;
-      case 0xD6: case 0xF6: out += "OE"; break;
-      case 0xDC: case 0xFC: out += "UE"; break;
-      case 0xDF: out += "SS"; break;
-      case 0x20AC: out += "EUR"; break;
-      case 0xB0: out += "'"; break;
-      default: out += '?'; break;
+      case 0xC4: case 0xE4: raw += "AE"; break;
+      case 0xD6: case 0xF6: raw += "OE"; break;
+      case 0xDC: case 0xFC: raw += "UE"; break;
+      case 0xDF: raw += "SS"; break;
+      case 0x20AC: raw += "EUR"; break;
+      case 0xA0: raw += ' '; break;            // geschuetztes Leerzeichen
+      default: {
+        // Buchstaben mit Akzent -> Grundbuchstabe (z.B. e mit Akzent -> E)
+        static const char latin1[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTSAAAAAAACEEEEIIIIDNOOOOO/OUUUUYTY";
+        if (cp >= 0xC0 && cp <= 0xFF) {
+          char c = latin1[cp - 0xC0];
+          if (c >= 'A' && c <= 'Z') raw += c;
+        }
+        break;                                 // sonst nicht darstellbar -> weglassen
+      }
     }
   }
+  String out;
+  for (size_t i = 0; i < raw.length(); i++) {
+    char c = raw[i];
+    if (c == ' ' && (out.length() == 0 || out[out.length() - 1] == ' ')) continue;
+    out += c;
+  }
+  while (out.length() && out[out.length() - 1] == ' ') out.remove(out.length() - 1);
   return out;
 }
 

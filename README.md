@@ -40,8 +40,12 @@ z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt a
 | `hotspot <SSID> <Passwort>` | eigenen Hotspot ändern |
 | `info`, `reset`, `neustart` | Status, Werkseinstellungen, Neustart |
 
-Umlaute werden als AE/OE/UE dargestellt und ß als SS, weil eine 16-Segment-Anzeige keine Punkte über
-Buchstaben hat. Kleinbuchstaben erscheinen als Großbuchstaben.
+**Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und
+`! " # $ % & ' ( ) * + , - . / < = > ? [ \ ] ^ _ { | }`.
+- Umlaute werden als AE/OE/UE dargestellt, ß als SS und € als EUR, weil eine 16-Segment-Anzeige
+  keine Punkte über Buchstaben hat. Buchstaben mit Akzent erscheinen als Grundbuchstabe (é → E).
+- Alle anderen Zeichen (z. B. Emojis, `:` `;` `@` `~`) werden **aus dem Text entfernt**, dabei
+  entstehende doppelte Leerzeichen werden zusammengefasst.
 
 ## Flashen
 

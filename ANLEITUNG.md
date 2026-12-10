@@ -66,7 +66,7 @@ Funktionen:
 |---|---|
 | **einmal** | Die Schrift dreht sich um 180°, falls sie auf dem Kopf steht. |
 | **zweimal schnell** | WLAN-Name und Adresse (und ggf. das Passwort) laufen über das Display. |
-| **5 Sekunden halten** | Das WLAN-Passwort wird gelöscht, das WLAN `Textdisplay` ist wieder ohne Passwort. In den letzten 3 Sekunden zählt das Display „RESET 3 – 2 – 1“ herunter. Wer vorher loslässt, bricht ab. Text und andere Einstellungen bleiben erhalten. |
+| **5 Sekunden halten** | Das WLAN-Passwort wird gelöscht, das WLAN `Textdisplay` ist wieder ohne Passwort. In den letzten 3 Sekunden zählt das Display 3 – 2 – 1 herunter. Wer vorher loslässt, bricht ab. Text und andere Einstellungen bleiben erhalten. |
 
 Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
 

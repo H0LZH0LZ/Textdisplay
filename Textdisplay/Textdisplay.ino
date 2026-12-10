@@ -46,7 +46,6 @@ static Config cfg;
 static Preferences prefs;
 static ST7735 lcd;
 static Seg16Renderer seg;
-static Seg16Renderer segSmall;   // kleine Schrift fuer den Reset-Countdown
 static WebServer server(80);
 static DNSServer dns;
 static uint16_t fb[LCD_W * LCD_H];
@@ -54,7 +53,7 @@ static uint16_t fb[LCD_W * LCD_H];
 static String shownText;       // bereits umgewandelter Text (nur ASCII)
 static String overlayText;     // temporaerer Text (z.B. WLAN-Info)
 static uint32_t overlayUntil = 0;
-static int countdownSec = 0;    // >0: "RESET n" anzeigen (BOOT-Taste lang gedrueckt)
+static int countdownSec = 0;    // >0: Countdown-Ziffer anzeigen (BOOT-Taste lang gedrueckt)
 static float scrollPos = 0;
 static uint32_t lastFrame = 0;
 static bool restartPending = false;
@@ -130,20 +129,8 @@ static void applyConfig(bool geometryChanged) {
     g.t = max(2.0f, cfg.height * cfg.thick / 100.0f);
     g.slant = cfg.slant / 100.0f;
     seg.build(g);
-
-    // kleine Schrift fuer "RESET 3": feste, gut lesbare Proportionen, so gross wie moeglich
-    SegGeometry k;
-    k.slant = min(g.slant, 0.10f);
-    for (int h = 40; h >= 14; h--) {
-      float w = h * 0.62f, t = max(2.0f, h * 0.10f), sp = max(t * 1.6f, 4.0f);
-      float vis = 6 * roundf(w + sp) + w + sp + h * k.slant;
-      k.h = h; k.w = w; k.t = t;
-      if (vis <= LCD_W - 8) break;
-    }
-    segSmall.build(k);
   }
   seg.setColors(cfg.on, cfg.ghost ? cfg.off : cfg.bg, cfg.bg);
-  segSmall.setColors(cfg.on, cfg.ghost ? cfg.off : cfg.bg, cfg.bg);
   lcd.setOrientation(cfg.flip, cfg.bgr);
   lcd.setBacklight((uint8_t)(cfg.bright * 255 / 100));
   String t = toDisplayText(cfg.text);
@@ -165,13 +152,9 @@ static void renderFrame(float dt) {
   uint16_t bg = seg.background();
   for (int i = 0; i < LCD_W * LCD_H; i++) fb[i] = bg;
 
-  if (countdownSec > 0) {                   // Reset-Countdown, klein und zentriert
-    String c = "RESET " + String(countdownSec);
-    int n = c.length();
-    int w = (n - 1) * segSmall.advance + segSmall.cellW - 1;
-    int x = (LCD_W - w) / 2, y = (LCD_H - segSmall.cellH) / 2;
-    for (int i = 0; i < n; i++)
-      segSmall.drawChar(fb, LCD_W, LCD_H, x + i * segSmall.advance, y, segPattern(c[i]));
+  if (countdownSec > 0) {                   // Reset-Countdown: nur die Ziffer, zentriert
+    int x = (LCD_W - seg.cellW) / 2, y = (LCD_H - seg.cellH) / 2;
+    seg.drawChar(fb, LCD_W, LCD_H, x, y, segPattern('0' + countdownSec));
     lcd.push(fb);
     return;
   }
@@ -431,7 +414,7 @@ static void pollSerial() {
 // Einfacher Klick: Anzeige um 180 Grad drehen (wird gespeichert).
 // Doppelklick:     WLAN-Informationen als Lauftext ein-/ausblenden.
 // Lang halten (5 s): WLAN-Passwort des Hotspots zuruecksetzen (Hotspot wieder offen).
-//                  In den letzten 3 s zeigt das Display "RESET 3", "RESET 2", "RESET 1".
+//                  In den letzten 3 s zeigt das Display "3", "2", "1".
 
 #define DEBOUNCE_MS     30
 #define DOUBLECLICK_MS  400

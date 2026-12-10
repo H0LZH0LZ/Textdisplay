@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Textdisplay – Firmware installieren</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  body { font-family: system-ui, sans-serif; background: #16181d; color: #e8e8e8; margin: 0; padding: 24px; }
+  main { max-width: 620px; margin: auto; }
+  h1 { font-size: 1.6em; }
+  ol li { margin: .5em 0; line-height: 1.45; }
+  .box { background: #23262e; border-radius: 10px; padding: 16px 20px; margin: 20px 0; }
+  esp-web-install-button button[slot="activate"] { font-size: 1.15em; padding: 12px 22px; border: 0;
+    border-radius: 8px; background: #ff5a36; color: #fff; cursor: pointer; }
+  .warn { color: #ffb36b; }
+  code { background: #0e0f12; padding: 1px 5px; border-radius: 4px; }
+  small { color: #999; }
+</style>
+</head>
+<body><main>
+<h1>Textdisplay – Firmware installieren</h1>
+<p>Für das <b>Waveshare ESP32-S2-LCD-0.96</b>. Das Installieren läuft direkt hier im Browser,
+du brauchst keine weitere Software.</p>
+
+<div class="box">
+<b>Vorbereitung: Board in den Download-Modus bringen</b>
+<ol>
+  <li>Board per USB-C-Kabel mit dem Computer verbinden.</li>
+  <li>Die Taste <b>BOOT</b> gedrückt halten.</li>
+  <li>Kurz die Taste <b>RESET</b> drücken.</li>
+  <li><b>BOOT</b> loslassen. Das Display bleibt jetzt dunkel, das ist richtig.</li>
+</ol>
+</div>
+
+<p>
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">Firmware installieren</button>
+  <span slot="unsupported" class="warn">Dein Browser unterstützt das leider nicht. Bitte
+    <b>Chrome</b> oder <b>Edge</b> auf einem Computer verwenden (nicht Firefox/Safari, nicht am Handy).</span>
+  <span slot="not-allowed" class="warn">Das geht nur über eine sichere Verbindung (https).</span>
+</esp-web-install-button>
+</p>
+
+<ol>
+  <li>Auf <b>Firmware installieren</b> klicken und im Fenster den Anschluss auswählen
+    (meist „ESP32-S2“ oder „USB JTAG/serial debug unit“ bzw. „COM…“).</li>
+  <li><b>Install</b> bestätigen. Das Installieren dauert etwa eine Minute.</li>
+  <li>Wenn „Installation complete“ erscheint: einmal <b>RESET</b> drücken.
+    Danach erscheint der Text auf dem Display.</li>
+</ol>
+
+<p><small>Bei der ersten Installation werden alle bisherigen Daten auf dem Board gelöscht.
+Wie man danach den Text ändert, steht in der Anleitung im Repository (<code>ANLEITUNG.md</code>).</small></p>
+<p><small id="ver"></small></p>
+<script>
+fetch('manifest.json').then(r => r.json()).then(m => {
+  document.getElementById('ver').textContent = 'Firmware-Version: ' + m.version;
+}).catch(() => {});
+</script>
+</main></body>
+</html>

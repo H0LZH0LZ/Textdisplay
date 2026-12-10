@@ -1,0 +1,88 @@
+# Baut die Firmware bei jeder Aenderung auf main und stellt sie bereit:
+#  - Release "latest": textdisplay.bin (fuer Web-Flasher) und Textdisplay-Arduino.zip
+#  - optional GitHub Pages: Web-Flasher-Seite (Repository-Variable ENABLE_PAGES = true)
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: firmware
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+
+      - name: PlatformIO installieren
+        run: pip install platformio
+
+      - name: Firmware bauen
+        run: pio run
+
+      - name: Dateien zusammenstellen
+        run: |
+          VERSION="$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}"
+          mkdir -p dist site
+          cp .pio/build/esp32s2-lcd/textdisplay.bin dist/
+          zip -r dist/Textdisplay-Arduino.zip Textdisplay
+          cp web/index.html site/
+          cp dist/textdisplay.bin site/
+          sed "s/\"version\": \"dev\"/\"version\": \"$VERSION\"/" web/manifest.json > site/manifest.json
+          echo "$VERSION" > dist/VERSION
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+      - name: Release "latest" aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(cat dist/VERSION)"
+          NOTES="Automatisch gebaut aus ${GITHUB_SHA::7} ($VERSION).
+
+          - textdisplay.bin: komplette Firmware fuer den Web-Flasher, Adresse 0x0
+          - Textdisplay-Arduino.zip: Sketch-Ordner fuer die Arduino IDE"
+          git tag -f latest
+          git push -f origin latest
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Textdisplay $VERSION" --notes "$NOTES"
+          else
+            gh release create latest --title "Textdisplay $VERSION" --notes "$NOTES" --latest
+          fi
+          gh release upload latest dist/textdisplay.bin dist/Textdisplay-Arduino.zip --clobber
+
+  pages:
+    needs: build
+    if: vars.ENABLE_PAGES == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,11 @@
+{
+  "name": "Textdisplay",
+  "version": "dev",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S2",
+      "parts": [{ "path": "textdisplay.bin", "offset": 0 }]
+    }
+  ]
+}

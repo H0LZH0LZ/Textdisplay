@@ -51,21 +51,16 @@ z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt a
 
 ## Flashen
 
-### PlatformIO
-```
-pio run -t upload
-pio device monitor
-```
+Ausführlich in **[FLASHEN.md](FLASHEN.md)**. Kurz zusammengefasst:
+- **Webbrowser** (Chrome/Edge): `textdisplay.bin` aus **Releases → latest** mit dem
+  [Espressif Web-Flasher](https://espressif.github.io/esptool-js/) an Adresse `0x0` schreiben,
+  oder die Flash-Seite des Projekts nutzen, falls GitHub Pages aktiviert ist.
+- **Arduino IDE:** ZIP herunterladen (Release `Textdisplay-Arduino.zip` oder *Code → Download ZIP*),
+  `Textdisplay/Textdisplay.ino` öffnen, Board **ESP32S2 Dev Module**, *USB CDC On Boot*: **Enabled**.
+- **PlatformIO:** `pio run -t upload`
 
-### Arduino IDE
-- Boardpaket **esp32 by Espressif** installieren
-- Ordner `Textdisplay/` öffnen (`Textdisplay.ino`)
-- Board: **ESP32S2 Dev Module**, *USB CDC On Boot*: **Enabled**, Flash: 4 MB
-- Hochladen
-
-**Beim ersten Flashen** (oder wenn der Upload nicht startet): **BOOT** gedrückt halten, kurz **RESET**
-drücken, dann BOOT loslassen. Das Board ist danach im Download-Modus. Nach dem Upload einmal
-**RESET** drücken.
+**Beim ersten Flashen:** **BOOT** gedrückt halten, kurz **RESET** drücken, dann BOOT loslassen.
+Nach dem Flashen einmal **RESET** drücken.
 
 ## Hardware / Pins
 
@@ -84,3 +79,6 @@ drücken, dann BOOT loslassen. Das Board ist danach im Download-Modus. Nach dem 
 - `Textdisplay/seg16.h`: 16-Segment-Zeichensatz und Renderer mit Kantenglättung
 - `Textdisplay/st7735.h`: schlanker Display-Treiber (ohne externe Bibliotheken)
 - `Textdisplay/webpage.h`: Weboberfläche
+- `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin`
+- `web/`: Flash-Webseite (ESP Web Tools)
+- `.github/workflows/firmware.yml`: automatischer Build und Release

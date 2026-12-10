@@ -35,7 +35,7 @@ struct Config {
   int slant = 8;               // %
   int bright = 80;             // %
   int speed = 3;               // Lauftext: Schritte (Zeichen) pro Sekunde
-  int gap = 2;                 // Lauftext: Leerstellen vor dem Neustart
+  int gap = 3;                 // Lauftext: Leerstellen vor dem Neustart
   bool flip = true;            // Anzeige um 180 Grad gedreht
   String ssid, pass;           // Heimnetz (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
@@ -180,14 +180,13 @@ static void renderFrame(float dt) {
       seg.drawChar(fb, LCD_W, LCD_H, x + i * seg.advance, y0, segPattern(txt[i]));
   } else {
     // Lauftext wie bei echten Segmentanzeigen: feste Zeichenplaetze, der Text
-    // springt zeichenweise weiter. Der Anfang bleibt kurz stehen.
-    const float HOLD = 1.0f;                                   // Sekunden am Anfang
+    // springt zeichenweise weiter, ohne Pause; nach dem Text folgen cfg.gap Leerstellen.
     int L = n + cfg.gap;                                       // Text + Leerstellen
     float period = 1.0f / cfg.speed;
-    float total = HOLD + L * period;
+    float total = L * period;
     scrollPos += dt;
     while (scrollPos >= total) scrollPos -= total;
-    int start = scrollPos < HOLD ? 0 : min(L - 1, (int)((scrollPos - HOLD) / period));
+    int start = min(L - 1, (int)(scrollPos / period));
     int x0 = (LCD_W - seg.textWidth(cfg.chars)) / 2;
     for (int p = 0; p < cfg.chars; p++) {
       int idx = (start + p) % L;

@@ -2,8 +2,8 @@
 
 Firmware für das **Waveshare ESP32-S2-LCD-0.96** (ESP32-S2, 0,96″ IPS-LCD 160×80, ST7735S).
 Sie zeigt einen frei einstellbaren Text im Stil einer **16-Segment-Anzeige**. Der Text wird dauerhaft
-gespeichert. Ist er zu lang für das Display, läuft er als Lauftext durch und beginnt nach einem
-einstellbaren Abstand von vorn. Solange noch kein Text gespeichert ist, zeigt das Display den
+gespeichert. Ist er zu lang für das Display, läuft er wie bei einer echten Segmentanzeige zeichenweise durch und beginnt nach einigen
+einstellbaren Leerstellen von vorn. Solange noch kein Text gespeichert ist, zeigt das Display den
 WLAN-Namen und die Adresse der Einstellungsseite an.
 
 ![Vorschau](vorschau.png)
@@ -58,8 +58,8 @@ unverändert. `/help` zeigt alle Befehle.
 | `/thickness <n>` | Strichstärke in % der Höhe | 5 – 20 | `9` |
 | `/slant <n>` | Schrägstellung in % | 0 – 30 | `8` |
 | `/brightness <n>` | Helligkeit in % | 5 – 100 | `80` |
-| `/speed <n>` | Lauftext-Geschwindigkeit in Pixel/s | 5 – 200 | `50` |
-| `/gap <n>` | Abstand in Pixeln, bevor der Lauftext neu beginnt | 0 – 160 | `60` |
+| `/speed <n>` | Lauftext-Geschwindigkeit in Zeichen pro Sekunde | 1 – 10 | `3` |
+| `/gap <n>` | Leerstellen, bevor der Lauftext neu beginnt | 0 – 10 | `2` |
 | `/flip <0\|1>` | Anzeige um 180° drehen | 0 / 1 | `0` |
 | `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |

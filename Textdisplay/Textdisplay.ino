@@ -34,8 +34,8 @@ struct Config {
   int thick = 9;               // % der Hoehe
   int slant = 8;               // %
   int bright = 80;             // %
-  int speed = 50;              // Pixel pro Sekunde
-  int gap = 60;                // Pixel Abstand vor Neustart
+  int speed = 3;               // Lauftext: Schritte (Zeichen) pro Sekunde
+  int gap = 2;                 // Lauftext: Leerstellen vor dem Neustart
   bool flip = false;
   String ssid, pass;           // Heimnetz (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
@@ -72,8 +72,8 @@ static void loadConfig() {
   cfg.thick  = prefs.getInt("thick", cfg.thick);
   cfg.slant  = prefs.getInt("slant", cfg.slant);
   cfg.bright = prefs.getInt("bright", cfg.bright);
-  cfg.speed  = prefs.getInt("speed", cfg.speed);
-  cfg.gap    = prefs.getInt("gap", cfg.gap);
+  cfg.speed  = prefs.getInt("cps", cfg.speed);
+  cfg.gap    = prefs.getInt("gapc", cfg.gap);
   cfg.flip   = prefs.getBool("flip", cfg.flip);
   cfg.ssid   = prefs.getString("ssid", cfg.ssid);
   cfg.pass   = prefs.getString("pass", cfg.pass);
@@ -94,8 +94,8 @@ static void saveConfig() {
   prefs.putInt("thick", cfg.thick);
   prefs.putInt("slant", cfg.slant);
   prefs.putInt("bright", cfg.bright);
-  prefs.putInt("speed", cfg.speed);
-  prefs.putInt("gap", cfg.gap);
+  prefs.putInt("cps", cfg.speed);
+  prefs.putInt("gapc", cfg.gap);
   prefs.putBool("flip", cfg.flip);
   prefs.putString("ssid", cfg.ssid);
   prefs.putString("pass", cfg.pass);
@@ -110,8 +110,8 @@ static void clampConfig() {
   cfg.thick  = constrain(cfg.thick, 5, 20);
   cfg.slant  = constrain(cfg.slant, 0, 30);
   cfg.bright = constrain(cfg.bright, 5, 100);
-  cfg.speed  = constrain(cfg.speed, 5, 200);
-  cfg.gap    = constrain(cfg.gap, 0, 160);
+  cfg.speed  = constrain(cfg.speed, 1, 10);
+  cfg.gap    = constrain(cfg.gap, 0, 10);
   cfg.on &= 0xFFFFFF; cfg.off &= 0xFFFFFF; cfg.bg &= 0xFFFFFF;
   if (cfg.text.length() > MAX_TEXT_LEN) cfg.text = cfg.text.substring(0, MAX_TEXT_LEN);
 }
@@ -173,26 +173,26 @@ static void renderFrame(float dt) {
 
   int n = txt.length();
   int y0 = (LCD_H - seg.cellH) / 2;
-  int textW = n * seg.advance;                                 // Laenge inkl. Zeichenabstand
-  int visualW = seg.textWidth(n);
-
-  if (visualW <= LCD_W) {
+  if (n <= cfg.chars) {
     // passt komplett aufs Display -> zentriert, kein Lauftext
-    int x = (LCD_W - visualW) / 2;
+    int x = (LCD_W - seg.textWidth(n)) / 2;
     for (int i = 0; i < n; i++)
       seg.drawChar(fb, LCD_W, LCD_H, x + i * seg.advance, y0, segPattern(txt[i]));
   } else {
-    int loopLen = textW + cfg.gap;
-    scrollPos += cfg.speed * dt;
-    while (scrollPos >= loopLen) scrollPos -= loopLen;
-    int base = -(int)scrollPos;
-    for (int rep = 0; rep < 2; rep++) {
-      int ox = base + rep * loopLen;
-      for (int i = 0; i < n; i++) {
-        int x = ox + i * seg.advance;
-        if (x >= LCD_W || x + seg.cellW <= 0) continue;
-        seg.drawChar(fb, LCD_W, LCD_H, x, y0, segPattern(txt[i]));
-      }
+    // Lauftext wie bei echten Segmentanzeigen: feste Zeichenplaetze, der Text
+    // springt zeichenweise weiter. Der Anfang bleibt kurz stehen.
+    const float HOLD = 1.0f;                                   // Sekunden am Anfang
+    int L = n + cfg.gap;                                       // Text + Leerstellen
+    float period = 1.0f / cfg.speed;
+    float total = HOLD + L * period;
+    scrollPos += dt;
+    while (scrollPos >= total) scrollPos -= total;
+    int start = scrollPos < HOLD ? 0 : min(L - 1, (int)((scrollPos - HOLD) / period));
+    int x0 = (LCD_W - seg.textWidth(cfg.chars)) / 2;
+    for (int p = 0; p < cfg.chars; p++) {
+      int idx = (start + p) % L;
+      char c = idx < n ? txt[idx] : ' ';
+      seg.drawChar(fb, LCD_W, LCD_H, x0 + p * seg.advance, y0, segPattern(c));
     }
   }
   lcd.push(fb);
@@ -327,8 +327,8 @@ static void printHelp() {
     "  /thickness <5-20>     Strichstaerke in % der Hoehe\n"
     "  /slant <0-30>         Schraegstellung in %\n"
     "  /brightness <5-100>   Helligkeit in %\n"
-    "  /speed <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
-    "  /gap <0-160>          Abstand vor Neustart des Lauftexts (Pixel)\n"
+    "  /speed <1-10>         Lauftext-Geschwindigkeit (Zeichen/s)\n"
+    "  /gap <0-10>           Leerstellen vor Neustart des Lauftexts\n"
     "  /flip <0|1>           Anzeige um 180 Grad drehen\n"
     "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
@@ -343,7 +343,7 @@ static void printInfo() {
   Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", (unsigned)cfg.on, (unsigned)cfg.off, (unsigned)cfg.bg, cfg.ghost);
   Serial.printf("Zeichen %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
                 cfg.chars, cfg.width, cfg.thick, cfg.slant, cfg.bright);
-  Serial.printf("Tempo %d px/s, Abstand %d px, gedreht %d\n", cfg.speed, cfg.gap, cfg.flip);
+  Serial.printf("Tempo %d Zeichen/s, Abstand %d Leerstellen, gedreht %d\n", cfg.speed, cfg.gap, cfg.flip);
   Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
                 cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
   if (cfg.ssid.length())

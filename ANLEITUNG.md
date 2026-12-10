@@ -3,7 +3,7 @@
 > Zum Ausdrucken gibt es diese Anleitung auch als **DIN-A4-Blatt mit Bildern** (Vorder- und Rückseite, beidseitig drucken): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf)
 
 Das kleine Display zeigt einen Text als Leuchtschrift an. Ist der Text zu lang, läuft er
-von rechts nach links durch. Den Text kannst du ganz einfach mit dem Handy ändern. Eine App
+Zeichen für Zeichen von rechts nach links durch. Den Text kannst du ganz einfach mit dem Handy ändern. Eine App
 brauchst du dafür nicht.
 
 ## 1. Display einschalten
@@ -39,7 +39,7 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Schriftgröße:** wie viele Zeichen gleichzeitig aufs Display passen (3, 4 oder 5)
 - **Schriftform:** Breite, Strichstärke, Schrägstellung
 - **Helligkeit**
-- **Lauftext:** Geschwindigkeit und Abstand, bevor der Text von vorn beginnt
+- **Lauftext:** Geschwindigkeit und Anzahl der Leerstellen, bevor der Text von vorn beginnt
 
 ## WLAN-Passwort (optional)
 **Standardeinstellung: Das WLAN `Textdisplay` hat kein Passwort.** Das ist am einfachsten.

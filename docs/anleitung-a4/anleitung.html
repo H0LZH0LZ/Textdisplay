@@ -45,6 +45,30 @@ table.nw td { white-space: nowrap; }
 .back { font-size: 9pt; }
 .back .section { margin-top: 3.2mm; }
 .back hr { margin: 2.5mm 0 3mm; }
+.front { font-size: 10.4pt; line-height: 1.4; }
+.front .sub { font-size: 10.8pt; }
+.front h1 { font-size: 19pt; }
+.front h2 { font-size: 12pt; }
+.front .hero { grid-template-columns: 90mm 1fr; margin-top: 6mm; gap: 7mm; }
+table.keys { font-size: 10.2pt; }
+table.keys td { padding: 1.2mm 2mm 1.2mm 0; border-top: 0; vertical-align: top; }
+table.keys td.k { color: var(--accent); width: 15mm; }
+table.keys td.n { font-weight: bold; width: 9mm; }
+table.keys tr.sep td { border-top: 0.25mm solid #e2d6d2; }
+.hint { color: #666; font-size: 9.6pt; }
+h2.big { font-size: 13pt !important; margin: 12mm 0 0; }
+.front .steps { margin-top: 4mm; gap: 6mm; grid-template-columns: 1fr 1fr 1fr 1.3fr; }
+.front .step h3 { font-size: 11.5pt; }
+.front .step h3 span { width: 5.8mm; height: 5.8mm; font-size: 9.5pt; }
+.front .frame { font-size: 9.6pt; }
+.front .url { font-size: 11pt; }
+.front .section { margin-top: 12mm; }
+.front .cols { gap: 8mm; grid-template-columns: 1fr 1.05fr; }
+table.fix { font-size: 9.8pt; }
+table.fix td.k { width: 34mm; }
+.front .box h2 { margin-bottom: 1.5mm; }
+table.fix td { padding: 1mm 2mm 1mm 0; }
+.more { margin: 11mm 0 0; padding: 2.5mm 4mm; border: 0.4mm solid var(--accent); border-radius: 2mm; text-align: center; }
 .page:last-child { break-after: auto; }
 .row3 { display: grid; grid-template-columns: 52mm 1fr; gap: 6mm; align-items: center; }
 .charsrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
@@ -64,10 +88,9 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 .note { color: #555; font-size: 8.5pt; margin: 1.5mm 0 0; }
 .box { background: var(--soft); border-radius: 2mm; padding: 2.4mm 4mm; }
 </style></head>
-<body><div class="page">
+<body><div class="page front">
 <h1>Textdisplay – Kurzanleitung</h1>
-<p class="sub">Text und Einstellungen werden mit einem Handy oder Computer über WLAN geändert.
-Eine App oder ein Internetzugang ist nicht erforderlich.</p>
+<p class="sub">Text ändern mit Handy oder Computer – ohne App und ohne Internet.</p>
 <hr>
 
 <div class="hero">
@@ -95,83 +118,66 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
     <text x="235" y="15">Display</text>
   </g>
 </svg>
-  <dl>
-    <dt>USB-C</dt><dd>Strom über USB-Netzteil, Powerbank oder Computer.</dd>
-    <dt>BOOT-Taste</dt><dd>1× drücken: Anzeige um 180° drehen.<br>
-      2× kurz: WLAN-Name und Adresse anzeigen.<br>
-      5 s halten: WLAN-Passwort zurücksetzen. Zum Schluss zählt das
-      Display 3 – 2 – 1; vorher loslassen bricht ab.</dd>
-    <dt>RESET-Taste</dt><dd>Neustart, Einstellungen bleiben erhalten.</dd>
-  </dl>
+  <table class="keys">
+    <tr><td class="k" rowspan="3">BOOT</td><td class="n">1×</td><td>Anzeige um 180° drehen</td></tr>
+    <tr><td class="n">2×</td><td>WLAN-Name und Adresse anzeigen</td></tr>
+    <tr><td class="n">5 s</td><td>WLAN-Passwort zurücksetzen<br><span class="hint">Display zählt 3 – 2 – 1</span></td></tr>
+    <tr class="sep"><td class="k">RESET</td><td></td><td>Neustart, Einstellungen bleiben</td></tr>
+    <tr class="sep"><td class="k">USB-C</td><td></td><td>Strom: Netzteil, Powerbank, PC</td></tr>
+  </table>
 </div>
 
+<h2 class="big">In vier Schritten zum eigenen Text</h2>
 <div class="steps">
   <div class="step">
     <h3><span>1</span>Einschalten</h3>
-    <p>USB-C-Kabel anschließen. Nach wenigen Sekunden erscheint der gespeicherte Text.
-      Längere Texte laufen als Lauftext durch.</p>
-    <p>Gleichzeitig startet das Display ein eigenes WLAN. Ohne gespeicherten Text zeigt es
-      WLAN-Name und Adresse an.</p>
+    <p>USB-C-Kabel einstecken. Das Display zeigt den gespeicherten Text.</p>
+    <p class="hint">Noch kein Text gespeichert? Dann erscheinen WLAN-Name und Adresse.</p>
   </div>
   <div class="step">
-    <h3><span>2</span>WLAN verbinden</h3>
+    <h3><span>2</span>Verbinden</h3>
     <div class="frame">
       <div class="t">Einstellungen › WLAN</div>
       <div class="wifi"><span>Heimnetz</span></div>
       <div class="wifi sel"><span>Textdisplay</span></div>
-      <div style="margin-top:.6mm">Standard: ohne Passwort</div>
     </div>
-    <p>Meldung „Kein Internet“ ignorieren und verbunden bleiben.</p>
-    <p style="color:#555;font-size:8.4pt">Optional: Passwort auf der Einstellungsseite unter <b>WLAN</b> festlegen.</p>
+    <p>Kein Passwort nötig. Hinweis „Kein Internet“ ignorieren.</p>
   </div>
   <div class="step">
     <h3><span>3</span>Seite öffnen</h3>
-    <p>Die Einstellungsseite öffnet sich in der Regel automatisch. Andernfalls im Browser
-      folgende Adresse eingeben:</p>
+    <p>Die Seite öffnet sich meist von selbst. Sonst im Browser eingeben:</p>
     <div class="url mono">192.168.4.1</div>
   </div>
   <div class="step">
     <h3><span>4</span>Text ändern</h3>
     <img class="shot" src="ui_text.png" alt="Textfeld der Einstellungsseite">
-    <p>Text in das Feld eingeben und unten auf <b>Speichern</b> tippen:</p>
+    <p>Text eintippen, dann unten <b>Speichern</b> antippen.</p>
     <img class="shot" src="ui_btn.png" alt="Schaltfläche Speichern">
-    <p>Die Meldung „Gespeichert“ bestätigt die Änderung.</p>
   </div>
 </div>
 
-<div class="section row2">
-  <img class="shot" src="ui_look.png" alt="Schieberegler der Einstellungsseite">
+<div class="cols section">
   <div>
-    <h2>Weitere Einstellungen</h2>
+    <h2>Gut zu wissen</h2>
     <ul>
-      <li><b>Farben:</b> Leuchtfarbe, unbeleuchtete Segmente, Hintergrund</li>
-      <li><b>Schrift:</b> Größe (3, 4 oder 5 Zeichen), Breite, Strichstärke, Schrägstellung</li>
-      <li><b>Helligkeit</b> der Anzeige</li>
-      <li><b>Lauftext:</b> Geschwindigkeit und Abstand bis zum Neustart</li>
-      <li><b>Anzeige um 180° drehen</b></li>
+      <li>Angezeigt werden nur Großbuchstaben. Umlaute werden ausgeschrieben (ä → AE).</li>
+      <li>Lange Texte laufen Zeichen für Zeichen durch.</li>
+      <li>Farbe, Schriftgröße, Helligkeit und Lauftext lassen sich weiter unten auf der Seite einstellen.</li>
+      <li>Danach das Handy wieder mit dem gewohnten WLAN verbinden.</li>
     </ul>
-    <p style="margin:1.5mm 0 0">Änderungen an den Reglern werden sofort angezeigt.
-      Dauerhaft übernommen werden sie erst mit <b>Speichern</b>.</p>
-
-    <h2 style="margin-top:3.5mm">Gut zu wissen</h2>
-    <ul>
-      <li>Die Anzeige zeigt nur Großbuchstaben; Umlaute werden ausgeschrieben (ä → AE).</li>
-      <li>Nach dem Einstellen das Handy wieder mit dem gewohnten WLAN verbinden.</li>
-    </ul>
-    <p style="margin:2.5mm 0 0;color:#555">Alle Einstellungen im Detail, Heimnetz, Passwort und
-      weitere Hilfe stehen auf der <b>Rückseite</b>.</p>
+  </div>
+  <div class="box">
+    <h2>Wenn etwas nicht klappt</h2>
+    <table class="fix">
+      <tr><td class="k">WLAN fehlt</td><td>Strom kurz trennen.</td></tr>
+      <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten aus.</td></tr>
+      <tr><td class="k">Text steht kopf</td><td>BOOT 1× drücken.</td></tr>
+      <tr><td class="k">Passwort vergessen</td><td>BOOT 5 s halten.</td></tr>
+    </table>
   </div>
 </div>
 
-<div class="section" style="background:var(--soft);border-radius:2mm;padding:2.4mm 4mm">
-  <h2>Fehlerbehebung</h2>
-  <table class="nw">
-    <tr><td class="k">WLAN nicht sichtbar</td><td>Strom kurz trennen, 10 s warten.</td>
-        <td class="k">Text auf dem Kopf</td><td>BOOT-Taste 1× drücken.</td></tr>
-    <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten aus, Adresse neu eingeben.</td>
-        <td class="k">Passwort vergessen</td><td>BOOT-Taste 5 s halten.</td></tr>
-  </table>
-</div>
+<p class="more">Alle Einstellungen, Heimnetz, Passwort und weitere Hilfe: <b>Rückseite</b></p>
 
 <div class="foot"><span>WLAN: <b>Textdisplay</b></span><span>Passwort: keins (Standard)</span><span>Adresse: <b>192.168.4.1</b></span></div>
 </div>
@@ -196,7 +202,7 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
 
 <div class="section">
   <h2>Alle Einstellungen der Seite</h2>
-  <div class="cols"><table class="set"><tr><td class="k">Zeichen</td><td>3, 4 oder 5 Zeichen</td><td class="d">4</td></tr><tr><td class="k">Leuchtfarbe</td><td>leuchtende Segmente</td><td class="d">rot</td></tr><tr><td class="k">Unbeleuchtet</td><td>ausgeschaltete Segmente</td><td class="d">dunkelrot</td></tr><tr><td class="k">Unbel. anzeigen</td><td>Segmente schwach zeigen</td><td class="d">an</td></tr><tr><td class="k">Hintergrund</td><td>freie Fläche</td><td class="d">schwarz</td></tr><tr><td class="k">Zeichenbreite</td><td>schmal bis breit</td><td class="d">66</td></tr></table><table class="set"><tr><td class="k">Strichstärke</td><td>dünn bis kräftig</td><td class="d">9</td></tr><tr><td class="k">Schrägstellung</td><td>0 = senkrecht</td><td class="d">8</td></tr><tr><td class="k">Helligkeit</td><td>Leuchtstärke</td><td class="d">80 %</td></tr><tr><td class="k">Geschwindigkeit</td><td>Tempo des Lauftexts</td><td class="d">50</td></tr><tr><td class="k">Abstand</td><td>Lücke vor Neustart</td><td class="d">60</td></tr><tr><td class="k">Drehen</td><td>Anzeige um 180°</td><td class="d">aus</td></tr></table></div>
+  <div class="cols"><table class="set"><tr><td class="k">Zeichen</td><td>3, 4 oder 5 Zeichen</td><td class="d">4</td></tr><tr><td class="k">Leuchtfarbe</td><td>leuchtende Segmente</td><td class="d">rot</td></tr><tr><td class="k">Unbeleuchtet</td><td>ausgeschaltete Segmente</td><td class="d">dunkelrot</td></tr><tr><td class="k">Unbel. anzeigen</td><td>Segmente schwach zeigen</td><td class="d">an</td></tr><tr><td class="k">Hintergrund</td><td>freie Fläche</td><td class="d">schwarz</td></tr><tr><td class="k">Zeichenbreite</td><td>schmal bis breit</td><td class="d">66</td></tr></table><table class="set"><tr><td class="k">Strichstärke</td><td>dünn bis kräftig</td><td class="d">9</td></tr><tr><td class="k">Schrägstellung</td><td>0 = senkrecht</td><td class="d">8</td></tr><tr><td class="k">Helligkeit</td><td>Leuchtstärke</td><td class="d">80 %</td></tr><tr><td class="k">Geschwindigkeit</td><td>Zeichen pro Sekunde</td><td class="d">3</td></tr><tr><td class="k">Leerstellen</td><td>Lücke vor Neustart</td><td class="d">2</td></tr><tr><td class="k">Drehen</td><td>Anzeige um 180°</td><td class="d">aus</td></tr></table></div>
   <p class="note">Rechts steht jeweils der Standardwert. Änderungen sind sofort zu sehen und bleiben nach <b>Speichern</b> erhalten.</p>
 </div>
 
@@ -233,11 +239,11 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
 
 <div class="section box">
   <h2>Hilfe bei Problemen</h2>
-  <table>
+  <table class="nw">
     <tr><td class="k">WLAN nicht sichtbar</td><td>Strom kurz trennen.</td>
-        <td class="k">Display dunkel</td><td>Kabel und Netzteil prüfen.</td></tr>
+        <td class="k">Display dunkel</td><td>Kabel/Netzteil prüfen.</td></tr>
     <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten aus, <span class="mono">192.168.4.1</span></td>
-        <td class="k">Zeichen fehlen</td><td>nicht darstellbar (s. oben)</td></tr>
+        <td class="k">Zeichen fehlen</td><td>nicht darstellbar (s. oben).</td></tr>
     <tr><td class="k">Text auf dem Kopf</td><td>BOOT-Taste 1× drücken.</td>
         <td class="k">Passwort vergessen</td><td>BOOT-Taste 5 s halten.</td></tr>
   </table>
@@ -260,8 +266,8 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
     </table>
     <table class="cmds">
       <tr><td class="cmd">/brightness 5–100</td><td>Helligkeit (80)</td></tr>
-      <tr><td class="cmd">/speed 5–200</td><td>Lauftext-Tempo (50)</td></tr>
-      <tr><td class="cmd">/gap 0–160</td><td>Abstand Lauftext (60)</td></tr>
+      <tr><td class="cmd">/speed 1–10</td><td>Lauftext, Zeichen/s (3)</td></tr>
+      <tr><td class="cmd">/gap 0–10</td><td>Leerstellen Lauftext (2)</td></tr>
       <tr><td class="cmd">/flip 0|1</td><td>um 180° drehen (0)</td></tr>
       <tr><td class="cmd">/wifi SSID [PW]</td><td>Heimnetz (ohne SSID: entfernen)</td></tr>
       <tr><td class="cmd">/hotspot SSID [PW]</td><td>Hotspot (PW min. 8 Zeichen)</td></tr>

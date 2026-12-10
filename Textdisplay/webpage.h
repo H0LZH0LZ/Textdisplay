@@ -55,10 +55,10 @@ small{color:#777}
 <input type="range" name="bright" id="bright" min="5" max="100">
 
 <h2>Lauftext</h2>
-<label>Geschwindigkeit (Pixel/s) <span class="val" id="v_speed"></span></label>
-<input type="range" name="speed" id="speed" min="5" max="200">
-<label>Abstand bis zum Neustart (Pixel) <span class="val" id="v_gap"></span></label>
-<input type="range" name="gap" id="gap" min="0" max="160">
+<label>Geschwindigkeit (Zeichen pro Sekunde) <span class="val" id="v_speed"></span></label>
+<input type="range" name="speed" id="speed" min="1" max="10">
+<label>Leerstellen bis zum Neustart <span class="val" id="v_gap"></span></label>
+<input type="range" name="gap" id="gap" min="0" max="10">
 <div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" style="margin:0">Anzeige um 180° drehen</label></div>
 <button type="submit">Speichern</button>
 <div id="msg"></div>

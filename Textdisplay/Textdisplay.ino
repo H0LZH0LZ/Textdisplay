@@ -16,7 +16,7 @@
 #include "seg16.h"
 #include "webpage.h"
 
-#define DEFAULT_TEXT    "Hallo Welt"
+#define DEFAULT_TEXT    ""          // leer: Display zeigt WLAN-Name und Adresse an
 #define DEFAULT_AP_SSID "Textdisplay"
 #define DEFAULT_AP_PASS ""          // leer = offener Hotspot ohne Passwort
 #define HOSTNAME        "textdisplay"
@@ -145,8 +145,19 @@ static uint32_t parseColor(String s) {
 
 // ---------------------------------------------------------------- Anzeige
 
+static String networkInfo();
+
 static void renderFrame(float dt) {
-  const String &txt = (overlayUntil && millis() < overlayUntil) ? overlayText : shownText;
+  // Ohne gespeicherten Text: WLAN-Name und Adresse als Einrichtungshinweis zeigen
+  static String hint;
+  static uint32_t hintAt = 0;
+  if (shownText.isEmpty() && (hint.isEmpty() || millis() - hintAt > 5000)) {
+    String h = toDisplayText(networkInfo());
+    if (h != hint) { hint = h; scrollPos = 0; }
+    hintAt = millis();
+  }
+  const String &txt = (overlayUntil && millis() < overlayUntil) ? overlayText
+                    : (shownText.isEmpty() ? hint : shownText);
   if (overlayUntil && millis() >= overlayUntil) { overlayUntil = 0; scrollPos = 0; }
 
   uint16_t bg = seg.background();
@@ -303,8 +314,9 @@ static void setupNetwork() {
 
 static void printHelp() {
   Serial.println(F(
-    "\nTextdisplay - Befehle:\n"
-    "  text <Text>          angezeigten Text setzen\n"
+    "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
+    "Befehle (klein schreiben):\n"
+    "  text <Text>          Text setzen, auch wenn er wie ein Befehl beginnt\n"
     "  farbe <RRGGBB>       Leuchtfarbe (z.B. farbe FF2000)\n"
     "  aus <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
     "  hintergrund <RRGGBB> Hintergrundfarbe\n"
@@ -339,37 +351,60 @@ static void printInfo() {
                                                 : "nicht verbunden");
 }
 
+static bool isNumber(const String &s) {
+  if (s.isEmpty()) return false;
+  for (size_t i = 0; i < s.length(); i++) if (!isdigit((uint8_t)s[i])) return false;
+  return true;
+}
+
+static bool isColor(String s) {
+  if (s.startsWith("#")) s = s.substring(1);
+  if (s.length() != 6) return false;
+  for (size_t i = 0; i < s.length(); i++) if (!isxdigit((uint8_t)s[i])) return false;
+  return true;
+}
+
+static void setText(const String &t) {
+  cfg.text = t;
+  applyConfig(false);
+  saveConfig();
+  Serial.printf("Text gespeichert: %s\n", cfg.text.c_str());
+}
+
+// Eine Zeile ist nur dann ein Befehl, wenn das (klein geschriebene) Befehlswort
+// zu den Angaben dahinter passt. Alles andere wird direkt als Text uebernommen.
 static void handleCommand(String line) {
   line.trim();
   if (line.isEmpty()) return;
   int sp = line.indexOf(' ');
   String cmd = sp < 0 ? line : line.substring(0, sp);
   String arg = sp < 0 ? "" : line.substring(sp + 1);
-  cmd.toLowerCase();
-  bool geo = false, ok = true;
+  arg.trim();
+  bool num = isNumber(arg), col = isColor(arg), none = arg.isEmpty();
+  bool flag = arg == "0" || arg == "1";
+  bool geo = false;
 
-  if (cmd == "text") cfg.text = arg;
-  else if (cmd == "farbe") cfg.on = parseColor(arg);
-  else if (cmd == "aus") cfg.off = parseColor(arg);
-  else if (cmd == "hintergrund") cfg.bg = parseColor(arg);
-  else if (cmd == "ghost") cfg.ghost = arg.toInt() != 0;
-  else if (cmd == "hoehe") { cfg.height = arg.toInt(); geo = true; }
-  else if (cmd == "breite") { cfg.width = arg.toInt(); geo = true; }
-  else if (cmd == "staerke") { cfg.thick = arg.toInt(); geo = true; }
-  else if (cmd == "schraeg") { cfg.slant = arg.toInt(); geo = true; }
-  else if (cmd == "hell") cfg.bright = arg.toInt();
-  else if (cmd == "tempo") cfg.speed = arg.toInt();
-  else if (cmd == "abstand") cfg.gap = arg.toInt();
-  else if (cmd == "drehen") cfg.flip = arg.toInt() != 0;
-  else if (cmd == "bgr") cfg.bgr = arg.toInt() != 0;
-  else if (cmd == "wlan" || cmd == "hotspot") {
-    arg.trim();
+  if (cmd == "text") { setText(arg); return; }
+  else if (cmd == "farbe" && col) cfg.on = parseColor(arg);
+  else if (cmd == "aus" && col) cfg.off = parseColor(arg);
+  else if (cmd == "hintergrund" && col) cfg.bg = parseColor(arg);
+  else if (cmd == "ghost" && flag) cfg.ghost = arg == "1";
+  else if (cmd == "hoehe" && num) { cfg.height = arg.toInt(); geo = true; }
+  else if (cmd == "breite" && num) { cfg.width = arg.toInt(); geo = true; }
+  else if (cmd == "staerke" && num) { cfg.thick = arg.toInt(); geo = true; }
+  else if (cmd == "schraeg" && num) { cfg.slant = arg.toInt(); geo = true; }
+  else if (cmd == "hell" && num) cfg.bright = arg.toInt();
+  else if (cmd == "tempo" && num) cfg.speed = arg.toInt();
+  else if (cmd == "abstand" && num) cfg.gap = arg.toInt();
+  else if (cmd == "drehen" && flag) cfg.flip = arg == "1";
+  else if (cmd == "bgr" && flag) cfg.bgr = arg == "1";
+  else if ((cmd == "wlan" || cmd == "hotspot") && !none) {
     int s2 = arg.indexOf(' ');
     String ssid = s2 < 0 ? arg : arg.substring(0, s2);
     String pw = s2 < 0 ? "" : arg.substring(s2 + 1);
     if (cmd == "wlan") { cfg.ssid = ssid; cfg.pass = pw; }
     else {
-      if (ssid.isEmpty() || (pw.length() && pw.length() < 8)) {
+      if (pw.length() && pw.length() < 8) {
         Serial.println("Fehler: hotspot <SSID> [Passwort mit min. 8 Zeichen]");
         return;
       }
@@ -380,18 +415,24 @@ static void handleCommand(String line) {
     delay(300);
     ESP.restart();
   }
-  else if (cmd == "info") { printInfo(); return; }
-  else if (cmd == "reset") {
+  else if (cmd == "wlan" && none) {          // "wlan" allein: Heimnetz trennen
+    cfg.ssid = ""; cfg.pass = "";
+    saveConfig();
+    Serial.println("Heimnetz entfernt, starte neu ...");
+    delay(300);
+    ESP.restart();
+  }
+  else if (cmd == "info" && none) { printInfo(); return; }
+  else if (cmd == "reset" && none) {
     prefs.begin("textdisplay", false); prefs.clear(); prefs.end();
     Serial.println("Werkseinstellungen geladen, starte neu ...");
     delay(300);
     ESP.restart();
   }
-  else if (cmd == "neustart") ESP.restart();
-  else if (cmd == "hilfe" || cmd == "help" || cmd == "?") { printHelp(); return; }
-  else ok = false;
+  else if (cmd == "neustart" && none) ESP.restart();
+  else if ((cmd == "hilfe" || cmd == "help" || cmd == "?") && none) { printHelp(); return; }
+  else { setText(line); return; }           // kein Befehl -> ganze Zeile ist der neue Text
 
-  if (!ok) { Serial.println("Unbekannter Befehl. 'hilfe' zeigt alle Befehle."); return; }
   applyConfig(geo);
   saveConfig();
   Serial.println("OK");

@@ -30,7 +30,7 @@ small{color:#777}
 <h1>Textdisplay</h1>
 <form id="f">
 <label for="text">Angezeigter Text</label>
-<input type="text" id="text" name="text" maxlength="200">
+<input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt">
 <small>Zu lange Texte laufen automatisch als Lauftext durch.</small>
 
 <h2>Aussehen</h2>

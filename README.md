@@ -1,9 +1,10 @@
 # Textdisplay
 
 Firmware für das **Waveshare ESP32-S2-LCD-0.96** (ESP32-S2, 0,96″ IPS-LCD 160×80, ST7735S).
-Sie zeigt einen frei einstellbaren Text im Stil einer **16-Segment-Anzeige**. Der Standardtext ist
-**„Hallo Welt“**. Ist der Text zu lang für das Display, läuft er als Lauftext durch und
-beginnt nach einem einstellbaren Abstand von vorn.
+Sie zeigt einen frei einstellbaren Text im Stil einer **16-Segment-Anzeige**. Der Text wird dauerhaft
+gespeichert. Ist er zu lang für das Display, läuft er als Lauftext durch und beginnt nach einem
+einstellbaren Abstand von vorn. Solange noch kein Text gespeichert ist, zeigt das Display den
+WLAN-Namen und die Adresse der Einstellungsseite an.
 
 ![Vorschau](vorschau.png)
 
@@ -35,18 +36,27 @@ beginnt nach einem einstellbaren Abstand von vorn.
   und alle anderen Einstellungen bleiben erhalten.
 
 ### Serielle Konsole (USB, 115200 Baud)
-z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt alle):
+z. B. Arduino Serial Monitor oder `pio device monitor`.
+
+**Text ändern:** einfach den Text eintippen und Enter drücken, z. B. `Hallo Welt`. Er wird sofort
+angezeigt und gespeichert.
+
+Eine Zeile gilt nur als Befehl, wenn sie mit einem **klein geschriebenen** Befehlswort beginnt und
+die Angabe dahinter passt (Zahl, Farbcode bzw. nichts). `aus der Ferne` oder `hell und klar` werden
+also als Text angezeigt, `hell 50` stellt die Helligkeit ein. Soll ein Text genau wie ein Befehl
+aussehen, `text` davorschreiben (z. B. `text info`). `hilfe` zeigt alle Befehle.
 
 | Befehl | Wirkung |
 |---|---|
-| `text Frohe Weihnachten!` | Text setzen |
+| `Hallo Welt` | Text setzen (alles, was kein Befehl ist) |
+| `text <Text>` | Text setzen, auch wenn er wie ein Befehl aussieht |
 | `farbe FF2000` / `aus 2A0804` / `hintergrund 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
 | `ghost 0` | unbeleuchtete Segmente ausblenden |
 | `hoehe 64`, `breite 66`, `staerke 9`, `schraeg 8` | Schriftgeometrie |
 | `hell 80`, `tempo 50`, `abstand 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
 | `drehen 1` | Anzeige um 180° drehen |
 | `bgr 0` | falls Rot und Blau vertauscht erscheinen |
-| `wlan <SSID> <Passwort>` | mit Heimnetz verbinden |
+| `wlan <SSID> <Passwort>` | mit Heimnetz verbinden (`wlan` allein: Heimnetz entfernen) |
 | `hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
 | `info`, `reset`, `neustart` | Status, Werkseinstellungen, Neustart |
 

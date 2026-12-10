@@ -8,7 +8,8 @@ brauchst du dafür nicht.
 
 ## 1. Display einschalten
 Das Display über das USB-C-Kabel mit einem USB-Netzteil, einer Powerbank oder einem Computer
-verbinden. Nach ein paar Sekunden erscheint der Text.
+verbinden. Nach ein paar Sekunden erscheint der gespeicherte Text. Ist noch kein Text
+gespeichert, zeigt das Display den WLAN-Namen und die Adresse der Einstellungsseite an.
 
 ## 2. Mit dem Handy verbinden
 1. Am Handy die **WLAN-Einstellungen** öffnen.

@@ -14,8 +14,11 @@ beginnt nach einem einstellbaren Abstand von vorn.
 
 ### Weboberfläche (empfohlen)
 1. Das Display startet einen eigenen WLAN-Hotspot:
-   **SSID `Textdisplay`**, **ohne Passwort**. Wer möchte, kann im Abschnitt *WLAN* der
-   Weboberfläche ein Passwort festlegen.
+   **SSID `Textdisplay`**, in der **Standardeinstellung ohne Passwort**.
+   Ein Passwort (min. 8 Zeichen) lässt sich im Abschnitt *WLAN* der Weboberfläche festlegen:
+   Haken bei „Hotspot ohne Passwort“ entfernen, Passwort eingeben, „WLAN speichern & neu starten“.
+   Haken wieder setzen = zurück zum offenen Hotspot. Auch `reset` in der Konsole stellt den
+   Standard (offen) wieder her.
 2. Mit dem Handy verbinden. Die Einstellungsseite öffnet sich meist automatisch (Captive Portal),
    sonst im Browser **http://192.168.4.1** aufrufen.
 3. Dort lassen sich Text, Farben, Zeichengröße, Breite, Strichstärke, Schrägstellung, Helligkeit,

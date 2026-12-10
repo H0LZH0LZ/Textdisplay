@@ -12,7 +12,8 @@ verbinden. Nach ein paar Sekunden erscheint der Text.
 
 ## 2. Mit dem Handy verbinden
 1. Am Handy die **WLAN-Einstellungen** öffnen.
-2. Das WLAN **`Textdisplay`** auswählen. Ein Passwort ist nicht nötig.
+2. Das WLAN **`Textdisplay`** auswählen. In der Standardeinstellung ist **kein Passwort** nötig.
+   Falls doch eines festgelegt wurde, siehe „WLAN-Passwort (optional)“ weiter unten.
 3. Falls das Handy meldet, dass dieses WLAN „kein Internet“ hat: **trotzdem verbunden bleiben**.
 
 ## 3. Einstellungsseite öffnen
@@ -38,6 +39,24 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Helligkeit**
 - **Lauftext:** Geschwindigkeit und Abstand, bevor der Text von vorn beginnt
 
+## WLAN-Passwort (optional)
+**Standardeinstellung: Das WLAN `Textdisplay` hat kein Passwort.** Das ist am einfachsten.
+Allerdings kann sich dann jeder in der Nähe verbinden und den Text ändern.
+
+**Passwort festlegen:**
+1. Einstellungsseite öffnen (Schritte 2 und 3).
+2. Ganz nach unten zum Abschnitt **WLAN** scrollen.
+3. Den Haken bei **„Hotspot ohne Passwort (offen)“** entfernen.
+4. Ein Passwort mit **mindestens 8 Zeichen** eingeben.
+5. Auf **„WLAN speichern & neu starten“** tippen. Das Display startet neu.
+6. Am Handy erneut mit `Textdisplay` verbinden, jetzt mit dem neuen Passwort.
+
+**Zurück zur Standardeinstellung (ohne Passwort):** Im Abschnitt **WLAN** den Haken bei
+**„Hotspot ohne Passwort (offen)“** setzen und **„WLAN speichern & neu starten“** tippen.
+
+**Passwort vergessen?** BOOT-Taste zweimal schnell drücken. Das Display zeigt dann WLAN-Name,
+Passwort und Adresse an.
+
 ## Die BOOT-Taste
 Neben dem USB-Anschluss sitzen zwei kleine Tasten. Die mit der Aufschrift **BOOT** hat zwei
 Funktionen:
@@ -45,7 +64,7 @@ Funktionen:
 | Drücken | Was passiert |
 |---|---|
 | **einmal** | Die Schrift dreht sich um 180°, falls sie auf dem Kopf steht. |
-| **zweimal schnell** | WLAN-Name und Adresse laufen über das Display, falls du sie vergessen hast. |
+| **zweimal schnell** | WLAN-Name und Adresse (und ggf. das Passwort) laufen über das Display. |
 
 Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
 

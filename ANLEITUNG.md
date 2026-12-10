@@ -39,7 +39,8 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Schriftgröße:** wie viele Zeichen gleichzeitig aufs Display passen (3, 4 oder 5)
 - **Schriftform:** Breite, Strichstärke, Schrägstellung
 - **Helligkeit**
-- **Lauftext:** Geschwindigkeit und Anzahl der Leerstellen, bevor der Text von vorn beginnt
+- **Lauftext:** Geschwindigkeit, Anzahl der Leerstellen, bevor der Text von vorn beginnt, und
+  Überblendung zwischen den Schritten (0 = aus)
 
 ## WLAN-Passwort (optional)
 **Standardeinstellung: Das WLAN `Textdisplay` hat kein Passwort.** Das ist am einfachsten.

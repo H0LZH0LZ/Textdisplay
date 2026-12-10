@@ -36,6 +36,7 @@ struct Config {
   int bright = 80;             // %
   int speed = 3;               // Lauftext: Schritte (Zeichen) pro Sekunde
   int gap = 3;                 // Lauftext: Leerstellen vor dem Neustart
+  int fade = 150;              // Lauftext: Ueberblendung je Schritt in ms (0 = aus)
   bool flip = true;            // Anzeige um 180 Grad gedreht
   String ssid, pass;           // Heimnetz (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
@@ -74,6 +75,7 @@ static void loadConfig() {
   cfg.bright = prefs.getInt("bright", cfg.bright);
   cfg.speed  = prefs.getInt("cps", cfg.speed);
   cfg.gap    = prefs.getInt("gapc", cfg.gap);
+  cfg.fade   = prefs.getInt("fade", cfg.fade);
   cfg.flip   = prefs.getBool("flip", cfg.flip);
   cfg.ssid   = prefs.getString("ssid", cfg.ssid);
   cfg.pass   = prefs.getString("pass", cfg.pass);
@@ -96,6 +98,7 @@ static void saveConfig() {
   prefs.putInt("bright", cfg.bright);
   prefs.putInt("cps", cfg.speed);
   prefs.putInt("gapc", cfg.gap);
+  prefs.putInt("fade", cfg.fade);
   prefs.putBool("flip", cfg.flip);
   prefs.putString("ssid", cfg.ssid);
   prefs.putString("pass", cfg.pass);
@@ -112,6 +115,7 @@ static void clampConfig() {
   cfg.bright = constrain(cfg.bright, 5, 100);
   cfg.speed  = constrain(cfg.speed, 1, 10);
   cfg.gap    = constrain(cfg.gap, 0, 10);
+  cfg.fade   = constrain(cfg.fade, 0, 500);
   cfg.on &= 0xFFFFFF; cfg.off &= 0xFFFFFF; cfg.bg &= 0xFFFFFF;
   if (cfg.text.length() > MAX_TEXT_LEN) cfg.text = cfg.text.substring(0, MAX_TEXT_LEN);
 }
@@ -181,18 +185,24 @@ static void renderFrame(float dt) {
   } else {
     // Lauftext wie bei echten Segmentanzeigen: feste Zeichenplaetze, der Text
     // springt zeichenweise weiter, ohne Pause; nach dem Text folgen cfg.gap Leerstellen.
+    // Jeder Schritt wird kurz ueberblendet (Segmente glimmen auf/ab wie bei LEDs).
     int L = n + cfg.gap;                                       // Text + Leerstellen
     float period = 1.0f / cfg.speed;
     float total = L * period;
     scrollPos += dt;
     while (scrollPos >= total) scrollPos -= total;
     int start = min(L - 1, (int)(scrollPos / period));
+    float fade = min(cfg.fade / 1000.0f, period * 0.5f);      // hoechstens halbe Schrittdauer
+    float f = fade > 0 ? (scrollPos - start * period) / fade : 1.0f;
+    int mix = f >= 1.0f ? 16 : (int)(f * f * (3.0f - 2.0f * f) * 16.0f + 0.5f);  // weicher Verlauf
+    auto charAt = [&](int i) -> uint32_t {
+      int idx = ((i % L) + L) % L;
+      return segPattern(idx < n ? txt[idx] : ' ');
+    };
     int x0 = (LCD_W - seg.textWidth(cfg.chars)) / 2;
-    for (int p = 0; p < cfg.chars; p++) {
-      int idx = (start + p) % L;
-      char c = idx < n ? txt[idx] : ' ';
-      seg.drawChar(fb, LCD_W, LCD_H, x0 + p * seg.advance, y0, segPattern(c));
-    }
+    for (int p = 0; p < cfg.chars; p++)
+      seg.drawCharFade(fb, LCD_W, LCD_H, x0 + p * seg.advance, y0,
+                       charAt(start + p - 1), charAt(start + p), mix);
   }
   lcd.push(fb);
 }
@@ -232,7 +242,7 @@ static void handleGetConfig() {
   j += "\"chars\":" + String(cfg.chars) + ",\"width\":" + String(cfg.width) + ",";
   j += "\"thick\":" + String(cfg.thick) + ",\"slant\":" + String(cfg.slant) + ",";
   j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
-  j += "\"gap\":" + String(cfg.gap) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
+  j += "\"gap\":" + String(cfg.gap) + ",\"fade\":" + String(cfg.fade) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
   j += "\"ssid\":\"" + jsonEscape(cfg.ssid) + "\",\"apssid\":\"" + jsonEscape(cfg.apSsid) + "\",";
   j += "\"apopen\":" + String(cfg.apPass.isEmpty() ? "true" : "false") + ",";
   j += "\"apip\":\"" + WiFi.softAPIP().toString() + "\",";
@@ -254,6 +264,7 @@ static void handlePostConfig() {
   if (server.hasArg("bright")) cfg.bright = server.arg("bright").toInt();
   if (server.hasArg("speed"))  cfg.speed = server.arg("speed").toInt();
   if (server.hasArg("gap"))    cfg.gap = server.arg("gap").toInt();
+  if (server.hasArg("fade"))   cfg.fade = server.arg("fade").toInt();
   if (server.hasArg("flip"))   cfg.flip = server.arg("flip") == "1";
   clampConfig();
   bool geo = oc != cfg.chars || ow != cfg.width || ot != cfg.thick || os != cfg.slant;
@@ -328,6 +339,7 @@ static void printHelp() {
     "  /brightness <5-100>   Helligkeit in %\n"
     "  /speed <1-10>         Lauftext-Geschwindigkeit (Zeichen/s)\n"
     "  /gap <0-10>           Leerstellen vor Neustart des Lauftexts\n"
+    "  /fade <0-500>         Ueberblendung je Lauftext-Schritt in ms (0 = aus)\n"
     "  /flip <0|1>           Anzeige um 180 Grad drehen\n"
     "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
@@ -342,7 +354,7 @@ static void printInfo() {
   Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", (unsigned)cfg.on, (unsigned)cfg.off, (unsigned)cfg.bg, cfg.ghost);
   Serial.printf("Zeichen %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
                 cfg.chars, cfg.width, cfg.thick, cfg.slant, cfg.bright);
-  Serial.printf("Tempo %d Zeichen/s, Abstand %d Leerstellen, gedreht %d\n", cfg.speed, cfg.gap, cfg.flip);
+  Serial.printf("Tempo %d Zeichen/s, Abstand %d Leerstellen, Ueberblendung %d ms, gedreht %d\n", cfg.speed, cfg.gap, cfg.fade, cfg.flip);
   Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
                 cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
   if (cfg.ssid.length())
@@ -399,6 +411,7 @@ static void handleCommand(String line) {
   else if (cmd == "brightness" && num) cfg.bright = arg.toInt();
   else if (cmd == "speed" && num) cfg.speed = arg.toInt();
   else if (cmd == "gap" && num) cfg.gap = arg.toInt();
+  else if (cmd == "fade" && num) cfg.fade = arg.toInt();
   else if (cmd == "flip" && flag) cfg.flip = arg == "1";
   else if ((cmd == "wifi" || cmd == "hotspot") && !none) {
     int s2 = arg.indexOf(' ');

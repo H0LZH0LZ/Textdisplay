@@ -3,7 +3,8 @@
 Firmware für das **Waveshare ESP32-S2-LCD-0.96** (ESP32-S2, 0,96″ IPS-LCD 160×80, ST7735S).
 Sie zeigt einen frei einstellbaren Text im Stil einer **16-Segment-Anzeige**. Der Text wird dauerhaft
 gespeichert. Ist er zu lang für das Display, läuft er wie bei einer echten Segmentanzeige zeichenweise und ohne Pause durch; nach einigen
-einstellbaren Leerstellen (Standard 3) folgt wieder der Textanfang. Solange noch kein Text gespeichert ist, zeigt das Display den
+einstellbaren Leerstellen (Standard 3) folgt wieder der Textanfang. Jeder Schritt wird kurz überblendet
+(einstellbar, auch abschaltbar). Solange noch kein Text gespeichert ist, zeigt das Display den
 WLAN-Namen und die Adresse der Einstellungsseite an.
 
 ![Vorschau](vorschau.png)
@@ -23,7 +24,7 @@ WLAN-Namen und die Adresse der Einstellungsseite an.
 2. Mit dem Handy verbinden. Die Einstellungsseite öffnet sich meist automatisch (Captive Portal),
    sonst im Browser **http://192.168.4.1** aufrufen.
 3. Dort lassen sich Text, Farben, Zeichengröße, Breite, Strichstärke, Schrägstellung, Helligkeit,
-   Lauftext-Tempo, Abstand und Drehung einstellen. Schieberegler wirken sofort, **Speichern**
+   Lauftext-Tempo, Abstand, Überblendung und Drehung einstellen. Schieberegler wirken sofort, **Speichern**
    übernimmt die Einstellungen dauerhaft.
 4. Optional kann im Abschnitt *WLAN* ein Heimnetz eingetragen werden. Das Display ist dann
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
@@ -60,6 +61,7 @@ unverändert. `/help` zeigt alle Befehle.
 | `/brightness <n>` | Helligkeit in % | 5 – 100 | `80` |
 | `/speed <n>` | Lauftext-Geschwindigkeit in Zeichen pro Sekunde | 1 – 10 | `3` |
 | `/gap <n>` | Leerstellen, bevor der Lauftext neu beginnt | 0 – 10 | `3` |
+| `/fade <n>` | Überblendung je Lauftext-Schritt in ms, `0` = aus (höchstens die halbe Schrittdauer) | 0 – 500 | `150` |
 | `/flip <0\|1>` | Anzeige um 180° drehen | 0 / 1 | `1` |
 | `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |

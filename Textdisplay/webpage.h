@@ -59,6 +59,8 @@ small{color:#777}
 <input type="range" name="speed" id="speed" min="1" max="10">
 <label>Leerstellen bis zum Neustart <span class="val" id="v_gap"></span></label>
 <input type="range" name="gap" id="gap" min="0" max="10">
+<label>Überblendung je Schritt (ms, 0 = aus) <span class="val" id="v_fade"></span></label>
+<input type="range" name="fade" id="fade" min="0" max="500" step="10">
 <div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" style="margin:0">Anzeige um 180° drehen</label></div>
 <button type="submit">Speichern</button>
 <div id="msg"></div>
@@ -79,7 +81,7 @@ small{color:#777}
 </main>
 <script>
 const f=document.getElementById('f'),w=document.getElementById('w');
-const ranges=['width','thick','slant','bright','speed','gap'];
+const ranges=['width','thick','slant','bright','speed','gap','fade'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
 function upd(){ranges.forEach(k=>document.getElementById('v_'+k).textContent=f[k].value)}
 let timer=null;

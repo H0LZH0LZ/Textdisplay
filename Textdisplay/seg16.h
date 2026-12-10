@@ -235,10 +235,11 @@ public:
   }
 
   // Farbtabellen (Index = Abdeckung 0..16), Werte bereits Byte-getauscht RGB565
+  // lutMix_[lv][cov]: Segmentfarbe mit Helligkeitsstufe lv (0 = aus, 16 = an) fuer Ueberblendungen
   void setColors(uint32_t on, uint32_t off, uint32_t bg) {
-    for (int i = 0; i <= 16; i++) {
-      lutOn_[i] = blend565(bg, on, i);
-      lutOff_[i] = blend565(bg, off, i);
+    for (int lv = 0; lv <= 16; lv++) {
+      uint32_t c = mix888(off, on, lv);
+      for (int i = 0; i <= 16; i++) lutMix_[lv][i] = blend565(bg, c, i);
     }
     bg_ = blend565(bg, bg, 0);
   }
@@ -257,7 +258,29 @@ public:
         uint16_t v = m[x];
         if (!v) continue;
         int seg = (v >> 5) - 1, cov = v & 31;
-        d[x] = (pattern & (1u << seg)) ? lutOn_[cov] : lutOff_[cov];
+        d[x] = lutMix_[(pattern & (1u << seg)) ? 16 : 0][cov];
+      }
+    }
+  }
+
+  // Wie drawChar, aber zwischen zwei Mustern ueberblendet: mix = 0 zeigt from, 16 zeigt to.
+  // Segmente, die sich aendern, glimmen auf bzw. ab; gleiche Segmente bleiben unveraendert.
+  void drawCharFade(uint16_t *fb, int fbW, int fbH, int x0, int y0,
+                    uint32_t from, uint32_t to, int mix) const {
+    if (!map_) return;
+    mix = constrain(mix, 0, 16);
+    int xs = max(0, -x0), xe = min(cellW, fbW - x0);
+    int ys = max(0, -y0), ye = min(cellH, fbH - y0);
+    if (xs >= xe || ys >= ye) return;
+    for (int y = ys; y < ye; y++) {
+      const uint16_t *m = map_ + y * cellW;
+      uint16_t *d = fb + (y0 + y) * fbW + x0;
+      for (int x = xs; x < xe; x++) {
+        uint16_t v = m[x];
+        if (!v) continue;
+        uint32_t bit = 1u << ((v >> 5) - 1);
+        int lv = ((from & bit) ? 16 - mix : 0) + ((to & bit) ? mix : 0);
+        d[x] = lutMix_[lv][v & 31];
       }
     }
   }
@@ -268,7 +291,16 @@ private:
   Seg segs_[SEG_COUNT];
   SegGeometry geo_;
   uint16_t *map_ = nullptr;
-  uint16_t lutOn_[17], lutOff_[17], bg_ = 0;
+  uint16_t lutMix_[17][17], bg_ = 0;
+
+  static uint32_t mix888(uint32_t a, uint32_t b, int lv) {
+    uint32_t r = 0;
+    for (int sh = 0; sh <= 16; sh += 8) {
+      int ca = (a >> sh) & 0xFF, cb = (b >> sh) & 0xFF;
+      r |= (uint32_t)(ca + (cb - ca) * lv / 16) << sh;
+    }
+    return r;
+  }
 
   static uint16_t blend565(uint32_t bg, uint32_t fg, int cov) {
     auto ch = [&](int sh) {

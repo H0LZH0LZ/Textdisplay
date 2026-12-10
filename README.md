@@ -7,6 +7,8 @@ beginnt nach einem einstellbaren Abstand von vorn.
 
 ![Vorschau](vorschau.png)
 
+> **Nur den Text ändern?** Dafür gibt es die einfache Schritt-für-Schritt-[ANLEITUNG](ANLEITUNG.md).
+
 ## Bedienung
 
 ### Weboberfläche (empfohlen)

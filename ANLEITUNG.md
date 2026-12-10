@@ -54,17 +54,19 @@ Allerdings kann sich dann jeder in der Nähe verbinden und den Text ändern.
 **Zurück zur Standardeinstellung (ohne Passwort):** Im Abschnitt **WLAN** den Haken bei
 **„Hotspot ohne Passwort (offen)“** setzen und **„WLAN speichern & neu starten“** tippen.
 
-**Passwort vergessen?** BOOT-Taste zweimal schnell drücken. Das Display zeigt dann WLAN-Name,
-Passwort und Adresse an.
+**Passwort vergessen?** Zwei Möglichkeiten:
+- BOOT-Taste **zweimal schnell** drücken: Das Display zeigt WLAN-Name, Passwort und Adresse an.
+- BOOT-Taste **5 Sekunden gedrückt halten**: Das Passwort wird gelöscht, das WLAN ist wieder offen.
 
 ## Die BOOT-Taste
-Neben dem USB-Anschluss sitzen zwei kleine Tasten. Die mit der Aufschrift **BOOT** hat zwei
+Neben dem USB-Anschluss sitzen zwei kleine Tasten. Die mit der Aufschrift **BOOT** hat drei
 Funktionen:
 
 | Drücken | Was passiert |
 |---|---|
 | **einmal** | Die Schrift dreht sich um 180°, falls sie auf dem Kopf steht. |
 | **zweimal schnell** | WLAN-Name und Adresse (und ggf. das Passwort) laufen über das Display. |
+| **5 Sekunden halten** | Das WLAN-Passwort wird gelöscht, das WLAN `Textdisplay` ist wieder ohne Passwort. Das Display zählt dabei 4-3-2-1 herunter, wer vorher loslässt, bricht ab. Text und andere Einstellungen bleiben erhalten. |
 
 Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
 

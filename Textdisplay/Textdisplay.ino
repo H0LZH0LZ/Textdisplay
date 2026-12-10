@@ -404,10 +404,14 @@ static void pollSerial() {
 
 // ---------------------------------------------------------------- BOOT-Taste
 // Einfacher Klick: Anzeige um 180 Grad drehen (wird gespeichert).
-// Doppelklick: WLAN-Informationen als Lauftext ein-/ausblenden.
+// Doppelklick:     WLAN-Informationen als Lauftext ein-/ausblenden.
+// Lang halten (5 s): WLAN-Passwort des Hotspots zuruecksetzen (Hotspot wieder offen).
+//                  Ab 1 s Halten laeuft auf dem Display ein Countdown.
 
 #define DEBOUNCE_MS     30
 #define DOUBLECLICK_MS  400
+#define CLICK_MAX_MS    1000     // laenger gedrueckt = kein Klick
+#define LONGPRESS_MS    5000     // so lange halten fuer Passwort-Reset
 
 static void onSingleClick() {
   cfg.flip = !cfg.flip;
@@ -426,9 +430,17 @@ static void onDoubleClick() {
   Serial.println("Taste: WLAN-Info");
 }
 
+static void onLongPress() {
+  cfg.apPass = "";
+  saveConfig();
+  WiFi.softAP(cfg.apSsid.c_str());        // Hotspot sofort ohne Passwort neu starten
+  showOverlay("WLAN-Passwort zurueckgesetzt - Hotspot " + cfg.apSsid + " ohne Passwort", 20000);
+  Serial.println("Taste: WLAN-Passwort zurueckgesetzt, Hotspot ist offen");
+}
+
 static void pollButton() {
-  static bool stable = false, lastRaw = false;
-  static uint32_t lastChange = 0, firstRelease = 0;
+  static bool stable = false, lastRaw = false, longFired = false, countdown = false;
+  static uint32_t lastChange = 0, firstRelease = 0, pressStart = 0;
   static uint8_t clicks = 0;
   uint32_t now = millis();
 
@@ -436,12 +448,41 @@ static void pollButton() {
   if (raw != lastRaw) { lastRaw = raw; lastChange = now; }
   if (now - lastChange >= DEBOUNCE_MS && raw != stable) {
     stable = raw;
-    if (!stable) {                        // Taste losgelassen = ein Klick
-      clicks++;
-      firstRelease = now;
-      if (clicks >= 2) { clicks = 0; onDoubleClick(); }
+    if (stable) {                         // Taste gedrueckt
+      pressStart = now;
+      longFired = false;
+    } else {                              // Taste losgelassen
+      if (countdown && !longFired) { overlayUntil = 0; scrollPos = 0; }   // abgebrochen
+      countdown = false;
+      if (!longFired && now - pressStart <= CLICK_MAX_MS) {
+        clicks++;
+        firstRelease = now;
+        if (clicks >= 2) { clicks = 0; onDoubleClick(); }
+      } else {
+        clicks = 0;
+      }
     }
   }
+
+  if (stable && !longFired) {
+    uint32_t held = now - pressStart;
+    if (held >= LONGPRESS_MS) {
+      longFired = true;
+      countdown = false;
+      clicks = 0;
+      onLongPress();
+    } else if (held > CLICK_MAX_MS) {
+      // Countdown 4..1 anzeigen
+      String sec = String((LONGPRESS_MS - held + 999) / 1000);
+      if (!countdown || overlayText != sec) {
+        overlayText = sec;
+        overlayUntil = now + LONGPRESS_MS;
+        scrollPos = 0;
+        countdown = true;
+      }
+    }
+  }
+
   if (clicks == 1 && !stable && now - firstRelease > DOUBLECLICK_MS) {
     clicks = 0;
     onSingleClick();

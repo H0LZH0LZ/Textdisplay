@@ -383,13 +383,6 @@ static void handleCommand(String line) {
   String cmd = sp < 0 ? line : line.substring(0, sp);
   String arg = sp < 0 ? "" : line.substring(sp + 1);
   cmd.toLowerCase();
-  // fruehere deutsche Befehlsnamen weiterhin akzeptieren
-  static const char *const ALIAS[][2] = {
-    {"farbe", "color"}, {"aus", "off"}, {"hintergrund", "background"}, {"zeichen", "chars"},
-    {"breite", "width"}, {"staerke", "thickness"}, {"schraeg", "slant"}, {"hell", "brightness"},
-    {"tempo", "speed"}, {"abstand", "gap"}, {"drehen", "flip"}, {"wlan", "wifi"},
-    {"neustart", "restart"}, {"hilfe", "help"}};
-  for (auto &a : ALIAS) if (cmd == a[0]) { cmd = a[1]; break; }
   arg.trim();
   bool num = isNumber(arg), col = isColor(arg), none = arg.isEmpty();
   bool flag = arg == "0" || arg == "1";

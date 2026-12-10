@@ -7,23 +7,25 @@ static const char INDEX_HTML[] PROGMEM = R"HTML(<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Textdisplay</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#16181d;color:#e8e8e8;margin:0;padding:16px}
+body{font-family:system-ui,sans-serif;background:#f5f6f8;color:#1a1a1a;margin:0;padding:16px}
 main{max-width:520px;margin:auto}
-h1{font-size:1.4em;margin:.2em 0 .8em}
-h2{font-size:1.05em;margin:1.4em 0 .6em;color:#ff7a5c}
-label{display:block;margin:.7em 0 .25em;font-size:.92em;color:#bbb}
+h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid #b23a26}
+h2{font-size:1.05em;margin:1.6em 0 .6em;color:#b23a26}
+label{display:block;margin:.7em 0 .25em;font-size:.92em;color:#555}
 input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
- border-radius:8px;border:1px solid #444;background:#0e0f12;color:#fff}
-input[type=range]{width:100%}
-.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
-input[type=color]{width:100%;height:40px;border:none;background:none}
+ border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a}
+input[type=text]:focus,input[type=password]:focus{outline:2px solid #b23a26;outline-offset:-1px}
+input[type=range]{width:100%;accent-color:#b23a26}
+input[type=checkbox]{accent-color:#b23a26;width:18px;height:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}
+input[type=color]{width:100%;height:40px;border:1px solid #c9ccd1;border-radius:8px;background:#fff;padding:3px}
 button{margin-top:16px;width:100%;padding:12px;font-size:1.1em;border:0;border-radius:8px;
- background:#ff5a36;color:#fff;cursor:pointer}
-button.sec{background:#3a3f4b}
-.val{float:right;color:#fff}
+ background:#b23a26;color:#fff;cursor:pointer}
+button.sec{background:#e3e5e9;color:#1a1a1a}
+.val{float:right;color:#1a1a1a;font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
-#msg{margin-top:10px;min-height:1.2em;color:#8f8}
-small{color:#888}
+#msg,#wmsg{margin-top:10px;min-height:1.2em;color:#2a7a2a}
+small{color:#777}
 </style></head><body><main>
 <h1>Textdisplay</h1>
 <form id="f">

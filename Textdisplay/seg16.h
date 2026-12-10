@@ -117,7 +117,7 @@ static inline bool segDisplayable(char c) {
   return segPattern(c) != 0;
 }
 
-// Wandelt UTF-8-Text in darstellbare ASCII-Zeichen um (Umlaute -> AE/OE/UE, ss).
+// Wandelt UTF-8-Text in darstellbare ASCII-Zeichen um (Umlaute -> ae/oe/ue, ß -> ss).
 // Zeichen ohne Darstellung (Emojis, Akzente, ':' usw.) werden entfernt,
 // dabei entstehende doppelte Leerzeichen zusammengefasst.
 static String toDisplayText(const String &in) {
@@ -139,18 +139,21 @@ static String toDisplayText(const String &in) {
     s++;
     for (int i = 0; i < len && (*s & 0xC0) == 0x80; i++, s++) cp = (cp << 6) | (*s & 0x3F);
     switch (cp) {
-      case 0xC4: case 0xE4: raw += "AE"; break;
-      case 0xD6: case 0xF6: raw += "OE"; break;
-      case 0xDC: case 0xFC: raw += "UE"; break;
-      case 0xDF: raw += "SS"; break;
+      case 0xC4: raw += "Ae"; break;
+      case 0xE4: raw += "ae"; break;
+      case 0xD6: raw += "Oe"; break;
+      case 0xF6: raw += "oe"; break;
+      case 0xDC: raw += "Ue"; break;
+      case 0xFC: raw += "ue"; break;
+      case 0xDF: raw += "ss"; break;
       case 0x20AC: raw += "EUR"; break;
       case 0xA0: raw += ' '; break;            // geschuetztes Leerzeichen
       default: {
-        // Buchstaben mit Akzent -> Grundbuchstabe (z.B. e mit Akzent -> E)
-        static const char latin1[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTSAAAAAAACEEEEIIIIDNOOOOO/OUUUUYTY";
+        // Buchstaben mit Akzent -> Grundbuchstabe, Gross-/Kleinschreibung bleibt (é -> e, É -> E)
+        static const char latin1[] = "AAAAAAACEEEEIIIIDNOOOOO.OUUUUYT.aaaaaaaceeeeiiiidnooooo.ouuuuyty";
         if (cp >= 0xC0 && cp <= 0xFF) {
           char c = latin1[cp - 0xC0];
-          if (c >= 'A' && c <= 'Z') raw += c;
+          if (c != '.') raw += c;
         }
         break;                                 // sonst nicht darstellbar -> weglassen
       }

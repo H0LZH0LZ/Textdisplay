@@ -42,8 +42,8 @@ z. B. Arduino Serial Monitor oder `pio device monitor`. Befehle (`hilfe` zeigt a
 
 **Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und
 `! " # $ % & ' ( ) * + , - . / < = > ? [ \ ] ^ _ { | }`.
-- Umlaute werden als AE/OE/UE dargestellt, ß als SS und € als EUR, weil eine 16-Segment-Anzeige
-  keine Punkte über Buchstaben hat. Buchstaben mit Akzent erscheinen als Grundbuchstabe (é → E).
+- Umlaute werden als ae/oe/ue geschrieben, ß als ss und € als EUR, weil eine 16-Segment-Anzeige
+  keine Punkte über Buchstaben hat. Bei Buchstaben mit Akzent fällt der Akzent einfach weg (é → e).
 - Alle anderen Zeichen (z. B. Emojis, `:` `;` `@` `~`) werden **aus dem Text entfernt**, dabei
   entstehende doppelte Leerzeichen werden zusammengefasst.
 

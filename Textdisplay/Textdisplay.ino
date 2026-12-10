@@ -1,0 +1,433 @@
+// Textdisplay
+// Waveshare ESP32-S2-LCD-0.96: Text im Stil einer 16-Segment-Anzeige,
+// einstellbar per Weboberflaeche oder serieller Konsole (USB).
+//
+// Arduino IDE: Board "ESP32S2 Dev Module", "USB CDC On Boot: Enabled".
+// PlatformIO: siehe platformio.ini im Projektordner.
+
+#include <Arduino.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <DNSServer.h>
+#include <ESPmDNS.h>
+#include <Preferences.h>
+
+#include "st7735.h"
+#include "seg16.h"
+#include "webpage.h"
+
+#define DEFAULT_TEXT    "Hallo Welt"
+#define DEFAULT_AP_SSID "Textdisplay"
+#define DEFAULT_AP_PASS "textdisplay"
+#define HOSTNAME        "textdisplay"
+#define BUTTON_PIN      0      // BOOT-Taste
+#define MAX_TEXT_LEN    200
+
+struct Config {
+  String text = DEFAULT_TEXT;
+  uint32_t on = 0xFF3010;      // Leuchtfarbe
+  uint32_t off = 0x2A0804;     // unbeleuchtete Segmente
+  uint32_t bg = 0x000000;      // Hintergrund
+  bool ghost = true;
+  int height = 64;             // Pixel
+  int width = 66;              // % der Hoehe
+  int thick = 9;               // % der Hoehe
+  int slant = 8;               // %
+  int bright = 80;             // %
+  int speed = 50;              // Pixel pro Sekunde
+  int gap = 60;                // Pixel Abstand vor Neustart
+  bool flip = false;
+  bool bgr = true;             // Farbreihenfolge des Panels (nur per Konsole)
+  String ssid, pass;           // Heimnetz (optional)
+  String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
+};
+
+static Config cfg;
+static Preferences prefs;
+static ST7735 lcd;
+static Seg16Renderer seg;
+static WebServer server(80);
+static DNSServer dns;
+static uint16_t fb[LCD_W * LCD_H];
+
+static String shownText;       // bereits umgewandelter Text (nur ASCII)
+static String overlayText;     // temporaerer Text (z.B. WLAN-Info)
+static uint32_t overlayUntil = 0;
+static float scrollPos = 0;
+static uint32_t lastFrame = 0;
+static bool restartPending = false;
+static uint32_t restartAt = 0;
+
+// ---------------------------------------------------------------- Einstellungen
+
+static void loadConfig() {
+  prefs.begin("textdisplay", true);
+  cfg.text   = prefs.getString("text", cfg.text);
+  cfg.on     = prefs.getUInt("on", cfg.on);
+  cfg.off    = prefs.getUInt("off", cfg.off);
+  cfg.bg     = prefs.getUInt("bg", cfg.bg);
+  cfg.ghost  = prefs.getBool("ghost", cfg.ghost);
+  cfg.height = prefs.getInt("height", cfg.height);
+  cfg.width  = prefs.getInt("width", cfg.width);
+  cfg.thick  = prefs.getInt("thick", cfg.thick);
+  cfg.slant  = prefs.getInt("slant", cfg.slant);
+  cfg.bright = prefs.getInt("bright", cfg.bright);
+  cfg.speed  = prefs.getInt("speed", cfg.speed);
+  cfg.gap    = prefs.getInt("gap", cfg.gap);
+  cfg.flip   = prefs.getBool("flip", cfg.flip);
+  cfg.bgr    = prefs.getBool("bgr", cfg.bgr);
+  cfg.ssid   = prefs.getString("ssid", cfg.ssid);
+  cfg.pass   = prefs.getString("pass", cfg.pass);
+  cfg.apSsid = prefs.getString("apssid", cfg.apSsid);
+  cfg.apPass = prefs.getString("appass", cfg.apPass);
+  prefs.end();
+}
+
+static void saveConfig() {
+  prefs.begin("textdisplay", false);
+  prefs.putString("text", cfg.text);
+  prefs.putUInt("on", cfg.on);
+  prefs.putUInt("off", cfg.off);
+  prefs.putUInt("bg", cfg.bg);
+  prefs.putBool("ghost", cfg.ghost);
+  prefs.putInt("height", cfg.height);
+  prefs.putInt("width", cfg.width);
+  prefs.putInt("thick", cfg.thick);
+  prefs.putInt("slant", cfg.slant);
+  prefs.putInt("bright", cfg.bright);
+  prefs.putInt("speed", cfg.speed);
+  prefs.putInt("gap", cfg.gap);
+  prefs.putBool("flip", cfg.flip);
+  prefs.putBool("bgr", cfg.bgr);
+  prefs.putString("ssid", cfg.ssid);
+  prefs.putString("pass", cfg.pass);
+  prefs.putString("apssid", cfg.apSsid);
+  prefs.putString("appass", cfg.apPass);
+  prefs.end();
+}
+
+static void clampConfig() {
+  cfg.height = constrain(cfg.height, 20, 80);
+  cfg.width  = constrain(cfg.width, 30, 90);
+  cfg.thick  = constrain(cfg.thick, 5, 20);
+  cfg.slant  = constrain(cfg.slant, 0, 30);
+  cfg.bright = constrain(cfg.bright, 5, 100);
+  cfg.speed  = constrain(cfg.speed, 5, 200);
+  cfg.gap    = constrain(cfg.gap, 0, 160);
+  cfg.on &= 0xFFFFFF; cfg.off &= 0xFFFFFF; cfg.bg &= 0xFFFFFF;
+  if (cfg.text.length() > MAX_TEXT_LEN) cfg.text = cfg.text.substring(0, MAX_TEXT_LEN);
+}
+
+// Uebernimmt die aktuellen Einstellungen in Renderer und Display.
+static void applyConfig(bool geometryChanged) {
+  clampConfig();
+  if (geometryChanged) {
+    SegGeometry g;
+    g.h = cfg.height;
+    g.w = cfg.height * cfg.width / 100.0f;
+    g.t = max(2.0f, cfg.height * cfg.thick / 100.0f);
+    g.slant = cfg.slant / 100.0f;
+    seg.build(g);
+  }
+  seg.setColors(cfg.on, cfg.ghost ? cfg.off : cfg.bg, cfg.bg);
+  lcd.setOrientation(cfg.flip, cfg.bgr);
+  lcd.setBacklight((uint8_t)(cfg.bright * 255 / 100));
+  String t = toDisplayText(cfg.text);
+  if (t != shownText) { shownText = t; scrollPos = 0; }
+}
+
+static uint32_t parseColor(String s) {
+  s.trim();
+  if (s.startsWith("#")) s = s.substring(1);
+  return strtoul(s.c_str(), nullptr, 16) & 0xFFFFFF;
+}
+
+// ---------------------------------------------------------------- Anzeige
+
+static void renderFrame(float dt) {
+  const String &txt = (overlayUntil && millis() < overlayUntil) ? overlayText : shownText;
+  if (overlayUntil && millis() >= overlayUntil) { overlayUntil = 0; scrollPos = 0; }
+
+  uint16_t bg = seg.background();
+  for (int i = 0; i < LCD_W * LCD_H; i++) fb[i] = bg;
+
+  int n = txt.length();
+  int y0 = (LCD_H - seg.cellH) / 2;
+  int textW = n * seg.advance;                                 // Laenge inkl. Zeichenabstand
+  int visualW = n > 0 ? textW - (seg.advance - seg.cellW) - 1 : 0;
+
+  if (visualW <= LCD_W) {
+    // passt komplett aufs Display -> zentriert, kein Lauftext
+    int x = (LCD_W - visualW) / 2;
+    for (int i = 0; i < n; i++)
+      seg.drawChar(fb, LCD_W, LCD_H, x + i * seg.advance, y0, segPattern(txt[i]));
+  } else {
+    int loopLen = textW + cfg.gap;
+    scrollPos += cfg.speed * dt;
+    while (scrollPos >= loopLen) scrollPos -= loopLen;
+    int base = -(int)scrollPos;
+    for (int rep = 0; rep < 2; rep++) {
+      int ox = base + rep * loopLen;
+      for (int i = 0; i < n; i++) {
+        int x = ox + i * seg.advance;
+        if (x >= LCD_W || x + seg.cellW <= 0) continue;
+        seg.drawChar(fb, LCD_W, LCD_H, x, y0, segPattern(txt[i]));
+      }
+    }
+  }
+  lcd.push(fb);
+}
+
+static void showOverlay(const String &text, uint32_t ms) {
+  overlayText = toDisplayText(text);
+  overlayUntil = millis() + ms;
+  scrollPos = 0;
+}
+
+static String networkInfo() {
+  String s = "WLAN " + cfg.apSsid;
+  if (cfg.apPass.length()) s += " PW " + cfg.apPass;
+  s += " IP " + WiFi.softAPIP().toString();
+  if (WiFi.status() == WL_CONNECTED) s += " HEIMNETZ IP " + WiFi.localIP().toString();
+  return s;
+}
+
+// ---------------------------------------------------------------- Weboberflaeche
+
+static String jsonEscape(const String &s) {
+  String o;
+  for (size_t i = 0; i < s.length(); i++) {
+    char c = s[i];
+    if (c == '"' || c == '\\') { o += '\\'; o += c; }
+    else if ((uint8_t)c < 0x20) { char b[8]; snprintf(b, sizeof b, "\\u%04x", c); o += b; }
+    else o += c;
+  }
+  return o;
+}
+
+static void handleGetConfig() {
+  String j = "{";
+  j += "\"text\":\"" + jsonEscape(cfg.text) + "\",";
+  j += "\"on\":" + String(cfg.on) + ",\"off\":" + String(cfg.off) + ",\"bg\":" + String(cfg.bg) + ",";
+  j += "\"ghost\":" + String(cfg.ghost ? "true" : "false") + ",";
+  j += "\"height\":" + String(cfg.height) + ",\"width\":" + String(cfg.width) + ",";
+  j += "\"thick\":" + String(cfg.thick) + ",\"slant\":" + String(cfg.slant) + ",";
+  j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
+  j += "\"gap\":" + String(cfg.gap) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
+  j += "\"ssid\":\"" + jsonEscape(cfg.ssid) + "\",\"apssid\":\"" + jsonEscape(cfg.apSsid) + "\",";
+  j += "\"apip\":\"" + WiFi.softAPIP().toString() + "\",";
+  j += "\"staip\":\"" + (WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : String()) + "\"}";
+  server.send(200, "application/json", j);
+}
+
+static void handlePostConfig() {
+  int oh = cfg.height, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
+  if (server.hasArg("text"))   cfg.text = server.arg("text");
+  if (server.hasArg("on"))     cfg.on = parseColor(server.arg("on"));
+  if (server.hasArg("off"))    cfg.off = parseColor(server.arg("off"));
+  if (server.hasArg("bg"))     cfg.bg = parseColor(server.arg("bg"));
+  if (server.hasArg("ghost"))  cfg.ghost = server.arg("ghost") == "1";
+  if (server.hasArg("height")) cfg.height = server.arg("height").toInt();
+  if (server.hasArg("width"))  cfg.width = server.arg("width").toInt();
+  if (server.hasArg("thick"))  cfg.thick = server.arg("thick").toInt();
+  if (server.hasArg("slant"))  cfg.slant = server.arg("slant").toInt();
+  if (server.hasArg("bright")) cfg.bright = server.arg("bright").toInt();
+  if (server.hasArg("speed"))  cfg.speed = server.arg("speed").toInt();
+  if (server.hasArg("gap"))    cfg.gap = server.arg("gap").toInt();
+  if (server.hasArg("flip"))   cfg.flip = server.arg("flip") == "1";
+  clampConfig();
+  bool geo = oh != cfg.height || ow != cfg.width || ot != cfg.thick || os != cfg.slant;
+  applyConfig(geo);
+  if (!server.hasArg("live")) saveConfig();   // "live" = nur Vorschau beim Schieben
+  server.send(200, "text/plain", "OK");
+}
+
+static void handlePostWifi() {
+  String apPass = server.arg("appass");
+  if (apPass.length() > 0 && apPass.length() < 8) {
+    server.send(400, "text/plain", "Hotspot-Passwort muss mindestens 8 Zeichen haben.");
+    return;
+  }
+  cfg.ssid = server.arg("ssid");
+  if (server.arg("pass").length()) cfg.pass = server.arg("pass");
+  if (cfg.ssid.isEmpty()) cfg.pass = "";
+  if (server.arg("apssid").length()) cfg.apSsid = server.arg("apssid");
+  if (apPass.length()) cfg.apPass = apPass;
+  saveConfig();
+  server.send(200, "text/plain", "OK");
+  restartPending = true;
+  restartAt = millis() + 1500;
+}
+
+static void handleNotFound() {
+  // Captive Portal: alle unbekannten Anfragen auf die Startseite umleiten
+  server.sendHeader("Location", String("http://") + WiFi.softAPIP().toString() + "/", true);
+  server.send(302, "text/plain", "");
+}
+
+static void setupNetwork() {
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.setHostname(HOSTNAME);
+  if (cfg.apPass.length() >= 8) WiFi.softAP(cfg.apSsid.c_str(), cfg.apPass.c_str());
+  else WiFi.softAP(cfg.apSsid.c_str());
+  if (cfg.ssid.length()) WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str());
+
+  dns.start(53, "*", WiFi.softAPIP());
+  MDNS.begin(HOSTNAME);
+  MDNS.addService("http", "tcp", 80);
+
+  server.on("/", HTTP_GET, [] { server.send_P(200, "text/html", INDEX_HTML); });
+  server.on("/api/config", HTTP_GET, handleGetConfig);
+  server.on("/api/config", HTTP_POST, handlePostConfig);
+  server.on("/api/wifi", HTTP_POST, handlePostWifi);
+  server.onNotFound(handleNotFound);
+  server.begin();
+}
+
+// ---------------------------------------------------------------- Konsole
+
+static void printHelp() {
+  Serial.println(F(
+    "\nTextdisplay - Befehle:\n"
+    "  text <Text>          angezeigten Text setzen\n"
+    "  farbe <RRGGBB>       Leuchtfarbe (z.B. farbe FF2000)\n"
+    "  aus <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
+    "  hintergrund <RRGGBB> Hintergrundfarbe\n"
+    "  ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
+    "  hoehe <20-80>        Zeichenhoehe in Pixel\n"
+    "  breite <30-90>       Zeichenbreite in % der Hoehe\n"
+    "  staerke <5-20>       Strichstaerke in % der Hoehe\n"
+    "  schraeg <0-30>       Schraegstellung in %\n"
+    "  hell <5-100>         Helligkeit in %\n"
+    "  tempo <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
+    "  abstand <0-160>      Abstand vor Neustart des Lauftexts (Pixel)\n"
+    "  drehen <0|1>         Anzeige um 180 Grad drehen\n"
+    "  bgr <0|1>            Rot/Blau vertauscht? Dann umschalten\n"
+    "  wlan <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
+    "  hotspot <SSID> [PW]  eigenen Hotspot einstellen (PW min. 8 Zeichen)\n"
+    "  info                 Einstellungen und Netzwerk anzeigen\n"
+    "  reset                Werkseinstellungen\n"
+    "  neustart             Controller neu starten"));
+}
+
+static void printInfo() {
+  Serial.printf("Text: %s\n", cfg.text.c_str());
+  Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", cfg.on, cfg.off, cfg.bg, cfg.ghost);
+  Serial.printf("Hoehe %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
+                cfg.height, cfg.width, cfg.thick, cfg.slant, cfg.bright);
+  Serial.printf("Tempo %d px/s, Abstand %d px, gedreht %d, bgr %d\n", cfg.speed, cfg.gap, cfg.flip, cfg.bgr);
+  Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
+                cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
+  if (cfg.ssid.length())
+    Serial.printf("Heimnetz: %s, %s\n", cfg.ssid.c_str(),
+                  WiFi.status() == WL_CONNECTED ? ("http://" + WiFi.localIP().toString() + "/ bzw. http://" HOSTNAME ".local/").c_str()
+                                                : "nicht verbunden");
+}
+
+static void handleCommand(String line) {
+  line.trim();
+  if (line.isEmpty()) return;
+  int sp = line.indexOf(' ');
+  String cmd = sp < 0 ? line : line.substring(0, sp);
+  String arg = sp < 0 ? "" : line.substring(sp + 1);
+  cmd.toLowerCase();
+  bool geo = false, ok = true;
+
+  if (cmd == "text") cfg.text = arg;
+  else if (cmd == "farbe") cfg.on = parseColor(arg);
+  else if (cmd == "aus") cfg.off = parseColor(arg);
+  else if (cmd == "hintergrund") cfg.bg = parseColor(arg);
+  else if (cmd == "ghost") cfg.ghost = arg.toInt() != 0;
+  else if (cmd == "hoehe") { cfg.height = arg.toInt(); geo = true; }
+  else if (cmd == "breite") { cfg.width = arg.toInt(); geo = true; }
+  else if (cmd == "staerke") { cfg.thick = arg.toInt(); geo = true; }
+  else if (cmd == "schraeg") { cfg.slant = arg.toInt(); geo = true; }
+  else if (cmd == "hell") cfg.bright = arg.toInt();
+  else if (cmd == "tempo") cfg.speed = arg.toInt();
+  else if (cmd == "abstand") cfg.gap = arg.toInt();
+  else if (cmd == "drehen") cfg.flip = arg.toInt() != 0;
+  else if (cmd == "bgr") cfg.bgr = arg.toInt() != 0;
+  else if (cmd == "wlan" || cmd == "hotspot") {
+    arg.trim();
+    int s2 = arg.indexOf(' ');
+    String ssid = s2 < 0 ? arg : arg.substring(0, s2);
+    String pw = s2 < 0 ? "" : arg.substring(s2 + 1);
+    if (cmd == "wlan") { cfg.ssid = ssid; cfg.pass = pw; }
+    else {
+      if (ssid.isEmpty() || (pw.length() && pw.length() < 8)) {
+        Serial.println("Fehler: hotspot <SSID> [Passwort mit min. 8 Zeichen]");
+        return;
+      }
+      cfg.apSsid = ssid; cfg.apPass = pw;
+    }
+    saveConfig();
+    Serial.println("Gespeichert, starte neu ...");
+    delay(300);
+    ESP.restart();
+  }
+  else if (cmd == "info") { printInfo(); return; }
+  else if (cmd == "reset") {
+    prefs.begin("textdisplay", false); prefs.clear(); prefs.end();
+    Serial.println("Werkseinstellungen geladen, starte neu ...");
+    delay(300);
+    ESP.restart();
+  }
+  else if (cmd == "neustart") ESP.restart();
+  else if (cmd == "hilfe" || cmd == "help" || cmd == "?") { printHelp(); return; }
+  else ok = false;
+
+  if (!ok) { Serial.println("Unbekannter Befehl. 'hilfe' zeigt alle Befehle."); return; }
+  applyConfig(geo);
+  saveConfig();
+  Serial.println("OK");
+}
+
+static void pollSerial() {
+  static String buf;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\r' || c == '\n') {
+      if (buf.length()) handleCommand(buf);
+      buf = "";
+    } else if (buf.length() < MAX_TEXT_LEN + 20) {
+      buf += c;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Hauptprogramm
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  loadConfig();
+  lcd.begin();
+  applyConfig(true);
+  renderFrame(0);
+  setupNetwork();
+  delay(200);
+  printHelp();
+  printInfo();
+  lastFrame = millis();
+}
+
+void loop() {
+  dns.processNextRequest();
+  server.handleClient();
+  pollSerial();
+
+  // BOOT-Taste: WLAN-Daten als Lauftext anzeigen
+  static bool btnPrev = false;
+  bool btn = digitalRead(BUTTON_PIN) == LOW;
+  if (btn && !btnPrev) showOverlay(networkInfo(), 25000);
+  btnPrev = btn;
+
+  if (restartPending && millis() > restartAt) ESP.restart();
+
+  uint32_t now = millis();
+  if (now - lastFrame >= 20) {             // ca. 50 Bilder pro Sekunde
+    renderFrame((now - lastFrame) / 1000.0f);
+    lastFrame = now;
+  }
+  delay(1);
+}

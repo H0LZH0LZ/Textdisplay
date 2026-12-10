@@ -315,26 +315,27 @@ static void setupNetwork() {
 static void printHelp() {
   Serial.println(F(
     "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
-    "Befehle (klein schreiben):\n"
-    "  text <Text>          Text setzen, auch wenn er wie ein Befehl beginnt\n"
-    "  farbe <RRGGBB>       Leuchtfarbe (z.B. farbe FF2000)\n"
-    "  aus <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
-    "  hintergrund <RRGGBB> Hintergrundfarbe\n"
-    "  ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
-    "  hoehe <20-80>        Zeichenhoehe in Pixel\n"
-    "  breite <30-90>       Zeichenbreite in % der Hoehe\n"
-    "  staerke <5-20>       Strichstaerke in % der Hoehe\n"
-    "  schraeg <0-30>       Schraegstellung in %\n"
-    "  hell <5-100>         Helligkeit in %\n"
-    "  tempo <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
-    "  abstand <0-160>      Abstand vor Neustart des Lauftexts (Pixel)\n"
-    "  drehen <0|1>         Anzeige um 180 Grad drehen\n"
-    "  bgr <0|1>            Rot/Blau vertauscht? Dann umschalten\n"
-    "  wlan <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
-    "  hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
-    "  info                 Einstellungen und Netzwerk anzeigen\n"
-    "  reset                Werkseinstellungen\n"
-    "  neustart             Controller neu starten"));
+    "Befehle beginnen mit / :\n"
+    "  /text <Text>          Text setzen, der selbst mit / beginnt\n"
+    "  /farbe <RRGGBB>       Leuchtfarbe (z.B. /farbe FF2000)\n"
+    "  /aus <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
+    "  /hintergrund <RRGGBB> Hintergrundfarbe\n"
+    "  /ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
+    "  /hoehe <20-80>        Zeichenhoehe in Pixel\n"
+    "  /breite <30-90>       Zeichenbreite in % der Hoehe\n"
+    "  /staerke <5-20>       Strichstaerke in % der Hoehe\n"
+    "  /schraeg <0-30>       Schraegstellung in %\n"
+    "  /hell <5-100>         Helligkeit in %\n"
+    "  /tempo <5-200>        Lauftext-Geschwindigkeit (Pixel/s)\n"
+    "  /abstand <0-160>      Abstand vor Neustart des Lauftexts (Pixel)\n"
+    "  /drehen <0|1>         Anzeige um 180 Grad drehen\n"
+    "  /bgr <0|1>            Rot/Blau vertauscht? Dann umschalten\n"
+    "  /wlan <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
+    "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
+    "  /info                 Einstellungen und Netzwerk anzeigen\n"
+    "  /reset                Werkseinstellungen\n"
+    "  /neustart             Controller neu starten\n"
+    "  /hilfe                diese Hilfe"));
 }
 
 static void printInfo() {
@@ -371,14 +372,17 @@ static void setText(const String &t) {
   Serial.printf("Text gespeichert: %s\n", cfg.text.c_str());
 }
 
-// Eine Zeile ist nur dann ein Befehl, wenn das (klein geschriebene) Befehlswort
-// zu den Angaben dahinter passt. Alles andere wird direkt als Text uebernommen.
+// Zeilen, die mit "/" beginnen, sind Befehle (z.B. "/hell 50").
+// Alles andere wird direkt als neuer Text uebernommen und gespeichert.
 static void handleCommand(String line) {
   line.trim();
   if (line.isEmpty()) return;
+  if (!line.startsWith("/")) { setText(line); return; }
+  line = line.substring(1);
   int sp = line.indexOf(' ');
   String cmd = sp < 0 ? line : line.substring(0, sp);
   String arg = sp < 0 ? "" : line.substring(sp + 1);
+  cmd.toLowerCase();
   arg.trim();
   bool num = isNumber(arg), col = isColor(arg), none = arg.isEmpty();
   bool flag = arg == "0" || arg == "1";
@@ -431,7 +435,10 @@ static void handleCommand(String line) {
   }
   else if (cmd == "neustart" && none) ESP.restart();
   else if ((cmd == "hilfe" || cmd == "help" || cmd == "?") && none) { printHelp(); return; }
-  else { setText(line); return; }           // kein Befehl -> ganze Zeile ist der neue Text
+  else {
+    Serial.printf("Unbekannter Befehl oder falsche Angabe: /%s  (/hilfe zeigt alle Befehle)\n", line.c_str());
+    return;
+  }
 
   applyConfig(geo);
   saveConfig();

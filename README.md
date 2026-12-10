@@ -18,7 +18,7 @@ WLAN-Namen und die Adresse der Einstellungsseite an.
    **SSID `Textdisplay`**, in der **Standardeinstellung ohne Passwort**.
    Ein Passwort (min. 8 Zeichen) lässt sich im Abschnitt *WLAN* der Weboberfläche festlegen:
    Haken bei „Hotspot ohne Passwort“ entfernen, Passwort eingeben, „WLAN speichern & neu starten“.
-   Haken wieder setzen = zurück zum offenen Hotspot. Auch `reset` in der Konsole stellt den
+   Haken wieder setzen = zurück zum offenen Hotspot. Auch `/reset` in der Konsole stellt den
    Standard (offen) wieder her.
 2. Mit dem Handy verbinden. Die Einstellungsseite öffnet sich meist automatisch (Captive Portal),
    sonst im Browser **http://192.168.4.1** aufrufen.
@@ -41,24 +41,23 @@ z. B. Arduino Serial Monitor oder `pio device monitor`.
 **Text ändern:** einfach den Text eintippen und Enter drücken, z. B. `Hallo Welt`. Er wird sofort
 angezeigt und gespeichert.
 
-Eine Zeile gilt nur als Befehl, wenn sie mit einem **klein geschriebenen** Befehlswort beginnt und
-die Angabe dahinter passt (Zahl, Farbcode bzw. nichts). `aus der Ferne` oder `hell und klar` werden
-also als Text angezeigt, `hell 50` stellt die Helligkeit ein. Soll ein Text genau wie ein Befehl
-aussehen, `text` davorschreiben (z. B. `text info`). `hilfe` zeigt alle Befehle.
+**Befehle beginnen mit `/`**, z. B. `/hell 50`. Groß-/Kleinschreibung ist bei Befehlen egal.
+Ein unbekannter Befehl oder eine falsche Angabe ergibt eine Fehlermeldung, der Text bleibt
+unverändert. `/hilfe` zeigt alle Befehle.
 
-| Befehl | Wirkung |
+| Eingabe | Wirkung |
 |---|---|
-| `Hallo Welt` | Text setzen (alles, was kein Befehl ist) |
-| `text <Text>` | Text setzen, auch wenn er wie ein Befehl aussieht |
-| `farbe FF2000` / `aus 2A0804` / `hintergrund 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
-| `ghost 0` | unbeleuchtete Segmente ausblenden |
-| `hoehe 64`, `breite 66`, `staerke 9`, `schraeg 8` | Schriftgeometrie |
-| `hell 80`, `tempo 50`, `abstand 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
-| `drehen 1` | Anzeige um 180° drehen |
-| `bgr 0` | falls Rot und Blau vertauscht erscheinen |
-| `wlan <SSID> <Passwort>` | mit Heimnetz verbinden (`wlan` allein: Heimnetz entfernen) |
-| `hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
-| `info`, `reset`, `neustart` | Status, Werkseinstellungen, Neustart |
+| `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) |
+| `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text |
+| `/farbe FF2000` / `/aus 2A0804` / `/hintergrund 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
+| `/ghost 0` | unbeleuchtete Segmente ausblenden |
+| `/hoehe 64`, `/breite 66`, `/staerke 9`, `/schraeg 8` | Schriftgeometrie |
+| `/hell 80`, `/tempo 50`, `/abstand 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
+| `/drehen 1` | Anzeige um 180° drehen |
+| `/bgr 0` | falls Rot und Blau vertauscht erscheinen |
+| `/wlan <SSID> <Passwort>` | mit Heimnetz verbinden (`/wlan` allein: Heimnetz entfernen) |
+| `/hotspot <SSID> [Passwort]` | eigenen Hotspot ändern (ohne Passwort = offen) |
+| `/info`, `/reset`, `/neustart`, `/hilfe` | Status, Werkseinstellungen, Neustart, Hilfe |
 
 **Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und
 `! " # $ % & ' ( ) * + , - . / < = > ? [ \ ] ^ _ { | }`.

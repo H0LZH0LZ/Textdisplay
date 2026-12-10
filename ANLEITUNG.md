@@ -85,4 +85,4 @@ Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nic
 | WLAN `Textdisplay` taucht nicht auf | Display aus- und wieder einstecken, 10 Sekunden warten. |
 | Seite lädt nicht | Prüfen, ob das Handy noch mit `Textdisplay` verbunden ist. Mobile Daten kurz ausschalten. |
 | Schrift steht auf dem Kopf | BOOT-Taste einmal drücken. |
-| Schrift ist blau statt rot | Das lässt sich nur über die USB-Konsole beheben (Befehl `bgr 0`, siehe [README](README.md)). |
+| Schrift ist blau statt rot | Das lässt sich nur über die USB-Konsole beheben (Befehl `/bgr 0`, siehe [README](README.md)). |

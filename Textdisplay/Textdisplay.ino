@@ -29,7 +29,7 @@ struct Config {
   uint32_t off = 0x2A0804;     // unbeleuchtete Segmente
   uint32_t bg = 0x000000;      // Hintergrund
   bool ghost = true;
-  int height = 64;             // Pixel
+  int chars = 4;               // so viele Zeichen passen genau aufs Display (3-5)
   int width = 66;              // % der Hoehe
   int thick = 9;               // % der Hoehe
   int slant = 8;               // %
@@ -67,7 +67,7 @@ static void loadConfig() {
   cfg.off    = prefs.getUInt("off", cfg.off);
   cfg.bg     = prefs.getUInt("bg", cfg.bg);
   cfg.ghost  = prefs.getBool("ghost", cfg.ghost);
-  cfg.height = prefs.getInt("height", cfg.height);
+  cfg.chars  = prefs.getInt("chars", cfg.chars);
   cfg.width  = prefs.getInt("width", cfg.width);
   cfg.thick  = prefs.getInt("thick", cfg.thick);
   cfg.slant  = prefs.getInt("slant", cfg.slant);
@@ -89,7 +89,7 @@ static void saveConfig() {
   prefs.putUInt("off", cfg.off);
   prefs.putUInt("bg", cfg.bg);
   prefs.putBool("ghost", cfg.ghost);
-  prefs.putInt("height", cfg.height);
+  prefs.putInt("chars", cfg.chars);
   prefs.putInt("width", cfg.width);
   prefs.putInt("thick", cfg.thick);
   prefs.putInt("slant", cfg.slant);
@@ -105,7 +105,7 @@ static void saveConfig() {
 }
 
 static void clampConfig() {
-  cfg.height = constrain(cfg.height, 20, 80);
+  cfg.chars  = constrain(cfg.chars, 3, 5);
   cfg.width  = constrain(cfg.width, 30, 90);
   cfg.thick  = constrain(cfg.thick, 5, 20);
   cfg.slant  = constrain(cfg.slant, 0, 30);
@@ -120,11 +120,15 @@ static void clampConfig() {
 static void applyConfig(bool geometryChanged) {
   clampConfig();
   if (geometryChanged) {
+    // groesste Zeichenhoehe, bei der genau cfg.chars Zeichen aufs Display passen
     SegGeometry g;
-    g.h = cfg.height;
-    g.w = cfg.height * cfg.width / 100.0f;
-    g.t = max(2.0f, cfg.height * cfg.thick / 100.0f);
-    g.slant = cfg.slant / 100.0f;
+    for (int h = LCD_H - 8; h >= 12; h--) {
+      g.h = h;
+      g.w = h * cfg.width / 100.0f;
+      g.t = max(2.0f, h * cfg.thick / 100.0f);
+      g.slant = cfg.slant / 100.0f;
+      if (segTextWidth(g, cfg.chars) <= LCD_W - 2) break;
+    }
     seg.build(g);
   }
   seg.setColors(cfg.on, cfg.ghost ? cfg.off : cfg.bg, cfg.bg);
@@ -161,7 +165,7 @@ static void renderFrame(float dt) {
   for (int i = 0; i < LCD_W * LCD_H; i++) fb[i] = bg;
 
   if (countdownSec > 0) {                   // Reset-Countdown: nur die Ziffer, zentriert
-    int x = (LCD_W - seg.cellW) / 2, y = (LCD_H - seg.cellH) / 2;
+    int x = (LCD_W - seg.textWidth(1)) / 2, y = (LCD_H - seg.cellH) / 2;
     seg.drawChar(fb, LCD_W, LCD_H, x, y, segPattern('0' + countdownSec));
     lcd.push(fb);
     return;
@@ -170,7 +174,7 @@ static void renderFrame(float dt) {
   int n = txt.length();
   int y0 = (LCD_H - seg.cellH) / 2;
   int textW = n * seg.advance;                                 // Laenge inkl. Zeichenabstand
-  int visualW = n > 0 ? textW - (seg.advance - seg.cellW) - 1 : 0;
+  int visualW = seg.textWidth(n);
 
   if (visualW <= LCD_W) {
     // passt komplett aufs Display -> zentriert, kein Lauftext
@@ -226,7 +230,7 @@ static void handleGetConfig() {
   j += "\"text\":\"" + jsonEscape(cfg.text) + "\",";
   j += "\"on\":" + String(cfg.on) + ",\"off\":" + String(cfg.off) + ",\"bg\":" + String(cfg.bg) + ",";
   j += "\"ghost\":" + String(cfg.ghost ? "true" : "false") + ",";
-  j += "\"height\":" + String(cfg.height) + ",\"width\":" + String(cfg.width) + ",";
+  j += "\"chars\":" + String(cfg.chars) + ",\"width\":" + String(cfg.width) + ",";
   j += "\"thick\":" + String(cfg.thick) + ",\"slant\":" + String(cfg.slant) + ",";
   j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
   j += "\"gap\":" + String(cfg.gap) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
@@ -238,13 +242,13 @@ static void handleGetConfig() {
 }
 
 static void handlePostConfig() {
-  int oh = cfg.height, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
+  int oc = cfg.chars, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
   if (server.hasArg("text"))   cfg.text = server.arg("text");
   if (server.hasArg("on"))     cfg.on = parseColor(server.arg("on"));
   if (server.hasArg("off"))    cfg.off = parseColor(server.arg("off"));
   if (server.hasArg("bg"))     cfg.bg = parseColor(server.arg("bg"));
   if (server.hasArg("ghost"))  cfg.ghost = server.arg("ghost") == "1";
-  if (server.hasArg("height")) cfg.height = server.arg("height").toInt();
+  if (server.hasArg("chars"))  cfg.chars = server.arg("chars").toInt();
   if (server.hasArg("width"))  cfg.width = server.arg("width").toInt();
   if (server.hasArg("thick"))  cfg.thick = server.arg("thick").toInt();
   if (server.hasArg("slant"))  cfg.slant = server.arg("slant").toInt();
@@ -253,7 +257,7 @@ static void handlePostConfig() {
   if (server.hasArg("gap"))    cfg.gap = server.arg("gap").toInt();
   if (server.hasArg("flip"))   cfg.flip = server.arg("flip") == "1";
   clampConfig();
-  bool geo = oh != cfg.height || ow != cfg.width || ot != cfg.thick || os != cfg.slant;
+  bool geo = oc != cfg.chars || ow != cfg.width || ot != cfg.thick || os != cfg.slant;
   applyConfig(geo);
   if (!server.hasArg("live")) saveConfig();   // "live" = nur Vorschau beim Schieben
   server.send(200, "text/plain", "OK");
@@ -318,7 +322,7 @@ static void printHelp() {
     "  /off <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
     "  /background <RRGGBB>  Hintergrundfarbe\n"
     "  /ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
-    "  /height <20-80>       Zeichenhoehe in Pixel\n"
+    "  /chars <3|4|5>        so viele Zeichen passen aufs Display\n"
     "  /width <30-90>        Zeichenbreite in % der Hoehe\n"
     "  /thickness <5-20>     Strichstaerke in % der Hoehe\n"
     "  /slant <0-30>         Schraegstellung in %\n"
@@ -337,8 +341,8 @@ static void printHelp() {
 static void printInfo() {
   Serial.printf("Text: %s\n", cfg.text.c_str());
   Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", (unsigned)cfg.on, (unsigned)cfg.off, (unsigned)cfg.bg, cfg.ghost);
-  Serial.printf("Hoehe %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
-                cfg.height, cfg.width, cfg.thick, cfg.slant, cfg.bright);
+  Serial.printf("Zeichen %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
+                cfg.chars, cfg.width, cfg.thick, cfg.slant, cfg.bright);
   Serial.printf("Tempo %d px/s, Abstand %d px, gedreht %d\n", cfg.speed, cfg.gap, cfg.flip);
   Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
                 cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
@@ -381,7 +385,7 @@ static void handleCommand(String line) {
   cmd.toLowerCase();
   // fruehere deutsche Befehlsnamen weiterhin akzeptieren
   static const char *const ALIAS[][2] = {
-    {"farbe", "color"}, {"aus", "off"}, {"hintergrund", "background"}, {"hoehe", "height"},
+    {"farbe", "color"}, {"aus", "off"}, {"hintergrund", "background"}, {"zeichen", "chars"},
     {"breite", "width"}, {"staerke", "thickness"}, {"schraeg", "slant"}, {"hell", "brightness"},
     {"tempo", "speed"}, {"abstand", "gap"}, {"drehen", "flip"}, {"wlan", "wifi"},
     {"neustart", "restart"}, {"hilfe", "help"}};
@@ -396,7 +400,7 @@ static void handleCommand(String line) {
   else if (cmd == "off" && col) cfg.off = parseColor(arg);
   else if (cmd == "background" && col) cfg.bg = parseColor(arg);
   else if (cmd == "ghost" && flag) cfg.ghost = arg == "1";
-  else if (cmd == "height" && num) { cfg.height = arg.toInt(); geo = true; }
+  else if (cmd == "chars" && num) { cfg.chars = arg.toInt(); geo = true; }
   else if (cmd == "width" && num) { cfg.width = arg.toInt(); geo = true; }
   else if (cmd == "thickness" && num) { cfg.thick = arg.toInt(); geo = true; }
   else if (cmd == "slant" && num) { cfg.slant = arg.toInt(); geo = true; }

@@ -32,11 +32,12 @@ Fertig! Der Text bleibt gespeichert, auch wenn das Display ausgesteckt wird.
 Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 
 ## Was sonst noch geht
-Weiter unten auf der Seite kannst du mit Schiebereglern Folgendes einstellen. Jede Änderung
+Weiter unten auf der Seite kannst du Folgendes einstellen. Jede Änderung
 siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 
 - **Farben:** Leuchtfarbe, Farbe der unbeleuchteten Segmente, Hintergrund
-- **Schrift:** Größe, Breite, Strichstärke, Schrägstellung
+- **Schriftgröße:** wie viele Zeichen gleichzeitig aufs Display passen (3, 4 oder 5)
+- **Schriftform:** Breite, Strichstärke, Schrägstellung
 - **Helligkeit**
 - **Lauftext:** Geschwindigkeit und Abstand, bevor der Text von vorn beginnt
 

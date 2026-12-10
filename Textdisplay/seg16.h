@@ -176,6 +176,15 @@ struct SegGeometry {
   float slant = 0.08f;    // Schraegstellung (x-Versatz pro Pixel Hoehe)
 };
 
+// Breite in Pixeln, die n Zeichen nebeneinander belegen (inkl. Schraege und DP).
+static inline float segTextWidth(const SegGeometry &g, int n) {
+  float sp = max(g.t * 1.6f, 4.0f);
+  float advance = lroundf(g.w + sp);
+  float r = min(g.t * 0.55f, sp * 0.45f);
+  float right = max(g.w + g.h * g.slant, g.w + sp * 0.5f + r);
+  return (n - 1) * advance + right;
+}
+
 class Seg16Renderer {
 public:
   int cellW = 0, cellH = 0;   // Groesse der Segmentkarte
@@ -183,6 +192,9 @@ public:
   int visualExtra = 0;        // zusaetzliche Breite durch die Schraege
 
   ~Seg16Renderer() { free(map_); }
+
+  // sichtbare Breite von n Zeichen in Pixeln
+  int textWidth(int n) const { return n > 0 ? (int)ceilf(segTextWidth(geo_, n)) : 0; }
 
   bool build(const SegGeometry &g) {
     geo_ = g;

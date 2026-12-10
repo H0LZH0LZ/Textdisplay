@@ -51,7 +51,8 @@ unverändert. `/help` zeigt alle Befehle.
 | `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text |
 | `/color FF2000` / `/off 2A0804` / `/background 000000` | Farben (Leuchtend / unbeleuchtet / Hintergrund) |
 | `/ghost 0` | unbeleuchtete Segmente ausblenden |
-| `/height 64`, `/width 66`, `/thickness 9`, `/slant 8` | Schriftgeometrie |
+| `/chars 4` | wie viele Zeichen aufs Display passen (3, 4 oder 5; bestimmt die Schriftgröße) |
+| `/width 66`, `/thickness 9`, `/slant 8` | Schriftform (Breite, Strichstärke, Schrägstellung) |
 | `/brightness 80`, `/speed 50`, `/gap 60` | Helligkeit, Lauftext-Tempo, Abstand vor Neustart |
 | `/flip 1` | Anzeige um 180° drehen |
 | `/wifi <SSID> <Passwort>` | mit Heimnetz verbinden (`/wifi` allein: Heimnetz entfernen) |

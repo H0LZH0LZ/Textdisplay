@@ -22,6 +22,9 @@ input[type=color]{width:100%;height:40px;border:1px solid #c9ccd1;border-radius:
 button{margin-top:16px;width:100%;padding:12px;font-size:1.1em;border:0;border-radius:8px;
  background:#b23a26;color:#fff;cursor:pointer}
 button.sec{background:#e3e5e9;color:#1a1a1a}
+.seg{display:flex;border:1px solid #c9ccd1;border-radius:8px;overflow:hidden;background:#fff}
+.seg input{display:none}.seg label{flex:1;margin:0;padding:10px 0;text-align:center;font-size:1.05em;color:#1a1a1a;cursor:pointer}
+.seg label+input+label{border-left:1px solid #c9ccd1}.seg input:checked+label{background:#b23a26;color:#fff}
 .val{float:right;color:#1a1a1a;font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
 #msg,#wmsg{margin-top:10px;min-height:1.2em;color:#2a7a2a}
@@ -40,8 +43,8 @@ small{color:#777}
  <div><label>Hintergrund</label><input type="color" name="bg" id="bg"></div>
 </div>
 <div class="chk"><input type="checkbox" id="ghost" name="ghost"><label for="ghost" style="margin:0">Unbeleuchtete Segmente anzeigen</label></div>
-<label>Zeichenhöhe <span class="val" id="v_height"></span></label>
-<input type="range" name="height" id="height" min="20" max="80">
+<label>Zeichen auf dem Display (Größe der Schrift)</label>
+<div class="seg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label></div>
 <label>Zeichenbreite (% der Höhe) <span class="val" id="v_width"></span></label>
 <input type="range" name="width" id="width" min="30" max="90">
 <label>Strichstärke (% der Höhe) <span class="val" id="v_thick"></span></label>
@@ -76,7 +79,7 @@ small{color:#777}
 </main>
 <script>
 const f=document.getElementById('f'),w=document.getElementById('w');
-const ranges=['height','width','thick','slant','bright','speed','gap'];
+const ranges=['width','thick','slant','bright','speed','gap'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
 function upd(){ranges.forEach(k=>document.getElementById('v_'+k).textContent=f[k].value)}
 let timer=null;
@@ -95,7 +98,7 @@ w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});
  document.getElementById('wmsg').textContent=r.ok?'Gespeichert – Display startet neu …':'Fehler: '+await r.text();});
 fetch('/api/config').then(r=>r.json()).then(c=>{
- f.text.value=c.text;ranges.forEach(k=>f[k].value=c[k]);
+ f.text.value=c.text;f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.off.value=hex(c.off);f.bg.value=hex(c.bg);
  f.ghost.checked=c.ghost;f.flip.checked=c.flip;
  w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();

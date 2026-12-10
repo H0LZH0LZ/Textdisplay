@@ -4,40 +4,40 @@
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; color: #1a1a1a; font-size: 9.4pt; line-height: 1.34; }
-.page { width: 210mm; height: 297mm; padding: 11mm 15mm 9mm; overflow: hidden; }
-h1 { font-size: 17pt; margin: 0; font-weight: bold; }
+body { --accent: #b23a26; --soft: #f6f1ef; margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; color: #1a1a1a; font-size: 9.4pt; line-height: 1.34; }
+.page { width: 210mm; height: 297mm; padding: 10mm 15mm 9mm; overflow: hidden; }
+h1 { font-size: 17pt; margin: 0; font-weight: bold; color: #1a1a1a; }
 .sub { margin: 1mm 0 0; color: #555; }
-hr { border: 0; border-top: 0.35mm solid #1a1a1a; margin: 3.5mm 0 4mm; }
-h2 { font-size: 11pt; margin: 0 0 2mm; }
+hr { border: 0; border-top: 0.6mm solid var(--accent); margin: 3mm 0 3.5mm; }
+h2 { font-size: 11pt; margin: 0 0 2mm; color: var(--accent); }
 .hero { display: grid; grid-template-columns: 88mm 1fr; gap: 7mm; align-items: center; }
 .hero .board { width: 100%; height: auto; display: block; }
 dl { margin: 0; }
-dt { font-weight: bold; margin-top: 1.8mm; }
+dt { font-weight: bold; margin-top: 1.8mm; color: var(--accent); }
 dt:first-child { margin-top: 0; }
 dd { margin: .3mm 0 0; }
 .steps { display: grid; grid-template-columns: 0.85fr 1fr 0.9fr 1.4fr; gap: 4mm; margin-top: 4.5mm; }
 .step { display: flex; flex-direction: column; gap: 1.8mm; }
-.step h3 { margin: 0; font-size: 10pt; padding-bottom: 1.2mm; border-bottom: 0.25mm solid #999; }
-.step h3 span { display: inline-block; min-width: 5mm; }
+.step h3 { margin: 0; font-size: 10pt; padding-bottom: 1.2mm; border-bottom: 0.4mm solid var(--accent); display: flex; gap: 1.6mm; align-items: baseline; }
+.step h3 span { display: inline-flex; flex: none; width: 5mm; height: 5mm; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8.5pt; align-items: center; justify-content: center; position: relative; top: -0.3mm; }
 .step p { margin: 0; }
-.frame { border: 0.3mm solid #999; padding: 1.6mm 2mm; font-size: 8.6pt; }
+.frame { background: #f4f5f7; border: 0.3mm solid #d5d8dd; border-radius: 1.5mm; padding: 1.6mm 2mm; font-size: 8.6pt; }
 .frame .t { font-weight: bold; margin-bottom: 1mm; }
 .wifi { display: flex; justify-content: space-between; padding: .7mm 1mm; }
-.wifi.sel { border: 0.3mm solid #1a1a1a; font-weight: bold; }
+.wifi.sel { background: #fff; border: 0.3mm solid var(--accent); border-radius: 1mm; font-weight: bold; }
 .mono { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; }
-.url { border: 0.3mm solid #999; padding: 1.2mm 2mm; font-size: 10pt; white-space: nowrap; }
-.shot { width: 100%; display: block; border: 0.3mm solid #999; }
+.url { background: #f4f5f7; border: 0.3mm solid #d5d8dd; border-radius: 1.5mm; padding: 1.2mm 2mm; font-size: 10pt; white-space: nowrap; }
+.shot { width: 100%; display: block; border-radius: 1.5mm; }
 .section { margin-top: 4.5mm; }
-.row2 { display: grid; grid-template-columns: 50mm 1fr; gap: 6mm; align-items: start; }
+.row2 { display: grid; grid-template-columns: 45mm 1fr; gap: 6mm; align-items: start; }
 ul { margin: 0; padding-left: 4.5mm; }
 li { margin: .6mm 0; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-table { border-collapse: collapse; width: 100%; }
-td { padding: 1mm 1.5mm 1mm 0; vertical-align: top; border-top: 0.25mm solid #ccc; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+td { padding: 1mm 1.5mm 1mm 0; vertical-align: top; border-top: 0.25mm solid #e2d6d2; }
 tr:first-child td { border-top: 0; }
 td.k { font-weight: bold; white-space: nowrap; }
-.foot { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; border-top: 0.25mm solid #999; padding-top: 1.5mm;
+.foot { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; border-top: 0.4mm solid var(--accent); padding-top: 1.5mm;
   font-size: 8.2pt; color: #444; display: flex; justify-content: space-between; }
 .page { position: relative; }
 </style></head>
@@ -49,10 +49,10 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
 
 <div class="hero">
   <svg class="board" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, Arial, sans-serif">
-  <rect x="25" y="36" width="440" height="168" rx="10" fill="#fff" stroke="#222" stroke-width="2"/>
-  <g fill="none" stroke="#666" stroke-width="1.6"><circle cx="48.0" cy="50" r="4.2"/><circle cx="69.4" cy="50" r="4.2"/><circle cx="90.8" cy="50" r="4.2"/><circle cx="112.2" cy="50" r="4.2"/><circle cx="133.6" cy="50" r="4.2"/><circle cx="155.0" cy="50" r="4.2"/><circle cx="176.4" cy="50" r="4.2"/><circle cx="197.8" cy="50" r="4.2"/><circle cx="219.2" cy="50" r="4.2"/><circle cx="240.6" cy="50" r="4.2"/><circle cx="262.0" cy="50" r="4.2"/><circle cx="283.4" cy="50" r="4.2"/><circle cx="304.8" cy="50" r="4.2"/><circle cx="326.2" cy="50" r="4.2"/><circle cx="347.6" cy="50" r="4.2"/><circle cx="369.0" cy="50" r="4.2"/><circle cx="390.4" cy="50" r="4.2"/><circle cx="411.8" cy="50" r="4.2"/><circle cx="433.2" cy="50" r="4.2"/><circle cx="454.6" cy="50" r="4.2"/><circle cx="48.0" cy="190" r="4.2"/><circle cx="69.4" cy="190" r="4.2"/><circle cx="90.8" cy="190" r="4.2"/><circle cx="112.2" cy="190" r="4.2"/><circle cx="133.6" cy="190" r="4.2"/><circle cx="155.0" cy="190" r="4.2"/><circle cx="176.4" cy="190" r="4.2"/><circle cx="197.8" cy="190" r="4.2"/><circle cx="219.2" cy="190" r="4.2"/><circle cx="240.6" cy="190" r="4.2"/><circle cx="262.0" cy="190" r="4.2"/><circle cx="283.4" cy="190" r="4.2"/><circle cx="304.8" cy="190" r="4.2"/><circle cx="326.2" cy="190" r="4.2"/><circle cx="347.6" cy="190" r="4.2"/><circle cx="369.0" cy="190" r="4.2"/><circle cx="390.4" cy="190" r="4.2"/><circle cx="411.8" cy="190" r="4.2"/><circle cx="433.2" cy="190" r="4.2"/><circle cx="454.6" cy="190" r="4.2"/></g>
+  <rect x="25" y="36" width="440" height="168" rx="10" fill="#eef2f7" stroke="#3b4a5e" stroke-width="2"/>
+  <g fill="#fff" stroke="#9aa6b4" stroke-width="1.6"><circle cx="48.0" cy="50" r="4.2"/><circle cx="69.4" cy="50" r="4.2"/><circle cx="90.8" cy="50" r="4.2"/><circle cx="112.2" cy="50" r="4.2"/><circle cx="133.6" cy="50" r="4.2"/><circle cx="155.0" cy="50" r="4.2"/><circle cx="176.4" cy="50" r="4.2"/><circle cx="197.8" cy="50" r="4.2"/><circle cx="219.2" cy="50" r="4.2"/><circle cx="240.6" cy="50" r="4.2"/><circle cx="262.0" cy="50" r="4.2"/><circle cx="283.4" cy="50" r="4.2"/><circle cx="304.8" cy="50" r="4.2"/><circle cx="326.2" cy="50" r="4.2"/><circle cx="347.6" cy="50" r="4.2"/><circle cx="369.0" cy="50" r="4.2"/><circle cx="390.4" cy="50" r="4.2"/><circle cx="411.8" cy="50" r="4.2"/><circle cx="433.2" cy="50" r="4.2"/><circle cx="454.6" cy="50" r="4.2"/><circle cx="48.0" cy="190" r="4.2"/><circle cx="69.4" cy="190" r="4.2"/><circle cx="90.8" cy="190" r="4.2"/><circle cx="112.2" cy="190" r="4.2"/><circle cx="133.6" cy="190" r="4.2"/><circle cx="155.0" cy="190" r="4.2"/><circle cx="176.4" cy="190" r="4.2"/><circle cx="197.8" cy="190" r="4.2"/><circle cx="219.2" cy="190" r="4.2"/><circle cx="240.6" cy="190" r="4.2"/><circle cx="262.0" cy="190" r="4.2"/><circle cx="283.4" cy="190" r="4.2"/><circle cx="304.8" cy="190" r="4.2"/><circle cx="326.2" cy="190" r="4.2"/><circle cx="347.6" cy="190" r="4.2"/><circle cx="369.0" cy="190" r="4.2"/><circle cx="390.4" cy="190" r="4.2"/><circle cx="411.8" cy="190" r="4.2"/><circle cx="433.2" cy="190" r="4.2"/><circle cx="454.6" cy="190" r="4.2"/></g>
   <rect x="118" y="66" width="234" height="108" rx="3" fill="#111" stroke="#222" stroke-width="2"/>
-  <image href="disp_gray.png" x="125" y="70" width="200" height="100" preserveAspectRatio="none"/>
+  <image href="disp_red.png" x="125" y="70" width="200" height="100" preserveAspectRatio="none"/>
   <rect x="376" y="78" width="28" height="28" rx="3" fill="#fff" stroke="#222" stroke-width="2"/>
   <circle cx="390" cy="92" r="7" fill="#ddd" stroke="#222" stroke-width="1.5"/>
   <rect x="376" y="134" width="28" height="28" rx="3" fill="#fff" stroke="#222" stroke-width="2"/>
@@ -105,15 +105,15 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
   </div>
   <div class="step">
     <h3><span>4</span>Text ändern</h3>
-    <img class="shot" src="ui_text_g.png" alt="Textfeld der Einstellungsseite">
+    <img class="shot" src="ui_text.png" alt="Textfeld der Einstellungsseite">
     <p>Text in das Feld eingeben und unten auf <b>Speichern</b> tippen:</p>
-    <img class="shot" src="ui_btn_g.png" alt="Schaltfläche Speichern">
+    <img class="shot" src="ui_btn.png" alt="Schaltfläche Speichern">
     <p>Die Meldung „Gespeichert“ bestätigt die Änderung.</p>
   </div>
 </div>
 
 <div class="section row2">
-  <img class="shot" src="ui_look_g.png" alt="Schieberegler der Einstellungsseite">
+  <img class="shot" src="ui_look.png" alt="Schieberegler der Einstellungsseite">
   <div>
     <h2>Weitere Einstellungen</h2>
     <ul>
@@ -137,11 +137,11 @@ Eine App oder ein Internetzugang ist nicht erforderlich.</p>
   </div>
 </div>
 
-<div class="section">
+<div class="section" style="background:var(--soft);border-radius:2mm;padding:2.4mm 4mm">
   <h2>Fehlerbehebung</h2>
   <table>
-    <tr><td class="k">WLAN nicht sichtbar</td><td>Stromversorgung kurz trennen, ca. 10 Sekunden warten.</td>
-        <td class="k">Text steht auf dem Kopf</td><td>BOOT-Taste einmal drücken.</td></tr>
+    <tr><td class="k">WLAN nicht sichtbar</td><td>Strom kurz trennen, ca. 10 Sekunden warten.</td>
+        <td class="k">Text auf dem Kopf</td><td>BOOT-Taste einmal drücken.</td></tr>
     <tr><td class="k">Seite lädt nicht</td><td>Mobile Daten ausschalten, Adresse erneut eingeben.</td>
         <td class="k">Passwort vergessen</td><td>BOOT-Taste zweimal kurz drücken.</td></tr>
   </table>

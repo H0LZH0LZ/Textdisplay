@@ -7,7 +7,8 @@ beginnt nach einem einstellbaren Abstand von vorn.
 
 ![Vorschau](vorschau.png)
 
-> **Nur den Text ändern?** Dafür gibt es die einfache Schritt-für-Schritt-[ANLEITUNG](ANLEITUNG.md).
+> **Nur den Text ändern?** Dafür gibt es die einfache Schritt-für-Schritt-[ANLEITUNG](ANLEITUNG.md)
+> und eine **Kurzanleitung zum Ausdrucken** (eine DIN-A4-Seite mit Bildern): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf).
 
 ## Bedienung
 
@@ -81,4 +82,6 @@ Nach dem Flashen einmal **RESET** drücken.
 - `Textdisplay/webpage.h`: Weboberfläche
 - `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin`
 - `web/`: Flash-Webseite (ESP Web Tools)
+- `docs/Anleitung-A4.pdf`: Kurzanleitung zum Ausdrucken (Quelle: `docs/anleitung-a4/anleitung.html`,
+  im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
 - `.github/workflows/firmware.yml`: automatischer Build und Release

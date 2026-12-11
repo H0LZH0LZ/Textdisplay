@@ -66,14 +66,16 @@ unverändert. `/help` zeigt alle Befehle.
 | `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |
 | `/info` | aktuelle Einstellungen und Netzwerk anzeigen | | |
-| `/reset` | Werkseinstellungen, danach Neustart | | |
+| `/defaults` | Darstellung auf Standard zurücksetzen; Text und WLAN bleiben | | |
+| `/reset` | Werkseinstellungen (alles, auch Text und WLAN), danach Neustart | | |
 | `/restart` | Controller neu starten | | |
 | `/help` oder `/?` | alle Befehle anzeigen | | |
 
 Zahlen außerhalb des Bereichs werden auf den nächsten erlaubten Wert gesetzt. Alle Änderungen
 werden sofort angezeigt und gespeichert.
 
-**Welche Zeichen gehen?** Buchstaben (immer als Großbuchstaben), Ziffern, Leerzeichen und
+**Welche Zeichen gehen?** Der Text wird in Großbuchstaben gespeichert (auch Ä/Ö/Ü; ß wird zu SS).
+Angezeigt werden Buchstaben, Ziffern, Leerzeichen und
 `! " # $ % & ' ( ) * + , - . / < = > ? [ \ ] ^ _ { | }`.
 - Umlaute werden als ae/oe/ue geschrieben, ß als ss und € als EUR, weil eine 16-Segment-Anzeige
   keine Punkte über Buchstaben hat. Bei Buchstaben mit Akzent fällt der Akzent einfach weg (é → e).

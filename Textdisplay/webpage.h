@@ -15,6 +15,7 @@ label{display:block;margin:.7em 0 .25em;font-size:.92em;color:#555}
 input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
  border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a}
 input[type=text]:focus,input[type=password]:focus{outline:2px solid #b23a26;outline-offset:-1px}
+#text{text-transform:uppercase}
 input[type=range]{width:100%;accent-color:#b23a26}
 input[type=checkbox]{accent-color:#b23a26;width:18px;height:18px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}
@@ -64,6 +65,8 @@ small{color:#777}
 <div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" style="margin:0">Anzeige um 180° drehen</label></div>
 <button type="submit">Speichern</button>
 <div id="msg"></div>
+<button type="button" class="sec" id="defaults">Standardeinstellungen wiederherstellen</button>
+<small>Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
 </form>
 
 <h2>WLAN</h2>
@@ -99,11 +102,17 @@ f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});
  document.getElementById('wmsg').textContent=r.ok?'Gespeichert – Display startet neu …':'Fehler: '+await r.text();});
-fetch('/api/config').then(r=>r.json()).then(c=>{
+document.getElementById('defaults').addEventListener('click',async()=>{
+ if(!confirm('Alle Darstellungs-Einstellungen auf Standard zurücksetzen?'))return;
+ const r=await fetch('/api/defaults',{method:'POST'});
+ document.getElementById('msg').textContent=r.ok?'Standardeinstellungen wiederhergestellt ✓':'Fehler beim Zurücksetzen';
+ load();});
+function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  f.text.value=c.text;f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.off.value=hex(c.off);f.bg.value=hex(c.bg);
  f.ghost.checked=c.ghost;f.flip.checked=c.flip;
  w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();
  document.getElementById('info').textContent='Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?' · Heimnetz-IP: '+c.staip:'');
- upd();});
+ upd();});}
+load();
 </script></body></html>)HTML";

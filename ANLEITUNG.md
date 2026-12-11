@@ -42,6 +42,9 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Lauftext:** Geschwindigkeit, Anzahl der Leerstellen, bevor der Text von vorn beginnt, und
   Überblendung zwischen den Schritten (0 = aus)
 
+Mit **Standardeinstellungen wiederherstellen** (unter „Speichern“) stellst du alle diese
+Einstellungen wieder auf den Auslieferungszustand. Text und WLAN bleiben dabei erhalten.
+
 ## WLAN-Passwort (optional)
 **Standardeinstellung: Das WLAN `Textdisplay` hat kein Passwort.** Das ist am einfachsten.
 Allerdings kann sich dann jeder in der Nähe verbinden und den Text ändern.
@@ -74,7 +77,8 @@ Funktionen:
 Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
 
 ## Gut zu wissen
-- Die Schrift kennt **nur Großbuchstaben**. Es ist egal, ob du groß oder klein schreibst.
+- Die Schrift kennt **nur Großbuchstaben**. Es ist egal, ob du groß oder klein schreibst, der Text
+  wird automatisch in Großbuchstaben gespeichert.
 - **Umlaute** werden ausgeschrieben: aus „Grüße“ wird GRUESSE, aus „ß“ wird SS.
 - Bei Buchstaben mit **Akzent** fällt der Akzent weg: aus „Café“ wird CAFE.
 - **Emojis** und einige Sonderzeichen (`:` `;` `@` `~`) kann das Display nicht anzeigen.

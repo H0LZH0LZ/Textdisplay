@@ -107,7 +107,27 @@ static void saveConfig() {
   prefs.end();
 }
 
+// Text in Grossbuchstaben umwandeln (ASCII und Umlaute/Akzente aus Latin-1, ss statt sz).
+static String upperText(const String &s) {
+  String o;
+  o.reserve(s.length() + 4);
+  for (size_t i = 0; i < s.length(); i++) {
+    uint8_t c = s[i];
+    if (c >= 'a' && c <= 'z') { o += (char)(c - 32); continue; }
+    if (c == 0xC3 && i + 1 < s.length()) {
+      uint8_t d = s[i + 1];
+      if (d == 0x9F) { o += "SS"; i++; continue; }                 // sz -> SS
+      if (d >= 0xA0 && d <= 0xBE && d != 0xB7) {                   // a-grave .. thorn (ohne Geteilt-Zeichen)
+        o += (char)0xC3; o += (char)(d - 0x20); i++; continue;
+      }
+    }
+    o += (char)c;
+  }
+  return o;
+}
+
 static void clampConfig() {
+  cfg.text = upperText(cfg.text);
   cfg.chars  = constrain(cfg.chars, 3, 5);
   cfg.width  = constrain(cfg.width, 30, 90);
   cfg.thick  = constrain(cfg.thick, 5, 20);
@@ -273,6 +293,23 @@ static void handlePostConfig() {
   server.send(200, "text/plain", "OK");
 }
 
+// Darstellung auf Standardwerte zuruecksetzen; Text und WLAN bleiben erhalten.
+static void resetLookToDefaults() {
+  Config d;
+  d.text = cfg.text;
+  d.ssid = cfg.ssid; d.pass = cfg.pass;
+  d.apSsid = cfg.apSsid; d.apPass = cfg.apPass;
+  cfg = d;
+  applyConfig(true);
+  saveConfig();
+  Serial.println("Darstellung auf Standard zurueckgesetzt (Text und WLAN unveraendert)");
+}
+
+static void handlePostDefaults() {
+  resetLookToDefaults();
+  server.send(200, "text/plain", "OK");
+}
+
 static void handlePostWifi() {
   String apPass = server.arg("appass");
   bool apOpen = server.arg("apopen") == "1";
@@ -317,6 +354,7 @@ static void setupNetwork() {
   server.on("/api/config", HTTP_GET, handleGetConfig);
   server.on("/api/config", HTTP_POST, handlePostConfig);
   server.on("/api/wifi", HTTP_POST, handlePostWifi);
+  server.on("/api/defaults", HTTP_POST, handlePostDefaults);
   server.onNotFound(handleNotFound);
   server.begin();
 }
@@ -344,7 +382,8 @@ static void printHelp() {
     "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
     "  /info                 Einstellungen und Netzwerk anzeigen\n"
-    "  /reset                Werkseinstellungen\n"
+    "  /defaults             Darstellung auf Standard (Text und WLAN bleiben)\n"
+    "  /reset                Werkseinstellungen (alles, auch Text und WLAN)\n"
     "  /restart              Controller neu starten\n"
     "  /help                 diese Hilfe"));
 }
@@ -438,6 +477,7 @@ static void handleCommand(String line) {
     ESP.restart();
   }
   else if (cmd == "info" && none) { printInfo(); return; }
+  else if (cmd == "defaults" && none) { resetLookToDefaults(); return; }
   else if (cmd == "reset" && none) {
     prefs.begin("textdisplay", false); prefs.clear(); prefs.end();
     Serial.println("Werkseinstellungen geladen, starte neu ...");

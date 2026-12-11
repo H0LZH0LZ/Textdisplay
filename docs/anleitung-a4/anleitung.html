@@ -3,8 +3,12 @@
 <title>Textdisplay – Anleitung</title>
 <style>
 @page { size: A4; margin: 0; }
+/* Symbole, die in Raleway sehr klein ausfallen, aus Liberation Sans/Arial */
+@font-face { font-family: "Sym"; src: local("Liberation Sans"), local("Arial"); unicode-range: U+003D, U+0040, U+007E, U+00D7, U+2192; }
+@font-face { font-family: "Raleway"; src: url("fonts/Raleway-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Raleway"; src: url("fonts/Raleway-Bold.ttf") format("truetype"); font-weight: 700; }
 * { box-sizing: border-box; }
-body { --accent: #b23a26; --soft: #f6f1ef; margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; color: #1a1a1a; font-size: 9.4pt; line-height: 1.34; }
+body { --accent: #b23a26; --soft: #f6f1ef; margin: 0; font-family: "Sym", "Raleway", Arial, sans-serif; font-variant-numeric: lining-nums; color: #1a1a1a; font-size: 9.4pt; line-height: 1.34; }
 .page { width: 210mm; height: 297mm; padding: 10mm 15mm 9mm; overflow: hidden; }
 h1 { font-size: 17pt; margin: 0; font-weight: bold; color: #1a1a1a; }
 .sub { margin: 1mm 0 0; color: #555; }
@@ -25,7 +29,7 @@ dd { margin: .3mm 0 0; }
 .frame .t { font-weight: bold; margin-bottom: 1mm; }
 .wifi { display: flex; justify-content: space-between; padding: .7mm 1mm; }
 .wifi.sel { background: #fff; border: 0.3mm solid var(--accent); border-radius: 1mm; font-weight: bold; }
-.mono { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; }
+.mono { font-weight: bold; letter-spacing: .03em; }
 .url { background: #f4f5f7; border: 0.3mm solid #d5d8dd; border-radius: 1.5mm; padding: 1.2mm 2mm; font-size: 10pt; white-space: nowrap; }
 .shot { width: 100%; display: block; border-radius: 1.5mm; border: 0.3mm solid #d5d8dd; }
 .section { margin-top: 4mm; }
@@ -95,7 +99,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 <hr>
 
 <div class="hero">
-  <svg class="board" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, Arial, sans-serif">
+  <svg class="board" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Raleway, Arial, sans-serif">
   <rect x="25" y="36" width="440" height="168" rx="10" fill="#eef2f7" stroke="#3b4a5e" stroke-width="2"/>
   <g fill="#fff" stroke="#9aa6b4" stroke-width="1.6"><circle cx="48.0" cy="50" r="4.2"/><circle cx="69.4" cy="50" r="4.2"/><circle cx="90.8" cy="50" r="4.2"/><circle cx="112.2" cy="50" r="4.2"/><circle cx="133.6" cy="50" r="4.2"/><circle cx="155.0" cy="50" r="4.2"/><circle cx="176.4" cy="50" r="4.2"/><circle cx="197.8" cy="50" r="4.2"/><circle cx="219.2" cy="50" r="4.2"/><circle cx="240.6" cy="50" r="4.2"/><circle cx="262.0" cy="50" r="4.2"/><circle cx="283.4" cy="50" r="4.2"/><circle cx="304.8" cy="50" r="4.2"/><circle cx="326.2" cy="50" r="4.2"/><circle cx="347.6" cy="50" r="4.2"/><circle cx="369.0" cy="50" r="4.2"/><circle cx="390.4" cy="50" r="4.2"/><circle cx="411.8" cy="50" r="4.2"/><circle cx="433.2" cy="50" r="4.2"/><circle cx="454.6" cy="50" r="4.2"/><circle cx="48.0" cy="190" r="4.2"/><circle cx="69.4" cy="190" r="4.2"/><circle cx="90.8" cy="190" r="4.2"/><circle cx="112.2" cy="190" r="4.2"/><circle cx="133.6" cy="190" r="4.2"/><circle cx="155.0" cy="190" r="4.2"/><circle cx="176.4" cy="190" r="4.2"/><circle cx="197.8" cy="190" r="4.2"/><circle cx="219.2" cy="190" r="4.2"/><circle cx="240.6" cy="190" r="4.2"/><circle cx="262.0" cy="190" r="4.2"/><circle cx="283.4" cy="190" r="4.2"/><circle cx="304.8" cy="190" r="4.2"/><circle cx="326.2" cy="190" r="4.2"/><circle cx="347.6" cy="190" r="4.2"/><circle cx="369.0" cy="190" r="4.2"/><circle cx="390.4" cy="190" r="4.2"/><circle cx="411.8" cy="190" r="4.2"/><circle cx="433.2" cy="190" r="4.2"/><circle cx="454.6" cy="190" r="4.2"/></g>
   <rect x="118" y="66" width="234" height="108" rx="3" fill="#111" stroke="#222" stroke-width="2"/>

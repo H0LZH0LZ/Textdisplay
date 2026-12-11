@@ -114,4 +114,5 @@ Nach dem Flashen einmal **RESET** drücken.
 - `web/`: Flash-Webseite (ESP Web Tools)
 - `docs/Anleitung-A4.pdf`: Anleitung zum Ausdrucken (2 Seiten, beidseitig) (Quelle: `docs/anleitung-a4/anleitung.html`,
   im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
+- `docs/anleitung-a4/fonts/`: Schrift Raleway für die Anleitung (SIL Open Font License, siehe `OFL.txt`)
 - `.github/workflows/firmware.yml`: automatischer Build und Release

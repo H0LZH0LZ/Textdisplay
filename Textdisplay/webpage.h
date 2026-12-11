@@ -97,6 +97,9 @@ async function send(live){
  const r=await fetch('/api/config',{method:'POST',body:d});
  if(!live)document.getElementById('msg').textContent=r.ok?'Gespeichert ✓':'Fehler beim Speichern';
 }
+// Leuchtfarbe geaendert -> unbeleuchtete Segmente in derselben Farbe, sehr dunkel (1/16)
+f.on.addEventListener('input',()=>{const n=parseInt(f.on.value.slice(1),16);
+ f.off.value=hex(((n>>16&255)>>4)<<16|((n>>8&255)>>4)<<8|((n&255)>>4))});
 f.addEventListener('input',()=>{upd();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
 f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();

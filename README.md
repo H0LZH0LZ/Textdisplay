@@ -50,8 +50,8 @@ unverändert. `/help` zeigt alle Befehle.
 |---|---|---|---|
 | `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) | max. 200 Zeichen | – |
 | `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text | max. 200 Zeichen | – |
-| `/color <RRGGBB>` | Leuchtfarbe, z. B. `/color FF2000` | Hex-Farbe | `FF3010` |
-| `/off <RRGGBB>` | Farbe der unbeleuchteten Segmente | Hex-Farbe | `100301` |
+| `/color <RRGGBB>` | Leuchtfarbe, z. B. `/color 2060FF`; setzt die unbeleuchteten Segmente automatisch auf dieselbe Farbe in sehr dunkel (1/16) | Hex-Farbe | `FF3010` |
+| `/off <RRGGBB>` | Farbe der unbeleuchteten Segmente (nach `/color` von Hand anpassbar) | Hex-Farbe | `100301` |
 | `/background <RRGGBB>` | Hintergrundfarbe | Hex-Farbe | `000000` |
 | `/ghost <0\|1>` | unbeleuchtete Segmente anzeigen | 0 / 1 | `1` |
 | `/chars <3\|4\|5>` | so viele Zeichen passen aufs Display (bestimmt die Schriftgröße) | 3 – 5 | `4` |

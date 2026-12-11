@@ -126,6 +126,12 @@ static String upperText(const String &s) {
   return o;
 }
 
+// Passende dunkle Farbe fuer unbeleuchtete Segmente: gleiche Farbe, 1/16 der Helligkeit
+// (aus FF3010 wird 100301).
+static uint32_t darkColor(uint32_t c) {
+  return (((c >> 16) & 0xFF) / 16) << 16 | (((c >> 8) & 0xFF) / 16) << 8 | ((c & 0xFF) / 16);
+}
+
 static void clampConfig() {
   cfg.text = upperText(cfg.text);
   cfg.chars  = constrain(cfg.chars, 3, 5);
@@ -366,8 +372,8 @@ static void printHelp() {
     "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
     "Befehle beginnen mit / :\n"
     "  /text <Text>          Text setzen, der selbst mit / beginnt\n"
-    "  /color <RRGGBB>       Leuchtfarbe (z.B. /color FF2000)\n"
-    "  /off <RRGGBB>         Farbe der unbeleuchteten Segmente\n"
+    "  /color <RRGGBB>       Leuchtfarbe, setzt /off passend dunkel (z.B. /color 2060FF)\n"
+    "  /off <RRGGBB>         Farbe der unbeleuchteten Segmente (danach von Hand)\n"
     "  /background <RRGGBB>  Hintergrundfarbe\n"
     "  /ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
     "  /chars <3|4|5>        so viele Zeichen passen aufs Display\n"
@@ -439,7 +445,7 @@ static void handleCommand(String line) {
   bool geo = false;
 
   if (cmd == "text") { setText(arg); return; }
-  else if (cmd == "color" && col) cfg.on = parseColor(arg);
+  else if (cmd == "color" && col) { cfg.on = parseColor(arg); cfg.off = darkColor(cfg.on); }
   else if (cmd == "off" && col) cfg.off = parseColor(arg);
   else if (cmd == "background" && col) cfg.bg = parseColor(arg);
   else if (cmd == "ghost" && flag) cfg.ghost = arg == "1";

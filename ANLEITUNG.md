@@ -35,7 +35,9 @@ Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 Weiter unten auf der Seite kannst du Folgendes einstellen. Jede Änderung
 siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 
-- **Farben:** Leuchtfarbe, Farbe der unbeleuchteten Segmente, Hintergrund
+- **Farben:** Leuchtfarbe, Farbe der unbeleuchteten Segmente, Hintergrund. Wählst du eine neue
+  Leuchtfarbe, passen sich die unbeleuchteten Segmente automatisch an (gleiche Farbe, sehr dunkel).
+  Danach kannst du sie bei Bedarf noch von Hand ändern.
 - **Schriftgröße:** wie viele Zeichen gleichzeitig aufs Display passen (3, 4 oder 5)
 - **Schriftform:** Breite, Strichstärke, Schrägstellung
 - **Helligkeit**

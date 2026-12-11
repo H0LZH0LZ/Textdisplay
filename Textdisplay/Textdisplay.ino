@@ -26,9 +26,8 @@
 struct Config {
   String text = DEFAULT_TEXT;
   uint32_t on = 0xFF3010;      // Leuchtfarbe
-  uint32_t off = 0x100301;     // unbeleuchtete Segmente
   uint32_t bg = 0x000000;      // Hintergrund
-  bool ghost = true;
+  int ghost = 6;               // Helligkeit unbeleuchteter Segmente in % der Leuchtfarbe (0 = aus)
   int chars = 4;               // so viele Zeichen passen genau aufs Display (3-5)
   int width = 66;              // % der Hoehe
   int thick = 9;               // % der Hoehe
@@ -65,9 +64,8 @@ static void loadConfig() {
   prefs.begin("textdisplay", true);
   cfg.text   = prefs.getString("text", cfg.text);
   cfg.on     = prefs.getUInt("on", cfg.on);
-  cfg.off    = prefs.getUInt("off", cfg.off);
   cfg.bg     = prefs.getUInt("bg", cfg.bg);
-  cfg.ghost  = prefs.getBool("ghost", cfg.ghost);
+  cfg.ghost  = prefs.getInt("ghostp", cfg.ghost);
   cfg.chars  = prefs.getInt("chars", cfg.chars);
   cfg.width  = prefs.getInt("width", cfg.width);
   cfg.thick  = prefs.getInt("thick", cfg.thick);
@@ -88,9 +86,8 @@ static void saveConfig() {
   prefs.begin("textdisplay", false);
   prefs.putString("text", cfg.text);
   prefs.putUInt("on", cfg.on);
-  prefs.putUInt("off", cfg.off);
   prefs.putUInt("bg", cfg.bg);
-  prefs.putBool("ghost", cfg.ghost);
+  prefs.putInt("ghostp", cfg.ghost);
   prefs.putInt("chars", cfg.chars);
   prefs.putInt("width", cfg.width);
   prefs.putInt("thick", cfg.thick);
@@ -126,10 +123,15 @@ static String upperText(const String &s) {
   return o;
 }
 
-// Passende dunkle Farbe fuer unbeleuchtete Segmente: gleiche Farbe, 1/16 der Helligkeit
-// (aus FF3010 wird 100301).
-static uint32_t darkColor(uint32_t c) {
-  return (((c >> 16) & 0xFF) / 16) << 16 | (((c >> 8) & 0xFF) / 16) << 8 | ((c & 0xFF) / 16);
+// Farbe der unbeleuchteten Segmente: Leuchtfarbe mit cfg.ghost Prozent Helligkeit
+// ueber dem Hintergrund (0 % = wie Hintergrund, also unsichtbar).
+static uint32_t ghostColor() {
+  uint32_t r = 0;
+  for (int sh = 0; sh <= 16; sh += 8) {
+    int b = (cfg.bg >> sh) & 0xFF, o = (cfg.on >> sh) & 0xFF;
+    r |= (uint32_t)(b + (o - b) * cfg.ghost / 100) << sh;
+  }
+  return r;
 }
 
 static void clampConfig() {
@@ -142,7 +144,8 @@ static void clampConfig() {
   cfg.speed  = constrain(cfg.speed, 1, 10);
   cfg.gap    = constrain(cfg.gap, 0, 10);
   cfg.fade   = constrain(cfg.fade, 0, 500);
-  cfg.on &= 0xFFFFFF; cfg.off &= 0xFFFFFF; cfg.bg &= 0xFFFFFF;
+  cfg.ghost  = constrain(cfg.ghost, 0, 30);
+  cfg.on &= 0xFFFFFF; cfg.bg &= 0xFFFFFF;
   if (cfg.text.length() > MAX_TEXT_LEN) cfg.text = cfg.text.substring(0, MAX_TEXT_LEN);
 }
 
@@ -161,7 +164,7 @@ static void applyConfig(bool geometryChanged) {
     }
     seg.build(g);
   }
-  seg.setColors(cfg.on, cfg.ghost ? cfg.off : cfg.bg, cfg.bg);
+  seg.setColors(cfg.on, ghostColor(), cfg.bg);
   lcd.setOrientation(cfg.flip);
   lcd.setBacklight((uint8_t)(cfg.bright * 255 / 100));
   String t = toDisplayText(cfg.text);
@@ -263,8 +266,8 @@ static String jsonEscape(const String &s) {
 static void handleGetConfig() {
   String j = "{";
   j += "\"text\":\"" + jsonEscape(cfg.text) + "\",";
-  j += "\"on\":" + String(cfg.on) + ",\"off\":" + String(cfg.off) + ",\"bg\":" + String(cfg.bg) + ",";
-  j += "\"ghost\":" + String(cfg.ghost ? "true" : "false") + ",";
+  j += "\"on\":" + String(cfg.on) + ",\"bg\":" + String(cfg.bg) + ",";
+  j += "\"ghost\":" + String(cfg.ghost) + ",";
   j += "\"chars\":" + String(cfg.chars) + ",\"width\":" + String(cfg.width) + ",";
   j += "\"thick\":" + String(cfg.thick) + ",\"slant\":" + String(cfg.slant) + ",";
   j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
@@ -280,9 +283,8 @@ static void handlePostConfig() {
   int oc = cfg.chars, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
   if (server.hasArg("text"))   cfg.text = server.arg("text");
   if (server.hasArg("on"))     cfg.on = parseColor(server.arg("on"));
-  if (server.hasArg("off"))    cfg.off = parseColor(server.arg("off"));
   if (server.hasArg("bg"))     cfg.bg = parseColor(server.arg("bg"));
-  if (server.hasArg("ghost"))  cfg.ghost = server.arg("ghost") == "1";
+  if (server.hasArg("ghost"))  cfg.ghost = server.arg("ghost").toInt();
   if (server.hasArg("chars"))  cfg.chars = server.arg("chars").toInt();
   if (server.hasArg("width"))  cfg.width = server.arg("width").toInt();
   if (server.hasArg("thick"))  cfg.thick = server.arg("thick").toInt();
@@ -372,10 +374,9 @@ static void printHelp() {
     "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
     "Befehle beginnen mit / :\n"
     "  /text <Text>          Text setzen, der selbst mit / beginnt\n"
-    "  /color <RRGGBB>       Leuchtfarbe, setzt /off passend dunkel (z.B. /color 2060FF)\n"
-    "  /off <RRGGBB>         Farbe der unbeleuchteten Segmente (danach von Hand)\n"
+    "  /color <RRGGBB>       Leuchtfarbe (z.B. /color 2060FF)\n"
     "  /background <RRGGBB>  Hintergrundfarbe\n"
-    "  /ghost <0|1>          unbeleuchtete Segmente anzeigen\n"
+    "  /ghost <0-30>         Helligkeit unbeleuchteter Segmente in % (0 = aus)\n"
     "  /chars <3|4|5>        so viele Zeichen passen aufs Display\n"
     "  /width <30-90>        Zeichenbreite in % der Hoehe\n"
     "  /thickness <5-20>     Strichstaerke in % der Hoehe\n"
@@ -396,7 +397,7 @@ static void printHelp() {
 
 static void printInfo() {
   Serial.printf("Text: %s\n", cfg.text.c_str());
-  Serial.printf("Farbe %06X, aus %06X, Hintergrund %06X, ghost %d\n", (unsigned)cfg.on, (unsigned)cfg.off, (unsigned)cfg.bg, cfg.ghost);
+  Serial.printf("Farbe %06X, Hintergrund %06X, unbeleuchtet %d%%\n", (unsigned)cfg.on, (unsigned)cfg.bg, cfg.ghost);
   Serial.printf("Zeichen %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
                 cfg.chars, cfg.width, cfg.thick, cfg.slant, cfg.bright);
   Serial.printf("Tempo %d Zeichen/s, Abstand %d Leerstellen, Ueberblendung %d ms, gedreht %d\n", cfg.speed, cfg.gap, cfg.fade, cfg.flip);
@@ -445,10 +446,9 @@ static void handleCommand(String line) {
   bool geo = false;
 
   if (cmd == "text") { setText(arg); return; }
-  else if (cmd == "color" && col) { cfg.on = parseColor(arg); cfg.off = darkColor(cfg.on); }
-  else if (cmd == "off" && col) cfg.off = parseColor(arg);
+  else if (cmd == "color" && col) cfg.on = parseColor(arg);
   else if (cmd == "background" && col) cfg.bg = parseColor(arg);
-  else if (cmd == "ghost" && flag) cfg.ghost = arg == "1";
+  else if (cmd == "ghost" && num) cfg.ghost = arg.toInt();
   else if (cmd == "chars" && num) { cfg.chars = arg.toInt(); geo = true; }
   else if (cmd == "width" && num) { cfg.width = arg.toInt(); geo = true; }
   else if (cmd == "thickness" && num) { cfg.thick = arg.toInt(); geo = true; }

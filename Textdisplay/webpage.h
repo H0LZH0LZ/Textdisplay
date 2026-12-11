@@ -40,10 +40,10 @@ small{color:#777}
 <h2>Aussehen</h2>
 <div class="row">
  <div><label>Leuchtfarbe</label><input type="color" name="on" id="on"></div>
- <div><label>Unbeleuchtete Segmente</label><input type="color" name="off" id="off"></div>
  <div><label>Hintergrund</label><input type="color" name="bg" id="bg"></div>
 </div>
-<div class="chk"><input type="checkbox" id="ghost" name="ghost"><label for="ghost" style="margin:0">Unbeleuchtete Segmente anzeigen</label></div>
+<label>Helligkeit unbeleuchteter Segmente (%, 0 = aus) <span class="val" id="v_ghost"></span></label>
+<input type="range" name="ghost" id="ghost" min="0" max="30">
 <label>Zeichen auf dem Display (Größe der Schrift)</label>
 <div class="seg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label></div>
 <label>Zeichenbreite (% der Höhe) <span class="val" id="v_width"></span></label>
@@ -84,7 +84,7 @@ small{color:#777}
 </main>
 <script>
 const f=document.getElementById('f'),w=document.getElementById('w');
-const ranges=['width','thick','slant','bright','speed','gap','fade'];
+const ranges=['ghost','width','thick','slant','bright','speed','gap','fade'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
 function upd(){ranges.forEach(k=>document.getElementById('v_'+k).textContent=f[k].value)}
 let timer=null;
@@ -92,14 +92,11 @@ function pwVis(){document.getElementById('appw').style.display=w.apopen.checked?
 w.apopen.addEventListener('change',pwVis);
 async function send(live){
  const d=new URLSearchParams(new FormData(f));
- d.set('ghost',f.ghost.checked?1:0);d.set('flip',f.flip.checked?1:0);
+ d.set('flip',f.flip.checked?1:0);
  if(live)d.set('live',1);
  const r=await fetch('/api/config',{method:'POST',body:d});
  if(!live)document.getElementById('msg').textContent=r.ok?'Gespeichert ✓':'Fehler beim Speichern';
 }
-// Leuchtfarbe geaendert -> unbeleuchtete Segmente in derselben Farbe, sehr dunkel (1/16)
-f.on.addEventListener('input',()=>{const n=parseInt(f.on.value.slice(1),16);
- f.off.value=hex(((n>>16&255)>>4)<<16|((n>>8&255)>>4)<<8|((n&255)>>4))});
 f.addEventListener('input',()=>{upd();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
 f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();
@@ -112,8 +109,8 @@ document.getElementById('defaults').addEventListener('click',async()=>{
  load();});
 function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  f.text.value=c.text;f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
- f.on.value=hex(c.on);f.off.value=hex(c.off);f.bg.value=hex(c.bg);
- f.ghost.checked=c.ghost;f.flip.checked=c.flip;
+ f.on.value=hex(c.on);f.bg.value=hex(c.bg);
+ f.flip.checked=c.flip;
  w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();
  document.getElementById('info').textContent='Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?' · Heimnetz-IP: '+c.staip:'');
  upd();});}

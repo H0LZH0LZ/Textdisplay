@@ -47,7 +47,8 @@ button.sec{background:var(--card2);color:var(--fg);border-color:var(--line)}butt
 .seg label{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;font-size:16px;color:var(--fg);cursor:pointer}
 .seg label+input+label{border-left:1px solid var(--line)}.seg input:checked+label{background:var(--acc);color:var(--accfg);font-weight:600}
 .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-2px}
-.rl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+/* Wert rechts neben dem Regler, die Beschriftung bekommt die ganze Breite */
+.rng{display:flex;align-items:center;gap:12px}.rng input{flex:1;min-width:0}
 .val{flex:none;min-width:2.2em;text-align:right;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk label{margin:0;font-size:16px;color:var(--fg)}
 small{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--mute)}
@@ -128,31 +129,31 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
  <div><label data-i="on">Leuchtfarbe</label><input type="color" name="on" id="on"></div>
  <div><label data-i="bg">Hintergrund</label><input type="color" name="bg" id="bg"></div>
 </div>
-<label class="rl"><span data-i="ghost">Helligkeit unbeleuchteter Segmente (%, 0 = aus)</span> <span class="val" id="v_ghost"></span></label>
-<input type="range" name="ghost" id="ghost" min="0" max="30">
+<label for="ghost" data-i="ghost">Helligkeit unbeleuchteter Segmente (%, 0 = aus)</label>
+<div class="rng"><input type="range" name="ghost" id="ghost" min="0" max="30"><span class="val" id="v_ghost"></span></div>
 <label data-i="rows">Zeilen (bei der Uhrzeit: darunter das Datum)</label>
 <div class="seg"><input type="radio" name="rows" id="r1" value="1"><label for="r1" data-i="r1">1 Zeile</label><input type="radio" name="rows" id="r2" value="2"><label for="r2" data-i="r2">2 Zeilen</label></div>
 <label data-i="chars">Zeichen je Zeile (Größe der Schrift)</label>
 <div class="seg" id="charsSeg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label><input type="radio" name="chars" id="c6" value="6"><label for="c6">6</label><input type="radio" name="chars" id="c7" value="7"><label for="c7">7</label><input type="radio" name="chars" id="c8" value="8"><label for="c8">8</label></div>
 <small id="chHint" style="display:none" data-i="h_chars">Bei der Uhrzeit: ab 6 Zeichen mit Sekunden und Jahr (TT.MM.JJ), bei 8 mit vierstelligem Jahr.</small>
-<label class="rl"><span data-i="width">Zeichenbreite (% der Höhe)</span> <span class="val" id="v_width"></span></label>
-<input type="range" name="width" id="width" min="30" max="90">
-<label class="rl"><span data-i="thick">Strichstärke (% der Höhe)</span> <span class="val" id="v_thick"></span></label>
-<input type="range" name="thick" id="thick" min="5" max="20">
-<label class="rl"><span data-i="slant">Schrägstellung (%)</span> <span class="val" id="v_slant"></span></label>
-<input type="range" name="slant" id="slant" min="0" max="30">
-<label class="rl"><span data-i="bright">Helligkeit (%)</span> <span class="val" id="v_bright"></span></label>
-<input type="range" name="bright" id="bright" min="5" max="100">
+<label for="width" data-i="width">Zeichenbreite (% der Höhe)</label>
+<div class="rng"><input type="range" name="width" id="width" min="30" max="90"><span class="val" id="v_width"></span></div>
+<label for="thick" data-i="thick">Strichstärke (% der Höhe)</label>
+<div class="rng"><input type="range" name="thick" id="thick" min="5" max="20"><span class="val" id="v_thick"></span></div>
+<label for="slant" data-i="slant">Schrägstellung (%)</label>
+<div class="rng"><input type="range" name="slant" id="slant" min="0" max="30"><span class="val" id="v_slant"></span></div>
+<label for="bright" data-i="bright">Helligkeit (%)</label>
+<div class="rng"><input type="range" name="bright" id="bright" min="5" max="100"><span class="val" id="v_bright"></span></div>
 </section>
 
 <h2 id="s_scroll" data-i="scroll">Lauftext</h2>
 <section class="card">
-<label class="rl"><span data-i="speed">Geschwindigkeit (Zeichen pro Sekunde)</span> <span class="val" id="v_speed"></span></label>
-<input type="range" name="speed" id="speed" min="1" max="10">
-<label class="rl"><span data-i="gap">Leerstellen bis zum Neustart</span> <span class="val" id="v_gap"></span></label>
-<input type="range" name="gap" id="gap" min="0" max="10">
-<label class="rl"><span data-i="fade">Überblendung je Schritt (ms, 0 = aus)</span> <span class="val" id="v_fade"></span></label>
-<input type="range" name="fade" id="fade" min="0" max="500" step="10">
+<label for="speed" data-i="speed">Geschwindigkeit (Zeichen pro Sekunde)</label>
+<div class="rng"><input type="range" name="speed" id="speed" min="1" max="10"><span class="val" id="v_speed"></span></div>
+<label for="gap" data-i="gap">Leerstellen bis zum Neustart</label>
+<div class="rng"><input type="range" name="gap" id="gap" min="0" max="10"><span class="val" id="v_gap"></span></div>
+<label for="fade" data-i="fade">Überblendung je Schritt (ms, 0 = aus)</label>
+<div class="rng"><input type="range" name="fade" id="fade" min="0" max="500" step="10"><span class="val" id="v_fade"></span></div>
 <div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" data-i="flip">Anzeige um 180° drehen</label></div>
 </section>
 </form>
@@ -277,7 +278,10 @@ async function send(live){
  const r=await fetch('/api/config',{method:'POST',body:d}).catch(()=>({ok:false}));   // Geraet nicht erreichbar
  if(!live)msgCls('msg',r.ok),document.getElementById('msg').textContent=r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving');
 }
-f.addEventListener('input',()=>{upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
+f.addEventListener('input',e=>{
+ // neuer Text im Uhrzeit-Modus: auf Text umschalten
+ if((e.target===f.text||e.target===f.text2)&&f.clock.checked)f.clock.checked=false;
+ upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
 f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});

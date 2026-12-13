@@ -150,9 +150,17 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
   .demo { order: 0; }
   /* Sprünge landen unter dem stehenbleibenden Display */
   .card, .phonecol { scroll-margin-top: calc(72px + var(--top) + var(--stick, 0px)); }
-  #evt { margin: 4px 0; }
-  .pcb { padding: 10px; }
-  .pcbrow { margin-top: 8px; }
+  /* kompakt: Tasten rechts neben dem Display, Meldung schwebt kurz darunter */
+  .pcbbox { padding: 6px 12px; }
+  .pcb { display: flex; align-items: stretch; gap: 8px; padding: 6px; border-radius: 8px; }
+  .bezel { flex: 1; min-width: 0; padding: 4px; display: flex; align-items: center; }
+  #lcd { width: 100%; height: auto; max-height: 26vh; object-fit: contain; }
+  .pcbrow { flex-direction: column; justify-content: center; gap: 8px; margin: 0; }
+  .pcbrow .name { display: none; }
+  .hw { min-width: 68px; min-height: 44px; }
+  #evt { position: absolute; left: 12px; right: 12px; top: calc(100% + 4px); margin: 0; padding: 6px 10px; pointer-events: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); color: var(--fg); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  #evt:empty { display: none; }
 }
 </style>
 </head>

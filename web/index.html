@@ -335,9 +335,9 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
       <p class="ht" data-l="de">Text oder Uhrzeit als 16-Segment-Anzeige</p>
       <p class="ht" data-l="en">Text or time as a 16-segment display</p>
       <p data-l="de">Firmware für kleine ESP32-Boards mit LCD. Den Text stellst du mit dem Handy ein, ohne App und ohne Internet.
-        Lange Texte laufen Zeichen für Zeichen durch wie bei einer echten Segmentanzeige. Auf Wunsch zeigt das Display stattdessen die Uhrzeit.</p>
+        Lange Texte laufen Zeichen für Zeichen durch wie bei einer echten Segmentanzeige, ein- oder zweizeilig. Auf Wunsch zeigt das Display stattdessen die Uhrzeit, zweizeilig mit Datum.</p>
       <p data-l="en">Firmware for small ESP32 boards with an LCD. You set the text from your phone, without an app and without internet.
-        Long texts step through character by character like on a real segment display. Optionally the display shows the time instead.</p>
+        Long texts step through character by character like on a real segment display, in one or two rows. Optionally the display shows the time instead, with two rows including the date.</p>
     </div>
     <div class="sim">
       <div class="screen"><canvas id="simCv" width="640" height="320" role="img"></canvas></div>
@@ -347,7 +347,9 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
         <div class="f"><span data-l="de">Anzeige</span><span data-l="en">Mode</span>
           <div class="seg" id="simMode"><button type="button" data-v="text" aria-pressed="true">Text</button><button type="button" data-v="clock" aria-pressed="false"><span data-l="de">Uhrzeit</span><span data-l="en">Clock</span></button></div></div>
         <div class="f"><span data-l="de">Zeichen</span><span data-l="en">Characters</span>
-          <div class="seg" id="simChars"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button></div></div>
+          <div class="seg" id="simChars"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false" hidden>6</button><button type="button" data-v="7" aria-pressed="false" hidden>7</button><button type="button" data-v="8" aria-pressed="false" hidden>8</button></div></div>
+        <div class="f"><span data-l="de">Zeilen</span><span data-l="en">Rows</span>
+          <div class="seg" id="simRows"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div></div>
         <div class="f">Board
           <div class="seg" id="simBoard"><button type="button" data-v="s2" aria-pressed="true">S2</button><button type="button" data-v="s3" aria-pressed="false">S3</button></div></div>
       </div>
@@ -467,14 +469,15 @@ pio run -e t-display-s3 -t upload</code></pre>
 
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
-        Minuten mit blinkendem Doppelpunkt; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.</p>
+        Minuten mit blinkendem Doppelpunkt; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.
+        Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß.</p>
       <ul>
         <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
         <li><b>Ohne Internet:</b> Beim Öffnen der Einstellungsseite wird die Uhrzeit vom Handy übernommen, jederzeit auch mit
           <b>Uhrzeit vom Handy übernehmen</b>. Danach zählt das Display selbst weiter. Nach dem Ausstecken neu übernehmen.</li>
         <li><b>Vom Computer:</b> in der <a href="#kap4-1">seriellen Konsole</a> mit <b>Uhrzeit vom Computer stellen</b>.</li>
       </ul>
-      <div class="note">Zeitzone Deutschland, Sommer- und Winterzeit stellen sich selbst um. Im Uhrmodus zeigt das Display immer 4 Stellen.</div>
+      <div class="note">Zeitzone Deutschland, Sommer- und Winterzeit stellen sich selbst um. Im Uhrmodus zeigt das Display immer 4 Stellen je Zeile.</div>
 
       <h3 id="kap2-4">2.4 BOOT-Taste</h3>
       <div class="tw"><table>
@@ -501,14 +504,15 @@ pio run -e t-display-s3 -t upload</code></pre>
 
       <h3 id="kap2-3-en">2.3 Clock</h3>
       <p>In the <b>Uhrzeit</b> (time) section tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. The display shows hours and
-        minutes with a blinking colon; until the clock is set it shows <code>--:--</code>.</p>
+        minutes with a blinking colon; until the clock is set it shows <code>--:--</code>.
+        With <b>2 rows</b> the date (day.month.) appears below, both rows the same size.</p>
       <ul>
         <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
         <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
           <b>Uhrzeit vom Handy übernehmen</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
         <li><b>From a computer:</b> in the <a href="#kap4-1">serial console</a> with <b>Set time from computer</b>.</li>
       </ul>
-      <div class="note">Time zone Germany, daylight saving time switches automatically. Clock mode always uses 4 digits.</div>
+      <div class="note">Time zone Germany, daylight saving time switches automatically. Clock mode always uses 4 digits per row.</div>
 
       <h3 id="kap2-4-en">2.4 BOOT button</h3>
       <div class="tw"><table>
@@ -532,7 +536,8 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="tw"><table>
         <thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Bereich</th><th>Standard</th></tr></thead>
         <tbody>
-          <tr><td>Zeichen</td><td data-th="Bedeutung">so viele Zeichen passen aufs Display (Schriftgröße)</td><td data-th="Bereich">3 – 5</td><td data-th="Standard">4</td></tr>
+          <tr><td>Zeilen</td><td data-th="Bedeutung">eine oder zwei Zeilen, beide gleich groß; bei zwei Zeilen beginnt <kbd>Enter</kbd> im Text die zweite Zeile, sonst wird an Wortgrenzen umbrochen, längere Texte blättern seitenweise</td><td data-th="Bereich">1 – 2</td><td data-th="Standard">1</td></tr>
+          <tr><td>Zeichen je Zeile</td><td data-th="Bedeutung">bestimmt die Schriftgröße</td><td data-th="Bereich">3 – 5, T-Display-S3: 3 – 8</td><td data-th="Standard">4</td></tr>
           <tr><td>Leuchtfarbe</td><td data-th="Bedeutung">Farbe der leuchtenden Segmente</td><td data-th="Bereich">frei</td><td data-th="Standard">rot</td></tr>
           <tr><td>Unbeleuchtet</td><td data-th="Bedeutung">Helligkeit der nicht leuchtenden Segmente in % der Leuchtfarbe, 0 = aus</td><td data-th="Bereich">0 – 30 %</td><td data-th="Standard">6 %</td></tr>
           <tr><td>Hintergrund</td><td data-th="Bedeutung">Farbe der freien Fläche</td><td data-th="Bereich">frei</td><td data-th="Standard">schwarz</td></tr>
@@ -567,7 +572,8 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="tw"><table>
         <thead><tr><th>Setting</th><th>Meaning</th><th>Range</th><th>Default</th></tr></thead>
         <tbody>
-          <tr><td>Characters</td><td data-th="Meaning">how many characters fit on the display (font size)</td><td data-th="Range">3 – 5</td><td data-th="Default">4</td></tr>
+          <tr><td>Rows</td><td data-th="Meaning">one or two rows, both the same size; with two rows <kbd>Enter</kbd> in the text starts the second row, otherwise text wraps at word boundaries, longer texts page through</td><td data-th="Range">1 – 2</td><td data-th="Default">1</td></tr>
+          <tr><td>Characters per row</td><td data-th="Meaning">sets the font size</td><td data-th="Range">3 – 5, T-Display-S3: 3 – 8</td><td data-th="Default">4</td></tr>
           <tr><td>Lit color</td><td data-th="Meaning">color of lit segments</td><td data-th="Range">any</td><td data-th="Default">red</td></tr>
           <tr><td>Unlit</td><td data-th="Meaning">brightness of unlit segments in % of the lit color, 0 = off</td><td data-th="Range">0 – 30 %</td><td data-th="Default">6 %</td></tr>
           <tr><td>Background</td><td data-th="Meaning">color of the free area</td><td data-th="Range">any</td><td data-th="Default">black</td></tr>
@@ -642,7 +648,8 @@ pio run -e t-display-s3 -t upload</code></pre>
         <tr><td><code>/color &lt;RRGGBB&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Leuchtfarbe, z. B. <code>/color 2060FF</code></span><span data-l="en">lit color, e.g. <code>/color 2060FF</code></span></td></tr>
         <tr><td><code>/background &lt;RRGGBB&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Hintergrundfarbe</span><span data-l="en">background color</span></td></tr>
         <tr><td><code>/ghost &lt;0–30&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Helligkeit unbeleuchteter Segmente in %</span><span data-l="en">brightness of unlit segments in %</span></td></tr>
-        <tr><td><code>/chars &lt;3|4|5&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Zeichen auf dem Display</span><span data-l="en">characters on the display</span></td></tr>
+        <tr><td><code>/chars &lt;n&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Zeichen je Zeile: 3–5, T-Display-S3: 3–8</span><span data-l="en">characters per row: 3–5, T-Display-S3: 3–8</span></td></tr>
+        <tr><td><code>/rows &lt;1|2&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">ein- oder zweizeilig (Uhrzeit: darunter das Datum)</span><span data-l="en">one or two rows (clock: date below)</span></td></tr>
         <tr><td><code>/width</code> · <code>/thickness</code> · <code>/slant</code></td><td data-th="Wirkung / Effect"><span data-l="de">Zeichenbreite 30–90, Strichstärke 5–20, Schrägstellung 0–30 (in %)</span><span data-l="en">character width 30–90, stroke 5–20, slant 0–30 (in %)</span></td></tr>
         <tr><td><code>/brightness &lt;5–100&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Helligkeit in %</span><span data-l="en">brightness in %</span></td></tr>
         <tr><td><code>/speed</code> · <code>/gap</code> · <code>/fade</code></td><td data-th="Wirkung / Effect"><span data-l="de">Lauftext: 1–10 Zeichen/s, 0–10 Leerstellen, 0–500 ms Überblendung</span><span data-l="en">marquee: 1–10 chars/s, 0–10 blank slots, 0–500 ms crossfade</span></td></tr>
@@ -1075,7 +1082,8 @@ pio run -e t-display-s3 -t upload</code></pre>
 
   var cv = $('#simCv'), ctx = cv.getContext('2d');
   var BOARDS = { s2: [160, 80], s3: [320, 170] };
-  var sim = { text: '', mode: 'text', chars: 4, board: 's2', pos: 0, last: 0, geo: null };
+  var sim = { text: '', mode: 'text', chars: 4, rows: 1, board: 's2', pos: 0, last: 0, geo: null, lines: [] };
+  var CHARS_MAX = { s2: 5, s3: 8 };
   var ON = [255, 48, 16], BG = [0, 0, 0], GHOST = 0.06, SPEED = 3, GAP = 3, FADE = 0.15;
 
   // größte Zeichenhöhe, bei der genau n Zeichen aufs Display passen (wie applyConfig)
@@ -1083,14 +1091,35 @@ pio run -e t-display-s3 -t upload</code></pre>
     var sp = Math.max(g.t * 1.6, 4), adv = Math.round(g.w + sp), r = Math.min(g.t * 0.55, sp * 0.45);
     return (n - 1) * adv + Math.max(g.w + g.h * g.slant, g.w + sp * 0.5 + r);
   }
+  function gapFor(h) { return Math.max(3, Math.round(h * 0.18)); }
+  // obere Kante von Zeile r (wie rowY() in der Firmware)
+  function rowY(r) {
+    var g = sim.geo, Hh = BOARDS[sim.board][1], ch = Math.ceil(g.h), block = sim.rows * ch + (sim.rows - 1) * g.gap;
+    return Math.floor((Hh - block) / 2) + r * (ch + g.gap);
+  }
+  // zweizeilig: an Wortgrenzen umbrechen, zu lange Wörter teilen (wie layoutRows())
+  function layout() {
+    var n = sim.chars, out = [], line = '';
+    if (sim.rows < 2 || !sim.text) { sim.lines = []; return; }
+    sim.text.split(' ').forEach(function (w) {
+      while (w.length > n) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, n)); w = w.slice(n); }
+      if (!w) return;
+      if (!line) line = w; else if (line.length + 1 + w.length <= n) line += ' ' + w; else { out.push(line); line = w; }
+    });
+    if (line) out.push(line);
+    sim.lines = out.slice(0, 24);
+  }
   function fit() {
     var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], clock = sim.mode === 'clock';
-    var n = clock ? 4 : sim.chars, g = null;
+    var n = clock ? 4 : sim.chars, g = null, R = sim.rows;
     for (var h = Hh - 8; h >= 12; h--) {
       g = { h: h, w: h * 0.66, t: Math.max(2, h * 0.09), slant: 0.08 };
-      if (textWidth(g, n) + (clock ? g.w * 0.3 : 0) <= W - 2) break;
+      var fitsH = R * h + (R - 1) * gapFor(h) <= Hh - 8;
+      if (fitsH && textWidth(g, n) + (clock ? g.w * 0.3 : 0) <= W - 2) break;
     }
     g.sp = Math.max(g.t * 1.6, 4); g.adv = Math.round(g.w + g.sp);
+    g.gap = R > 1 ? gapFor(g.h) : 0;
+    layout();
     g.segs = buildSegs(g);
     sim.geo = g;
   }
@@ -1143,6 +1172,39 @@ pio run -e t-display-s3 -t upload</code></pre>
     ctx.restore();
   }
   function shown() { return sim.text || 'WLAN TEXTDISPLAY IP 192.168.4.1'; }
+  function ease(f) { f = Math.max(0, Math.min(1, f)); return f * f * (3 - 2 * f); }
+  // eine Zeile: passt sie, zentriert; sonst Lauftext mit Lücke und Überblendung (wie drawRow())
+  function drawRow(t, y) {
+    var W = BOARDS[sim.board][0], g = sim.geo, n = t.length, ch = sim.chars, i;
+    if (n <= ch) {
+      var x = (W - Math.ceil(textWidth(g, n))) / 2;
+      for (i = 0; i < n; i++) drawChar(x + i * g.adv, y, 0, FONT[t[i]], 1);
+      return;
+    }
+    var Ln = n + GAP, per = 1 / SPEED, pos = sim.pos % (Ln * per);
+    var st = Math.min(Ln - 1, Math.floor(pos / per));
+    var fade = reduced.matches ? 0 : Math.min(FADE, per / 2);
+    var mix = fade > 0 ? ease((pos - st * per) / fade) : 1;
+    var at = function (k) { k = ((k % Ln) + Ln) % Ln; return k < n ? FONT[t[k]] : 0; };
+    var xs = (W - Math.ceil(textWidth(g, ch))) / 2;
+    for (i = 0; i < ch; i++) drawChar(xs + i * g.adv, y, at(st + i - 1), at(st + i), mix);
+  }
+  // mehr als zwei Zeilen: Seiten zu je zwei Zeilen, überblendet (wie drawPages())
+  function drawPages() {
+    var W = BOARDS[sim.board][0], g = sim.geo, n = sim.chars, L = sim.lines;
+    var pages = Math.ceil(L.length / 2), dur = Math.max(2, 2 * n / SPEED), pos = sim.pos % (pages * dur);
+    var page = Math.min(pages - 1, Math.floor(pos / dur)), prev = (page + pages - 1) % pages;
+    var fade = reduced.matches ? 0 : Math.min(FADE * 2, dur * 0.25);
+    var mix = fade > 0 ? ease((pos - page * dur) / fade) : 1;
+    var x0 = (W - Math.ceil(textWidth(g, n))) / 2;
+    function slot(pg, r, p) {
+      var s = L[pg * 2 + r]; if (!s) return 0;
+      var k = p - Math.floor((n - s.length) / 2);
+      return k >= 0 && k < s.length ? FONT[s[k]] : 0;
+    }
+    for (var r = 0; r < 2; r++)
+      for (var p = 0; p < n; p++) drawChar(x0 + p * g.adv, rowY(r), slot(prev, r, p), slot(page, r, p), mix);
+  }
   function frame(ts) {
     var dt = sim.last ? Math.min(0.1, (ts - sim.last) / 1000) : 0; sim.last = ts;
     var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = sim.geo;
@@ -1150,33 +1212,28 @@ pio run -e t-display-s3 -t upload</code></pre>
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(' + BG.join(',') + ')'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(sc, 0, 0, sc, 0, 0);
-    var y0 = (Hh - Math.ceil(g.h)) / 2, i;
+    sim.pos += dt;
+    var y0 = rowY(0), i;
     if (sim.mode === 'clock') {
       var d = new Date(), hh = d.getHours(), mm = d.getMinutes();
       var s = (hh < 10 ? ' ' + hh : '' + hh) + (mm < 10 ? '0' : '') + mm, extra = Math.round(g.w * 0.3);
       var x0 = (W - Math.ceil(textWidth(g, 4)) - extra) / 2;
       for (i = 0; i < 4; i++) drawChar(x0 + i * g.adv + (i >= 2 ? extra : 0), y0, 0, FONT[s[i]], 1);
+      if (sim.rows > 1) {          // darunter das Datum TT.MM.
+        var dd = d.getDate(), mo = d.getMonth() + 1, ds = (dd < 10 ? '0' : '') + dd + (mo < 10 ? '0' : '') + mo;
+        var xd = (W - Math.ceil(textWidth(g, 4))) / 2;
+        for (i = 0; i < 4; i++) drawChar(xd + i * g.adv, rowY(1), 0, FONT[ds[i]] | (i % 2 ? DP : 0), 1);
+      }
       var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45), cx0 = x0 + g.adv + (g.w + g.adv + extra) / 2;
       ctx.fillStyle = col(on ? 1 : 0);
       [0.32, 0.68].forEach(function (fy) {
         ctx.beginPath(); ctx.arc(cx0 + (g.h - g.h * fy) * g.slant, y0 + g.h * fy, r, 0, 2 * Math.PI); ctx.fill();
       });
+    } else if (sim.rows > 1 && sim.text) {
+      if (sim.lines.length > 2) drawPages();
+      else { drawRow(sim.lines[0] || '', rowY(0)); drawRow(sim.lines[1] || '', rowY(1)); }
     } else {
-      var t = shown(), n = t.length, ch = sim.chars;
-      if (n <= ch) {
-        var x = (W - Math.ceil(textWidth(g, n))) / 2;
-        for (i = 0; i < n; i++) drawChar(x + i * g.adv, y0, 0, FONT[t[i]], 1);
-      } else {
-        // Lauftext: feste Plätze, zeichenweise weiter, mit Lücke und Überblendung
-        var Ln = n + GAP, per = 1 / SPEED, tot = Ln * per;
-        sim.pos = (sim.pos + dt) % tot;
-        var st = Math.min(Ln - 1, Math.floor(sim.pos / per));
-        var fade = reduced.matches ? 0 : Math.min(FADE, per / 2);
-        var f = fade > 0 ? Math.min(1, (sim.pos - st * per) / fade) : 1, mix = f * f * (3 - 2 * f);
-        var at = function (k) { k = ((k % Ln) + Ln) % Ln; return k < n ? FONT[t[k]] : 0; };
-        var xs = (W - Math.ceil(textWidth(g, ch))) / 2;
-        for (i = 0; i < ch; i++) drawChar(xs + i * g.adv, y0, at(st + i - 1), at(st + i), mix);
-      }
+      drawRow(shown(), (Hh - Math.ceil(g.h)) / 2);    // Hinweis ohne Text: immer einzeilig
     }
     requestAnimationFrame(frame);
   }
@@ -1195,12 +1252,22 @@ pio run -e t-display-s3 -t upload</code></pre>
       b.addEventListener('click', function () {
         $$('#' + id + ' button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
         sim[key] = conv ? conv(b.dataset.v) : b.dataset.v;
+        if (key === 'board') syncChars();
         sim.pos = 0; fit(); resizeCv(); label();
       });
     });
   }
-  segGroup('simMode', 'mode'); segGroup('simChars', 'chars', Number); segGroup('simBoard', 'board');
-  $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; label(); });
+  // Zeichen je Zeile: kleines Display bis 5, T-Display-S3 bis 8
+  function syncChars() {
+    var max = CHARS_MAX[sim.board];
+    if (sim.chars > max) sim.chars = max;
+    $$('#simChars button').forEach(function (b) {
+      b.hidden = +b.dataset.v > max;
+      b.setAttribute('aria-pressed', +b.dataset.v === sim.chars ? 'true' : 'false');
+    });
+  }
+  segGroup('simMode', 'mode'); segGroup('simChars', 'chars', Number); segGroup('simRows', 'rows', Number); segGroup('simBoard', 'board');
+  $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; layout(); label(); });
   langHooks.push(label);
   window.addEventListener('resize', resizeCv);
   fit(); resizeCv(); label();

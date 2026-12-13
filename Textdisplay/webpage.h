@@ -12,9 +12,10 @@ main{max-width:520px;margin:auto}
 h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid #b23a26}
 h2{font-size:1.05em;margin:1.6em 0 .6em;color:#b23a26}
 label{display:block;margin:.7em 0 .25em;font-size:.92em;color:#555}
-input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
- border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a}
-input[type=text]:focus,input[type=password]:focus{outline:2px solid #b23a26;outline-offset:-1px}
+input[type=text],input[type=password],textarea{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
+ border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a;font-family:inherit}
+input[type=text]:focus,input[type=password]:focus,textarea:focus{outline:2px solid #b23a26;outline-offset:-1px}
+textarea{resize:none;line-height:1.35}
 #text{text-transform:uppercase}
 input[type=range]{width:100%;accent-color:#b23a26}
 input[type=checkbox]{accent-color:#b23a26;width:18px;height:18px}
@@ -35,8 +36,9 @@ small{color:#777}
 <h1>Textdisplay</h1>
 <form id="f">
 <label for="text">Angezeigter Text</label>
-<input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt">
-<small>Zu lange Texte laufen automatisch als Lauftext durch.</small>
+<textarea id="text" name="text" maxlength="200" rows="2" placeholder="z. B. Hallo Welt"></textarea>
+<small>Zu lange Texte laufen automatisch als Lauftext durch. Bei zwei Zeilen beginnt <b>Enter</b> die zweite Zeile,
+sonst wird an Wortgrenzen umbrochen; noch längere Texte blättern seitenweise.</small>
 
 <h2>Uhrzeit</h2>
 <div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" style="margin:0">Uhrzeit statt Text anzeigen</label></div>
@@ -52,8 +54,10 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 </div>
 <label>Helligkeit unbeleuchteter Segmente (%, 0 = aus) <span class="val" id="v_ghost"></span></label>
 <input type="range" name="ghost" id="ghost" min="0" max="30">
-<label>Zeichen auf dem Display (Größe der Schrift)</label>
-<div class="seg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label></div>
+<label>Zeilen (bei der Uhrzeit: darunter das Datum)</label>
+<div class="seg"><input type="radio" name="rows" id="r1" value="1"><label for="r1">1 Zeile</label><input type="radio" name="rows" id="r2" value="2"><label for="r2">2 Zeilen</label></div>
+<label>Zeichen je Zeile (Größe der Schrift)</label>
+<div class="seg" id="charsSeg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label><input type="radio" name="chars" id="c6" value="6"><label for="c6">6</label><input type="radio" name="chars" id="c7" value="7"><label for="c7">7</label><input type="radio" name="chars" id="c8" value="8"><label for="c8">8</label></div>
 <label>Zeichenbreite (% der Höhe) <span class="val" id="v_width"></span></label>
 <input type="range" name="width" id="width" min="30" max="90">
 <label>Strichstärke (% der Höhe) <span class="val" id="v_thick"></span></label>
@@ -127,7 +131,11 @@ async function tsync(){const r=await fetch('/api/time',{method:'POST',body:new U
 document.getElementById('tsync').addEventListener('click',tsync);
 setInterval(tshow,1000);
 function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
- f.text.value=c.text;f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
+ f.text.value=c.text;f.rows.value=c.rows;
+ // nur so viele Zeichen anbieten, wie das Board kann (kleines Display: 5, T-Display-S3: 8)
+ for(let n=3;n<=8;n++){const on=n<=(c.charsmax||5);document.getElementById('c'+n).disabled=!on;
+  document.querySelector('label[for=c'+n+']').style.display=on?'':'none';}
+ f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.bg.value=hex(c.bg);
  f.flip.checked=c.flip;f.clock.checked=c.clock;
  dev=c.tsrc==='none'?null:c.now;devAt=Date.now();src=c.tsrc;tshow();

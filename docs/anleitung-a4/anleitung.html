@@ -48,7 +48,7 @@ table.nw td { white-space: nowrap; }
 .page { position: relative; break-after: page; }
 .back { font-size: 9.8pt; line-height: 1.4; }
 .back h2 { font-size: 12pt; }
-.back .section { margin-top: 5mm; }
+.back .section { margin-top: 3.8mm; }
 .back hr { margin: 3mm 0 5mm; }
 .front { font-size: 10.4pt; line-height: 1.4; }
 .front .sub { font-size: 10.8pt; }
@@ -195,8 +195,8 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 <div class="row3">
   <div>
     <h2>Schriftgröße</h2>
-    <p style="margin:0">Unter <b>Zeichen auf dem Display</b> wird festgelegt, wie viele Zeichen gleichzeitig
-      zu sehen sind. Weniger Zeichen ergeben eine größere Schrift; längere Texte laufen durch.</p>
+    <p style="margin:0"><b>Zeichen je Zeile</b> legt fest, wie viele Zeichen gleichzeitig zu sehen sind.
+      Weniger Zeichen ergeben eine größere Schrift; längere Texte laufen durch.</p>
   </div>
   <div class="charsrow">
     <figure><img src="chars3.png" alt="3 Zeichen"><figcaption><b>3</b> – sehr groß</figcaption></figure>
@@ -207,8 +207,8 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 
 <div class="section">
   <h2>Alle Einstellungen der Seite</h2>
-  <div class="cols"><table class="set"><tr><td class="k">Zeichen</td><td>3, 4 oder 5 Zeichen</td><td class="d">4</td></tr><tr><td class="k">Leuchtfarbe</td><td>leuchtende Segmente</td><td class="d">rot</td></tr><tr><td class="k">Unbeleuchtet</td><td>Helligkeit, 0 = aus</td><td class="d">6 %</td></tr><tr><td class="k">Hintergrund</td><td>freie Fläche</td><td class="d">schwarz</td></tr><tr><td class="k">Zeichenbreite</td><td>schmal bis breit</td><td class="d">66</td></tr><tr><td class="k">Strichstärke</td><td>dünn bis kräftig</td><td class="d">9</td></tr></table><table class="set"><tr><td class="k">Schrägstellung</td><td>0 = senkrecht</td><td class="d">8</td></tr><tr><td class="k">Helligkeit</td><td>Leuchtstärke</td><td class="d">80 %</td></tr><tr><td class="k">Geschwindigkeit</td><td>Zeichen pro Sekunde</td><td class="d">3</td></tr><tr><td class="k">Leerstellen</td><td>Lücke vor Neustart</td><td class="d">3</td></tr><tr><td class="k">Überblendung</td><td>weiche Schritte, 0 = aus</td><td class="d">150 ms</td></tr><tr><td class="k">Drehen</td><td>Anzeige um 180°</td><td class="d">an</td></tr></table></div>
-  <p class="note">Rechts steht jeweils der Standardwert. Änderungen sind sofort zu sehen und bleiben nach <b>Speichern</b> erhalten.
+  <div class="cols"><table class="set"><tr><td class="k">Zeilen</td><td>1 oder 2, gleich groß</td><td class="d">1</td></tr><tr><td class="k">Zeichen</td><td>je Zeile, 3 bis 5 (S3: 8)</td><td class="d">4</td></tr><tr><td class="k">Leuchtfarbe</td><td>leuchtende Segmente</td><td class="d">rot</td></tr><tr><td class="k">Unbeleuchtet</td><td>Helligkeit, 0 = aus</td><td class="d">6 %</td></tr><tr><td class="k">Hintergrund</td><td>freie Fläche</td><td class="d">schwarz</td></tr><tr><td class="k">Zeichenbreite</td><td>schmal bis breit</td><td class="d">66</td></tr><tr><td class="k">Strichstärke</td><td>dünn bis kräftig</td><td class="d">9</td></tr></table><table class="set"><tr><td class="k">Schrägstellung</td><td>0 = senkrecht</td><td class="d">8</td></tr><tr><td class="k">Helligkeit</td><td>Leuchtstärke</td><td class="d">80 %</td></tr><tr><td class="k">Geschwindigkeit</td><td>Zeichen pro Sekunde</td><td class="d">3</td></tr><tr><td class="k">Leerstellen</td><td>Lücke vor Neustart</td><td class="d">3</td></tr><tr><td class="k">Überblendung</td><td>weiche Schritte, 0 = aus</td><td class="d">150 ms</td></tr><tr><td class="k">Drehen</td><td>Anzeige um 180°</td><td class="d">an</td></tr><tr><td class="k">Uhrzeit</td><td>statt Text, 2 Zeilen: Datum</td><td class="d">aus</td></tr></table></div>
+  <p class="note">Bei 2 Zeilen beginnt Enter im Textfeld die zweite Zeile, sonst wird an Wortgrenzen umbrochen. Rechts steht jeweils der Standardwert. Änderungen sind sofort zu sehen und bleiben nach <b>Speichern</b> erhalten.
     <b>Standardeinstellungen wiederherstellen</b> setzt alle Werte zurück; Text und WLAN bleiben erhalten.</p>
 </div>
 

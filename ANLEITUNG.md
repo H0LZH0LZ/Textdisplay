@@ -34,7 +34,8 @@ Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 ## Uhrzeit anzeigen (statt Text)
 1. Auf der Einstellungsseite im Abschnitt **Uhrzeit** den Haken bei
    **„Uhrzeit statt Text anzeigen“** setzen und **Speichern** tippen.
-2. Das Display zeigt jetzt Stunden und Minuten, der Doppelpunkt blinkt im Sekundentakt.
+2. Das Display zeigt jetzt Stunden und Minuten, der Doppelpunkt blinkt im Sekundentakt. Ist **2 Zeilen**
+   eingestellt, steht darunter das Datum (Tag.Monat.).
    Solange die Uhrzeit noch nicht gestellt ist, steht dort `--:--`.
 
 **Woher kommt die Uhrzeit?**
@@ -55,7 +56,10 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Farben:** Leuchtfarbe und Hintergrund
 - **Unbeleuchtete Segmente:** Sie haben immer die Leuchtfarbe, nur sehr dunkel. Einstellbar ist
   ihre Helligkeit (0 = ganz ausblenden).
-- **Schriftgröße:** wie viele Zeichen gleichzeitig aufs Display passen (3, 4 oder 5)
+- **Zeilen:** eine oder zwei Zeilen, beide gleich groß. Bei zwei Zeilen beginnt **Enter** im Textfeld die
+  zweite Zeile; ohne Enter wird der Text an Wortgrenzen umbrochen. Ist er länger als zwei Zeilen, blättert er
+  seitenweise.
+- **Zeichen je Zeile (Schriftgröße):** 3, 4 oder 5 Zeichen, beim LILYGO T-Display-S3 bis 8
 - **Schriftform:** Breite, Strichstärke, Schrägstellung
 - **Helligkeit**
 - **Lauftext:** Geschwindigkeit, Anzahl der Leerstellen, bevor der Text von vorn beginnt, und

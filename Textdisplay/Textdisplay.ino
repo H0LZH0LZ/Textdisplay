@@ -31,13 +31,17 @@
 #define NTP_SERVER1     "pool.ntp.org"
 #define NTP_SERVER2     "time.google.com"
 #define CLOCK_CHARS     4      // Uhrzeit HH:MM belegt immer 4 Zeichenplaetze
+#define STR_(x) #x
+#define STR(x) STR_(x)
+#define CHARS_MAX_STR STR(CHARS_MAX)
 
 struct Config {
   String text = DEFAULT_TEXT;
   uint32_t on = 0xFF3010;      // Leuchtfarbe
   uint32_t bg = 0x000000;      // Hintergrund
   int ghost = 6;               // Helligkeit unbeleuchteter Segmente in % der Leuchtfarbe (0 = aus)
-  int chars = 4;               // so viele Zeichen passen genau aufs Display (3-5)
+  int chars = 4;               // so viele Zeichen passen genau in eine Zeile (3 bis CHARS_MAX)
+  int rows = 1;                // 1 oder 2 Zeilen, beide gleich gross
   int width = 66;              // % der Hoehe
   int thick = 9;               // % der Hoehe
   int slant = 8;               // %
@@ -63,7 +67,11 @@ static String shownText;       // bereits umgewandelter Text (nur ASCII)
 static String overlayText;     // temporaerer Text (z.B. WLAN-Info)
 static uint32_t overlayUntil = 0;
 static int countdownSec = 0;    // >0: Countdown-Ziffer anzeigen (BOOT-Taste lang gedrueckt)
-static float scrollPos = 0;
+static double scrollPos = 0;   // Laufzeit des aktuellen Inhalts in Sekunden
+static String rowText[2];      // zweizeilig: Text je Zeile (ohne Seitenwechsel)
+static String pageLines[24];   // zweizeilig, zu lang: umbrochene Zeilen, je 2 bilden eine Seite
+static int pageLineCount = 0;  // 0 = keine Seiten, sonst Anzahl der Zeilen
+static int rowGapPx = 0;       // Abstand zwischen den beiden Zeilen
 static uint32_t lastFrame = 0;
 // Herkunft der Uhrzeit: keine, per NTP aus dem Internet oder vom Handy/Browser uebernommen
 enum TimeSource { TIME_NONE, TIME_NTP, TIME_MANUAL };
@@ -80,6 +88,7 @@ static void loadConfig() {
   cfg.bg     = prefs.getUInt("bg", cfg.bg);
   cfg.ghost  = prefs.getInt("ghostp", cfg.ghost);
   cfg.chars  = prefs.getInt("chars", cfg.chars);
+  cfg.rows   = prefs.getInt("rows", cfg.rows);
   cfg.width  = prefs.getInt("width", cfg.width);
   cfg.thick  = prefs.getInt("thick", cfg.thick);
   cfg.slant  = prefs.getInt("slant", cfg.slant);
@@ -103,6 +112,7 @@ static void saveConfig() {
   prefs.putUInt("bg", cfg.bg);
   prefs.putInt("ghostp", cfg.ghost);
   prefs.putInt("chars", cfg.chars);
+  prefs.putInt("rows", cfg.rows);
   prefs.putInt("width", cfg.width);
   prefs.putInt("thick", cfg.thick);
   prefs.putInt("slant", cfg.slant);
@@ -151,7 +161,13 @@ static uint32_t ghostColor() {
 
 static void clampConfig() {
   cfg.text = upperText(cfg.text);
-  cfg.chars  = constrain(cfg.chars, 3, 5);
+  // Zeilenumbruch: nur einer zaehlt (Beginn der zweiten Zeile), weitere werden zu Leerzeichen
+  cfg.text.replace("\r", "");
+  int nl = cfg.text.indexOf('\n');
+  for (int i = nl + 1; nl >= 0 && i < (int)cfg.text.length(); i++)
+    if (cfg.text[i] == '\n') cfg.text.setCharAt(i, ' ');
+  cfg.chars  = constrain(cfg.chars, 3, CHARS_MAX);
+  cfg.rows   = constrain(cfg.rows, 1, 2);
   cfg.width  = constrain(cfg.width, 30, 90);
   cfg.thick  = constrain(cfg.thick, 5, 20);
   cfg.slant  = constrain(cfg.slant, 0, 30);
@@ -170,26 +186,82 @@ static int slots() { return cfg.clock ? CLOCK_CHARS : cfg.chars; }
 // Zusaetzlicher Abstand zwischen Stunden und Minuten fuer den Doppelpunkt (nur Uhrzeit)
 static float colonExtra(const SegGeometry &g) { return cfg.clock ? g.w * 0.3f : 0.0f; }
 
+// Abstand zwischen den Zeilen bei zweizeiliger Anzeige
+static int rowGapFor(int h) { return max(3, (int)lroundf(h * 0.18f)); }
+
+// Obere Kante von Zeile r (0 oder 1); einzeilig: vertikal mittig
+static int rowY(int r) {
+  int block = cfg.rows * seg.cellH + (cfg.rows - 1) * rowGapPx;
+  return (LCD_H - block) / 2 + r * (seg.cellH + rowGapPx);
+}
+
+// Zweizeiliger Text: Zeilenumbruch aus der Eingabe uebernehmen oder an Wortgrenzen
+// umbrechen. Passt der Text nicht in zwei Zeilen, wird er in Seiten zu je zwei Zeilen geteilt.
+static void layoutRows() {
+  rowText[0] = rowText[1] = "";
+  pageLineCount = 0;
+  if (cfg.rows < 2) return;
+  int nl = cfg.text.indexOf('\n');
+  if (nl >= 0) {                                   // Umbruch von Hand: jede Zeile fuer sich
+    rowText[0] = toDisplayText(cfg.text.substring(0, nl));
+    rowText[1] = toDisplayText(cfg.text.substring(nl + 1));
+    return;
+  }
+  String t = toDisplayText(cfg.text);
+  int n = cfg.chars, cnt = 0;
+  String line;
+  int i = 0;
+  while (i <= (int)t.length() && cnt < 24) {
+    int sp = t.indexOf(' ', i);
+    if (sp < 0) sp = t.length();
+    String word = t.substring(i, sp);
+    i = sp + 1;
+    while ((int)word.length() > n && cnt < 24) {   // zu langes Wort hart teilen
+      if (line.length()) { pageLines[cnt++] = line; line = ""; }
+      if (cnt < 24) pageLines[cnt++] = word.substring(0, n);
+      word = word.substring(n);
+    }
+    if (!word.length()) continue;
+    if (!line.length()) line = word;
+    else if ((int)(line.length() + 1 + word.length()) <= n) line += " " + word;
+    else { pageLines[cnt++] = line; line = word; }
+  }
+  if (line.length() && cnt < 24) pageLines[cnt++] = line;
+  if (cnt <= 2) {
+    rowText[0] = cnt > 0 ? pageLines[0] : "";
+    rowText[1] = cnt > 1 ? pageLines[1] : "";
+  } else {
+    pageLineCount = cnt;
+  }
+}
+
 // Uebernimmt die aktuellen Einstellungen in Renderer und Display.
 static void applyConfig(bool geometryChanged) {
   clampConfig();
   if (geometryChanged) {
-    // groesste Zeichenhoehe, bei der genau slots() Zeichen aufs Display passen
+    // groesste Zeichenhoehe, bei der slots() Zeichen in eine Zeile und alle Zeilen aufs Display passen
     SegGeometry g;
     for (int h = LCD_H - 8; h >= 12; h--) {
       g.h = h;
       g.w = h * cfg.width / 100.0f;
       g.t = max(2.0f, h * cfg.thick / 100.0f);
       g.slant = cfg.slant / 100.0f;
-      if (segTextWidth(g, slots()) + colonExtra(g) <= LCD_W - 2) break;
+      bool fitsH = cfg.rows * h + (cfg.rows - 1) * rowGapFor(h) <= LCD_H - 8;
+      if (fitsH && segTextWidth(g, slots()) + colonExtra(g) <= LCD_W - 2) break;
     }
     seg.build(g);
+    rowGapPx = cfg.rows > 1 ? rowGapFor((int)g.h) : 0;
   }
   seg.setColors(cfg.on, ghostColor(), cfg.bg);
   lcd.setOrientation(cfg.flip);
   lcd.setBacklight((uint8_t)(cfg.bright * 255 / 100));
+  String r0 = rowText[0], r1 = rowText[1];
+  int pc = pageLineCount;
+  layoutRows();
   String t = toDisplayText(cfg.text);
-  if (t != shownText) { shownText = t; scrollPos = 0; }
+  if (t != shownText || r0 != rowText[0] || r1 != rowText[1] || pc != pageLineCount || geometryChanged) {
+    shownText = t; scrollPos = 0;
+  }
 }
 
 static uint32_t parseColor(String s) {
@@ -205,28 +277,97 @@ static String networkInfo();
 static bool timeValid() { return time(nullptr) > 1700000000; }   // nach Nov. 2023 = gestellt
 
 // Uhrzeit HH:MM mit blinkendem Doppelpunkt. Noch nicht gestellt: "--:--".
+// Zweizeilig: darunter das Datum TT.MM. (Punkte = Dezimalpunkte der Segmente).
 static void drawClock() {
   const SegGeometry &g = seg.geometry();
   int extra = (int)lroundf(colonExtra(g));
-  int y0 = (LCD_H - seg.cellH) / 2;
+  int y0 = rowY(0);
   int x0 = (LCD_W - seg.textWidth(CLOCK_CHARS) - extra) / 2;
-  char d[8] = "----";
+  char d[12] = "----", dt[12] = "----";
   bool colon;
   struct timeval tv;
   gettimeofday(&tv, nullptr);
   if (timeValid()) {
     struct tm tm;
     localtime_r(&tv.tv_sec, &tm);
-    snprintf(d, sizeof d, "%2d%02d", tm.tm_hour, tm.tm_min);
+    snprintf(d, sizeof d, "%2d%02d", tm.tm_hour % 100, tm.tm_min % 100);
+    snprintf(dt, sizeof dt, "%02d%02d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100);
     colon = tv.tv_usec < 500000;
   } else {
     colon = millis() % 1000 < 500;
+  }
+  if (cfg.rows > 1) {
+    int xd = (LCD_W - seg.textWidth(CLOCK_CHARS)) / 2;
+    for (int i = 0; i < CLOCK_CHARS; i++)
+      seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance, rowY(1),
+                   segPattern(dt[i]) | ((i == 1 || i == 3) ? (uint32_t)S_DP : 0u));
   }
   for (int i = 0; i < CLOCK_CHARS; i++)
     seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i >= 2 ? extra : 0), y0, segPattern(d[i]));
   // Doppelpunkt mittig zwischen rechter Kante der 2. und linker Kante der 3. Ziffer
   float cx = x0 + seg.advance + (g.w + seg.advance + extra) * 0.5f;
   seg.drawColon(fb, LCD_W, LCD_H, cx, y0, colon);
+}
+
+// Weicher Verlauf fuer Ueberblendungen: Anteil 0..1 -> Mischstufe 0..16
+static int fadeMix(float f) {
+  if (f >= 1.0f) return 16;
+  if (f <= 0.0f) return 0;
+  return (int)(f * f * (3.0f - 2.0f * f) * 16.0f + 0.5f);
+}
+
+// Eine Zeile Text an Hoehe y: passt sie, zentriert; sonst Lauftext wie bei echten
+// Segmentanzeigen (feste Zeichenplaetze, zeichenweise weiter, nach dem Text cfg.gap
+// Leerstellen, jeder Schritt kurz ueberblendet).
+static void drawRow(const String &txt, int y0) {
+  int n = txt.length();
+  int chars = slots();
+  if (n <= chars) {
+    int x = (LCD_W - seg.textWidth(n)) / 2;
+    for (int i = 0; i < n; i++)
+      seg.drawChar(fb, LCD_W, LCD_H, x + i * seg.advance, y0, segPattern(txt[i]));
+    return;
+  }
+  int L = n + cfg.gap;                                       // Text + Leerstellen
+  double period = 1.0 / cfg.speed;
+  double pos = fmod(scrollPos, L * period);
+  int start = min(L - 1, (int)(pos / period));
+  float fade = min(cfg.fade / 1000.0f, (float)period * 0.5f);  // hoechstens halbe Schrittdauer
+  int mix = fade > 0 ? fadeMix((float)(pos - start * period) / fade) : 16;
+  auto charAt = [&](int i) -> uint32_t {
+    int idx = ((i % L) + L) % L;
+    return segPattern(idx < n ? txt[idx] : ' ');
+  };
+  int x0 = (LCD_W - seg.textWidth(chars)) / 2;
+  for (int p = 0; p < chars; p++)
+    seg.drawCharFade(fb, LCD_W, LCD_H, x0 + p * seg.advance, y0,
+                     charAt(start + p - 1), charAt(start + p), mix);
+}
+
+// Zweizeilig, Text laenger als zwei Zeilen: Seiten zu je zwei Zeilen nacheinander zeigen,
+// beim Wechsel ueberblendet. Anzeigedauer je Seite: so lange, wie der Lauftext fuer
+// zwei Zeilen braucht, mindestens 2 Sekunden.
+static void drawPages() {
+  int n = slots();
+  int pages = (pageLineCount + 1) / 2;
+  double dur = max(2.0, 2.0 * n / cfg.speed);
+  double pos = fmod(scrollPos, pages * dur);
+  int page = min(pages - 1, (int)(pos / dur));
+  int prev = (page + pages - 1) % pages;
+  float fade = min(cfg.fade / 1000.0f * 2.0f, (float)dur * 0.25f);
+  int mix = fade > 0 ? fadeMix((float)(pos - page * dur) / fade) : 16;
+  int x0 = (LCD_W - seg.textWidth(n)) / 2;
+  auto slot = [&](int pg, int r, int p) -> uint32_t {      // Zeichen p der Zeile r auf Seite pg, zentriert
+    int li = pg * 2 + r;
+    if (li >= pageLineCount) return 0;
+    const String &s = pageLines[li];
+    int idx = p - (n - (int)s.length()) / 2;
+    return (idx >= 0 && idx < (int)s.length()) ? segPattern(s[idx]) : 0;
+  };
+  for (int r = 0; r < 2; r++)
+    for (int p = 0; p < n; p++)
+      seg.drawCharFade(fb, LCD_W, LCD_H, x0 + p * seg.advance, rowY(r),
+                       pages > 1 ? slot(prev, r, p) : slot(page, r, p), slot(page, r, p), pages > 1 ? mix : 16);
 }
 
 static void renderFrame(float dt) {
@@ -258,35 +399,13 @@ static void renderFrame(float dt) {
     return;
   }
 
-  int n = txt.length();
-  int y0 = (LCD_H - seg.cellH) / 2;
-  int chars = slots();
-  if (n <= chars) {
-    // passt komplett aufs Display -> zentriert, kein Lauftext
-    int x = (LCD_W - seg.textWidth(n)) / 2;
-    for (int i = 0; i < n; i++)
-      seg.drawChar(fb, LCD_W, LCD_H, x + i * seg.advance, y0, segPattern(txt[i]));
+  scrollPos += dt;
+  bool special = overlayUntil || shownText.isEmpty();       // Info/Hinweis: immer einzeilig, mittig
+  if (cfg.rows > 1 && !special) {
+    if (pageLineCount > 0) drawPages();
+    else for (int r = 0; r < 2; r++) drawRow(rowText[r], rowY(r));
   } else {
-    // Lauftext wie bei echten Segmentanzeigen: feste Zeichenplaetze, der Text
-    // springt zeichenweise weiter, ohne Pause; nach dem Text folgen cfg.gap Leerstellen.
-    // Jeder Schritt wird kurz ueberblendet (Segmente glimmen auf/ab wie bei LEDs).
-    int L = n + cfg.gap;                                       // Text + Leerstellen
-    float period = 1.0f / cfg.speed;
-    float total = L * period;
-    scrollPos += dt;
-    while (scrollPos >= total) scrollPos -= total;
-    int start = min(L - 1, (int)(scrollPos / period));
-    float fade = min(cfg.fade / 1000.0f, period * 0.5f);      // hoechstens halbe Schrittdauer
-    float f = fade > 0 ? (scrollPos - start * period) / fade : 1.0f;
-    int mix = f >= 1.0f ? 16 : (int)(f * f * (3.0f - 2.0f * f) * 16.0f + 0.5f);  // weicher Verlauf
-    auto charAt = [&](int i) -> uint32_t {
-      int idx = ((i % L) + L) % L;
-      return segPattern(idx < n ? txt[idx] : ' ');
-    };
-    int x0 = (LCD_W - seg.textWidth(chars)) / 2;
-    for (int p = 0; p < chars; p++)
-      seg.drawCharFade(fb, LCD_W, LCD_H, x0 + p * seg.advance, y0,
-                       charAt(start + p - 1), charAt(start + p), mix);
+    drawRow(txt, (LCD_H - seg.cellH) / 2);
   }
   lcd.push(fb);
 }
@@ -323,7 +442,8 @@ static void handleGetConfig() {
   j += "\"text\":\"" + jsonEscape(cfg.text) + "\",";
   j += "\"on\":" + String(cfg.on) + ",\"bg\":" + String(cfg.bg) + ",";
   j += "\"ghost\":" + String(cfg.ghost) + ",";
-  j += "\"chars\":" + String(cfg.chars) + ",\"width\":" + String(cfg.width) + ",";
+  j += "\"chars\":" + String(cfg.chars) + ",\"charsmax\":" + String(CHARS_MAX) + ",\"rows\":" + String(cfg.rows) + ",";
+  j += "\"width\":" + String(cfg.width) + ",";
   j += "\"thick\":" + String(cfg.thick) + ",\"slant\":" + String(cfg.slant) + ",";
   j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
   j += "\"gap\":" + String(cfg.gap) + ",\"fade\":" + String(cfg.fade) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
@@ -339,13 +459,14 @@ static void handleGetConfig() {
 }
 
 static void handlePostConfig() {
-  int oc = cfg.chars, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
+  int oc = cfg.chars, orw = cfg.rows, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
   bool ock = cfg.clock;
   if (server.hasArg("text"))   cfg.text = server.arg("text");
   if (server.hasArg("on"))     cfg.on = parseColor(server.arg("on"));
   if (server.hasArg("bg"))     cfg.bg = parseColor(server.arg("bg"));
   if (server.hasArg("ghost"))  cfg.ghost = server.arg("ghost").toInt();
   if (server.hasArg("chars"))  cfg.chars = server.arg("chars").toInt();
+  if (server.hasArg("rows"))   cfg.rows = server.arg("rows").toInt();
   if (server.hasArg("width"))  cfg.width = server.arg("width").toInt();
   if (server.hasArg("thick"))  cfg.thick = server.arg("thick").toInt();
   if (server.hasArg("slant"))  cfg.slant = server.arg("slant").toInt();
@@ -356,7 +477,7 @@ static void handlePostConfig() {
   if (server.hasArg("flip"))   cfg.flip = server.arg("flip") == "1";
   if (server.hasArg("clock"))  cfg.clock = server.arg("clock") == "1";
   clampConfig();
-  bool geo = oc != cfg.chars || ow != cfg.width || ot != cfg.thick || os != cfg.slant || ock != cfg.clock;
+  bool geo = oc != cfg.chars || orw != cfg.rows || ow != cfg.width || ot != cfg.thick || os != cfg.slant || ock != cfg.clock;
   applyConfig(geo);
   if (!server.hasArg("live")) saveConfig();   // "live" = nur Vorschau beim Schieben
   server.send(200, "text/plain", "OK");
@@ -471,7 +592,8 @@ static void printHelp() {
     "  /color <RRGGBB>       Leuchtfarbe (z.B. /color 2060FF)\n"
     "  /background <RRGGBB>  Hintergrundfarbe\n"
     "  /ghost <0-30>         Helligkeit unbeleuchteter Segmente in % (0 = aus)\n"
-    "  /chars <3|4|5>        so viele Zeichen passen aufs Display\n"
+    "  /chars <3-" CHARS_MAX_STR ">         Zeichen je Zeile\n"
+    "  /rows <1|2>           ein- oder zweizeilig (zweizeilig mit Uhrzeit: darunter das Datum)\n"
     "  /width <30-90>        Zeichenbreite in % der Hoehe\n"
     "  /thickness <5-20>     Strichstaerke in % der Hoehe\n"
     "  /slant <0-30>         Schraegstellung in %\n"
@@ -505,8 +627,8 @@ static void printInfo() {
   Serial.printf("Anzeige: %s, Text: %s\n", cfg.clock ? "Uhrzeit" : "Text", cfg.text.c_str());
   printTime();
   Serial.printf("Farbe %06X, Hintergrund %06X, unbeleuchtet %d%%\n", (unsigned)cfg.on, (unsigned)cfg.bg, cfg.ghost);
-  Serial.printf("Zeichen %d, Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
-                cfg.chars, cfg.width, cfg.thick, cfg.slant, cfg.bright);
+  Serial.printf("Zeilen %d, Zeichen je Zeile %d (max. %d), Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
+                cfg.rows, cfg.chars, CHARS_MAX, cfg.width, cfg.thick, cfg.slant, cfg.bright);
   Serial.printf("Tempo %d Zeichen/s, Abstand %d Leerstellen, Ueberblendung %d ms, gedreht %d\n", cfg.speed, cfg.gap, cfg.fade, cfg.flip);
   Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
                 cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
@@ -557,6 +679,7 @@ static void handleCommand(String line) {
   else if (cmd == "background" && col) cfg.bg = parseColor(arg);
   else if (cmd == "ghost" && num) cfg.ghost = arg.toInt();
   else if (cmd == "chars" && num) { cfg.chars = arg.toInt(); geo = true; }
+  else if (cmd == "rows" && num) { cfg.rows = arg.toInt(); geo = true; }
   else if (cmd == "width" && num) { cfg.width = arg.toInt(); geo = true; }
   else if (cmd == "thickness" && num) { cfg.thick = arg.toInt(); geo = true; }
   else if (cmd == "slant" && num) { cfg.slant = arg.toInt(); geo = true; }

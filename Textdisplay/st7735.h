@@ -17,6 +17,7 @@
 
 #define LCD_W 160
 #define LCD_H 80
+#define CHARS_MAX 5     // hoechstens so viele Zeichen je Zeile (kleines Display)
 
 // Offsets im 132x162-RAM des Controllers (im Querformat vertauscht)
 #define LCD_X_OFFSET 1

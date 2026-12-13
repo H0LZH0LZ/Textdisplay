@@ -29,6 +29,7 @@
 #define LCD_PIN_POWER  15     // Versorgung fuer Display (noetig bei Akkubetrieb)
 
 #define LCD_W 320
+#define CHARS_MAX 8     // hoechstens so viele Zeichen je Zeile
 #define LCD_H 170
 #define LCD_PIXEL_CLOCK_HZ (16 * 1000 * 1000)
 

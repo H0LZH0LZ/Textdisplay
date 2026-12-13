@@ -8,7 +8,12 @@ einstellbaren Leerstellen (Standard 3) folgt wieder der Textanfang. Jeder Schrit
 (einstellbar, auch abschaltbar). Solange noch kein Text gespeichert ist, zeigt das Display den
 WLAN-Namen und die Adresse der Einstellungsseite an.
 
-Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten, blinkender Doppelpunkt)
+Wahlweise ist die Anzeige **zweizeilig** (beide Zeilen gleich groß, gleich viele Zeichen je Zeile).
+Der Text wird dann an Wortgrenzen umbrochen oder mit einem Zeilenumbruch (Enter) in der Weboberfläche
+selbst aufgeteilt; ist er länger als zwei Zeilen, blättert er seitenweise. Das T-Display-S3 schafft bis zu
+8 Zeichen je Zeile.
+
+Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten, blinkender Doppelpunkt; zweizeilig darunter das Datum)
 anzeigen. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein Heimnetz eingetragen
 ist. Ohne Internet wird sie mit einem Klick **vom Handy bzw. Browser übernommen** und läuft dann im
 Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
@@ -61,7 +66,8 @@ unverändert. `/help` zeigt alle Befehle.
 | `/color <RRGGBB>` | Leuchtfarbe, z. B. `/color 2060FF` | Hex-Farbe | `FF3010` |
 | `/background <RRGGBB>` | Hintergrundfarbe | Hex-Farbe | `000000` |
 | `/ghost <n>` | Helligkeit der unbeleuchteten Segmente in % der Leuchtfarbe (Farbe folgt immer der Leuchtfarbe), `0` = ausgeblendet | 0 – 30 | `6` |
-| `/chars <3\|4\|5>` | so viele Zeichen passen aufs Display (bestimmt die Schriftgröße) | 3 – 5 | `4` |
+| `/chars <n>` | Zeichen je Zeile (bestimmt die Schriftgröße) | 3 – 5, T-Display-S3: 3 – 8 | `4` |
+| `/rows <1\|2>` | ein- oder zweizeilig, beide Zeilen gleich groß; mit Uhrzeit steht darunter das Datum | 1 / 2 | `1` |
 | `/width <n>` | Zeichenbreite in % der Höhe | 30 – 90 | `66` |
 | `/thickness <n>` | Strichstärke in % der Höhe | 5 – 20 | `9` |
 | `/slant <n>` | Schrägstellung in % | 0 – 30 | `8` |

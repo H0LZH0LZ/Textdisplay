@@ -338,7 +338,7 @@
       const ms = deviceNow(), t = localParts(ms), y = nD === 8 ? t.year : t.year.slice(2);
       if (en) {
         const h = +t.hour; pm = h >= 12;
-        d = String(h % 12 || 12).padStart(2, ' ') + t.minute + t.second;
+        d = String(h % 12 || 12).padStart(2, '0') + t.minute + t.second;
         dt = t.month + t.day + y;
       } else {
         d = t.hour + t.minute + t.second;

@@ -18,7 +18,7 @@ T-Display-S3 schafft bis zu 8 Zeichen je Zeile, das kleine Display bis zu 6.
 Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten mit führender Null, z. B. 08:05, blinkender Doppelpunkt; zweizeilig darunter das Datum;
 beides mittig; ab 6 Zeichen je Zeile mit Sekunden und Jahr, bei 8 mit vierstelligem Jahr)
 anzeigen. Ist die Sprache auf Englisch gestellt, gilt das englische Format: 12 Stunden und das Datum
-als Monat/Tag/Jahr (z. B. 8:05 und 12/13/26), ab 8 Zeichen (T-Display-S3) mit AM/PM. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein Heimnetz eingetragen
+als Monat/Tag/Jahr (z. B. 08:05 und 12/13/26), ab 8 Zeichen (T-Display-S3) mit AM/PM. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein Heimnetz eingetragen
 ist. Ohne Internet wird sie mit einem Klick **vom Handy bzw. Browser übernommen** und läuft dann im
 Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
 

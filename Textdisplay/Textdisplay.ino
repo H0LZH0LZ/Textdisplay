@@ -302,7 +302,7 @@ static void drawClock() {
     if (en) {                                                  // 12 Stunden, Monat vor Tag
       pm = tm.tm_hour >= 12;
       int h12 = tm.tm_hour % 12 == 0 ? 12 : tm.tm_hour % 12;
-      snprintf(d, sizeof d, "%2d%02d%02d", h12, tm.tm_min % 100, tm.tm_sec % 100);
+      snprintf(d, sizeof d, "%02d%02d%02d", h12, tm.tm_min % 100, tm.tm_sec % 100);
       int t = a; a = b; b = t;
     } else {
       snprintf(d, sizeof d, "%02d%02d%02d", tm.tm_hour % 100, tm.tm_min % 100, tm.tm_sec % 100);

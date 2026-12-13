@@ -15,10 +15,10 @@ Each row then gets its own text (web page: fields “Row 1” and “Row 2”, c
 lower row); if a row is too long, it scrolls on its own. The T-Display-S3 fits up to 8 characters
 per row, the small display up to 6.
 
-Instead of the text the display can also show the **time** (hours:minutes, blinking colon; with two
+Instead of the text the display can also show the **time** (hours:minutes with a leading zero, blinking colon; with two
 rows the date below; both centered; from 6 characters per row with seconds and the year, at 8 with a
 four-digit year). With the language set to English it uses the 12-hour format with AM/PM and the
-date as month/day/year (e.g. 8:05:30 PM and 12/13/2026). AM/PM is shown from 8 characters per row
+date as month/day/year (e.g. 08:05:30 PM and 12/13/2026). AM/PM is shown from 8 characters per row
 (T-Display-S3); with fewer there is no room for it. With German it
 uses the 24-hour format (20:05, 13.12.26). The time comes from the internet via
 **NTP** as soon as a home network is entered. Without internet it is **taken from your phone or

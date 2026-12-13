@@ -136,24 +136,6 @@ h2.coll .arr { margin-left: auto; width: 20px; height: 20px; color: var(--acc); 
 .intro .hero { padding: 20px 0 16px; border-top: 4px solid var(--acc); margin: 10px 0 0; }
 .hero .ht { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
 .hero p { margin: 0; font-size: 14px; color: var(--mute); }
-.sim { margin: 4px 0 14px; }
-.screen { background: #000; border-radius: var(--rad); padding: 10px; border: 1px solid var(--line); max-width: 560px; margin: 0 auto; }
-.screen canvas { display: block; width: 100%; height: auto; aspect-ratio: 320 / 170; }
-.ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px auto 0; align-items: flex-end; max-width: 560px; }
-.ctrl .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute); font-weight: 400; }
-.ctrl .f.grow { flex: 1 1 220px; }
-.simmore { max-width: 560px; margin: 12px auto 0; font-size: 14px; }
-.simmore a { color: var(--mute); }
-.ctrl input[type=text] { min-height: 44px; font-size: 16px; padding: 0 10px; background: var(--card2);
-  border: 1px solid var(--line); border-radius: var(--rad); color: var(--fg); width: 100%; text-transform: uppercase; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: var(--card2); }
-.seg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: transparent; cursor: pointer;
-  font-size: 14px; font-weight: 400; color: var(--fg); }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button:hover { background: var(--hov); }
-.seg button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); font-weight: 600; }
-.seg button:disabled { color: var(--mute); opacity: .45; cursor: not-allowed; background: transparent; }
-.ctrl input[type=text]:disabled { opacity: .5; cursor: not-allowed; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
 .facts li { background: var(--card2); border-radius: var(--rad); padding: 8px 10px; font-size: 13px; color: var(--mute); }
 .facts li b { display: block; color: var(--fg); font-size: 14px; }
@@ -352,24 +334,6 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
       <p data-l="en">Firmware for small ESP32 boards with an LCD. You set the text from your phone, without an app and without internet.
         Long texts step through character by character like on a real segment display, in one or two rows. Optionally the display shows the time instead, with two rows including the date.</p>
     </div>
-    <div class="sim">
-      <div class="screen"><canvas id="simCv" width="640" height="340" role="img"></canvas></div>
-      <div class="ctrl">
-        <label class="f grow"><span data-l="de">Text Zeile 1</span><span data-l="en">Text row 1</span>
-          <input id="simTxt" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
-        <label class="f grow"><span data-l="de">Text Zeile 2 (bei 2 Zeilen)</span><span data-l="en">Text row 2 (with 2 rows)</span>
-          <input id="simTxt2" disabled type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
-        <div class="f"><span data-l="de">Anzeige</span><span data-l="en">Mode</span>
-          <div class="seg" id="simMode"><button type="button" data-v="text" aria-pressed="true">Text</button><button type="button" data-v="clock" aria-pressed="false"><span data-l="de">Uhrzeit</span><span data-l="en">Clock</span></button></div></div>
-        <div class="f"><span data-l="de">Zeichen</span><span data-l="en">Characters</span>
-          <div class="seg" id="simChars"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="7" aria-pressed="false" disabled>7</button><button type="button" data-v="8" aria-pressed="false" disabled>8</button></div></div>
-        <div class="f"><span data-l="de">Zeilen</span><span data-l="en">Rows</span>
-          <div class="seg" id="simRows"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div></div>
-        <div class="f">Board
-          <div class="seg" id="simBoard"><button type="button" data-v="s2" aria-pressed="true">S2</button><button type="button" data-v="s3" aria-pressed="false">S3</button></div></div>
-      </div>
-      <p class="simmore"><a href="demo/" target="_blank" rel="noopener"><span data-l="de">Mehr ausprobieren: Demo mit der echten Einstellungsseite</span><span data-l="en">Try more: demo with the real settings page</span> ›</a></p>
-    </div>
     <ul class="facts">
       <li><b>2 Boards</b><span data-l="de">Waveshare ESP32-S2 (Standard) und LILYGO T-Display-S3</span><span data-l="en">Waveshare ESP32-S2 (default) and LILYGO T-Display-S3</span></li>
       <li><b><span data-l="de">Ohne App</span><span data-l="en">No app</span></b><span data-l="de">eigener WLAN-Hotspot mit Einstellungsseite</span><span data-l="en">own Wi-Fi hotspot with settings page</span></li>
@@ -386,16 +350,10 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
       <small class="note"><span data-l="de">direkt hier im Browser, Chrome oder Edge</span><span data-l="en">right here in the browser, Chrome or Edge</span></small></span><span class="go" aria-hidden="true">›</span></a>
     <a class="row" href="demo/" target="_blank" rel="noopener"><span class="tx"><span class="tt">Demo</span>
       <small class="note"><span data-l="de">Einstellungsseite und Display im Browser ausprobieren, ohne Gerät</span><span data-l="en">try the settings page and display in the browser, no device</span></small></span><span class="go" aria-hidden="true">›</span></a>
-    <a class="row" href="https://github.com/H0LZH0LZ/esp32-textdisplay/releases/tag/latest" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Release „latest“</span><span data-l="en">Release “latest”</span></span>
-      <small class="note"><span data-l="de">Firmware-Dateien für beide Boards und Arduino-ZIP</span><span data-l="en">firmware files for both boards and Arduino ZIP</span></small></span><span class="go" aria-hidden="true">›</span></a>
     <a class="row" data-l="de" href="Anleitung-A4.pdf" download="Textdisplay-Kurzanleitung.pdf" type="application/pdf"><span class="tx"><span class="tt">Kurzanleitung A4 (PDF)</span>
       <small class="note">Download zum Ausdrucken, ein Blatt beidseitig</small></span><span class="go" aria-hidden="true">↓</span></a>
     <a class="row" data-l="en" href="Anleitung-A4-EN.pdf" download="Textdisplay-Quick-guide.pdf" type="application/pdf"><span class="tx"><span class="tt">Quick guide A4 (PDF)</span>
       <small class="note">download for printing, one sheet double-sided</small></span><span class="go" aria-hidden="true">↓</span></a>
-    <a class="row" href="https://github.com/H0LZH0LZ/esp32-textdisplay/blob/main/ANLEITUNG.md" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Anleitung</span><span data-l="en">User guide</span></span>
-      <small class="note"><span data-l="de">Schritt für Schritt: Text ändern, Uhrzeit, WLAN</span><span data-l="en">step by step: text, clock, Wi-Fi (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
-    <a class="row" href="https://github.com/H0LZH0LZ/esp32-textdisplay/blob/main/FLASHEN.md" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Flashen ausführlich</span><span data-l="en">Flashing in detail</span></span>
-      <small class="note"><span data-l="de">Browser, Arduino IDE, PlatformIO</span><span data-l="en">browser, Arduino IDE, PlatformIO (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
     <a class="row" href="https://github.com/H0LZH0LZ/esp32-textdisplay" target="_blank" rel="noopener"><span class="tx"><span class="tt">Repository</span>
       <small class="note"><span data-l="de">Quellcode auf GitHub</span><span data-l="en">source code on GitHub</span></small></span><span class="go" aria-hidden="true">›</span></a>
   </section>
@@ -1068,246 +1026,6 @@ pio run -e t-display-s3 -t upload</code></pre>
   $('#conClr').addEventListener('click', function () { conOut.textContent = ''; });
   setSt('off');
   langHooks.push(function () { setSt(conState); });
-
-  /* ================= Inhalte: 16-Segment-Simulation ================= */
-  // Segmentbits wie in der Firmware (seg16.h)
-  var A1 = 1, A2 = 2, B = 4, C = 8, D2 = 16, D1 = 32, E = 64, F = 128, G1 = 256, G2 = 512,
-      H = 1024, I = 2048, J = 4096, K = 8192, L = 16384, M = 32768, DP = 65536;
-  var FONT = {
-    ' ': 0, '!': I | DP, '"': F | I, '#': B | C | D1 | D2 | G1 | G2 | I | L,
-    '$': A1 | A2 | F | G1 | G2 | C | D1 | D2 | I | L, '%': A1 | F | I | G1 | J | M | G2 | L | C | D2,
-    '&': A1 | H | I | G1 | E | D1 | D2 | K, "'": J, '(': J | K, ')': H | M, '*': G1 | G2 | H | I | J | K | L | M,
-    '+': G1 | G2 | I | L, ',': M, '-': G1 | G2, '.': DP, '/': J | M,
-    '0': A1 | A2 | B | C | D1 | D2 | E | F | J | M, '1': B | C | J, '2': A1 | A2 | B | G1 | G2 | E | D1 | D2,
-    '3': A1 | A2 | B | G2 | C | D1 | D2, '4': F | G1 | G2 | B | C, '5': A1 | A2 | F | G1 | G2 | C | D1 | D2,
-    '6': A1 | A2 | F | E | D1 | D2 | C | G1 | G2, '7': A1 | A2 | B | C, '8': A1 | A2 | B | C | D1 | D2 | E | F | G1 | G2,
-    '9': A1 | A2 | B | C | D1 | D2 | F | G1 | G2, '<': J | K, '=': G1 | G2 | D1 | D2, '>': H | M,
-    '?': A1 | A2 | B | G2 | L | DP, 'A': A1 | A2 | B | C | E | F | G1 | G2, 'B': A1 | A2 | B | C | D1 | D2 | G2 | I | L,
-    'C': A1 | A2 | F | E | D1 | D2, 'D': A1 | A2 | B | C | D1 | D2 | I | L, 'E': A1 | A2 | F | E | D1 | D2 | G1,
-    'F': A1 | A2 | F | E | G1, 'G': A1 | A2 | F | E | D1 | D2 | C | G2, 'H': F | E | B | C | G1 | G2,
-    'I': A1 | A2 | I | L | D1 | D2, 'J': B | C | D1 | D2 | E, 'K': F | E | G1 | J | K, 'L': F | E | D1 | D2,
-    'M': F | E | H | J | B | C, 'N': F | E | H | K | B | C, 'O': A1 | A2 | B | C | D1 | D2 | E | F,
-    'P': A1 | A2 | B | F | E | G1 | G2, 'Q': A1 | A2 | B | C | D1 | D2 | E | F | K, 'R': A1 | A2 | B | F | E | G1 | G2 | K,
-    'S': A1 | A2 | F | G1 | G2 | C | D1 | D2, 'T': A1 | A2 | I | L, 'U': F | E | D1 | D2 | C | B, 'V': F | E | M | J,
-    'W': F | E | M | K | C | B, 'X': H | J | K | M, 'Y': H | J | L, 'Z': A1 | A2 | J | M | D1 | D2,
-    '[': A2 | I | L | D2, '\\': H | K, ']': A1 | I | L | D1, '^': M | K, '_': D1 | D2, '`': H,
-    '{': A2 | I | L | D2 | G1, '|': I | L, '}': A1 | I | L | D1 | G2
-  };
-  // Text wie in der Firmware umwandeln: Großbuchstaben, Umlaute ausschreiben, Nicht-Darstellbares entfernen
-  function toDisplay(s) {
-    s = s.replace(/Ä/g, 'AE').replace(/ä/g, 'ae').replace(/Ö/g, 'OE').replace(/ö/g, 'oe').replace(/Ü/g, 'UE')
-         .replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/€/g, 'EUR').replace(/[\t\n\r ]/g, ' ');
-    s = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-    var o = '';
-    for (var i = 0; i < s.length; i++) { var c = s[i]; if (FONT[c] !== undefined && (c === ' ' || FONT[c])) o += c; }
-    return o.replace(/ {2,}/g, ' ').trim();
-  }
-
-  var cv = $('#simCv'), ctx = cv.getContext('2d');
-  var BOARDS = { s2: [160, 80], s3: [320, 170] };
-  var sim = { text: '', mode: 'text', chars: 4, rows: 1, board: 's2', pos: 0, last: 0, geo: null, text2: '' };
-  var CHARS_MAX = { s2: 6, s3: 8 };
-  var ON = [255, 48, 16], BG = [0, 0, 0], GHOST = 0.06, SPEED = 3, GAP = 3, FADE = 0.15;
-
-  // größte Zeichenhöhe, bei der genau n Zeichen aufs Display passen (wie applyConfig)
-  function textWidth(g, n) {
-    var sp = Math.max(g.t * 1.6, 4), adv = Math.round(g.w + sp), r = Math.min(g.t * 0.55, sp * 0.45);
-    return (n - 1) * adv + Math.max(g.w + g.h * g.slant, g.w + sp * 0.5 + r);
-  }
-  function gapFor(h) { return Math.max(3, Math.round(h * 0.18)); }
-  // obere Kante von Zeile r (wie rowY() in der Firmware)
-  function rowY(r) {
-    var g = sim.geo, Hh = BOARDS[sim.board][1], ch = Math.ceil(g.h), block = sim.rows * ch + (sim.rows - 1) * g.gap;
-    return Math.floor((Hh - block) / 2) + r * (ch + g.gap);
-  }
-  // Uhrzeit: bis 5 Zeichen HH:MM, ab 6 HH:MM:SS; Datum: TT.MM., ab 6 TT.MM.JJ, bei 8 TT.MM.JJJJ (wie die Firmware)
-  function clockDigits() { return sim.chars >= 6 ? 6 : 4; }
-  function dateDigits() { return sim.rows < 2 ? 0 : sim.chars >= 8 ? 8 : sim.chars >= 6 ? 6 : 4; }
-  // Datum mit denselben Lücken wie die Uhrzeit (TT.MM.: eine, sonst zwei), Punkte unten in der Lücke
-  function dateGaps() { var n = dateDigits(); return n === 0 ? 0 : n === 4 ? 1 : 2; }
-  // Englisch: 12 Stunden, ab 8 Zeichen mit AM/PM dahinter (sonst ohne); Datum MM/DD/YY
-  function ampmChars() { return lang() === 'en' && sim.chars >= 8 ? 2 : 0; }
-  function neededWidth(g) {
-    if (sim.mode !== 'clock') return textWidth(g, sim.chars);
-    var na = ampmChars(), t = textWidth(g, clockDigits() + na) + (clockDigits() / 2 - 1 + (na ? 1 : 0)) * g.w * 0.3;
-    return Math.max(t, dateDigits() ? textWidth(g, dateDigits()) + dateGaps() * g.w * 0.3 : 0);
-  }
-  function fit() {
-    var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = null, R = sim.rows;
-    for (var h = Hh - 8; h >= 12; h--) {
-      g = { h: h, w: h * 0.66, t: Math.max(2, h * 0.09), slant: 0.08 };
-      var fitsH = R * h + (R - 1) * gapFor(h) <= Hh - 8;
-      if (fitsH && neededWidth(g) <= W - 2) break;
-    }
-    g.sp = Math.max(g.t * 1.6, 4); g.adv = Math.round(g.w + g.sp);
-    g.gap = R > 1 ? gapFor(g.h) : 0;
-    g.segs = buildSegs(g);
-    sim.geo = g;
-  }
-  // Segmente als Polygone (ohne Schräge), wie defineSegments() in seg16.h
-  function buildSegs(gm) {
-    var w = gm.w, h = gm.h, t = gm.t, ht = t / 2, sp = gm.sp, g = Math.max(0.6, t * 0.15);
-    var Lx = ht, Rx = w - ht, Cx = w / 2, Ty = ht, By = h - ht, My = h / 2, s = {};
-    function hexH(xa, xb, y) { return { p: [[xa, y], [xa + ht, y - ht], [xb - ht, y - ht], [xb, y], [xb - ht, y + ht], [xa + ht, y + ht]] }; }
-    function hexV(x, ya, yb) { return { p: [[x, ya], [x + ht, ya + ht], [x + ht, yb - ht], [x, yb], [x - ht, yb - ht], [x - ht, ya + ht]] }; }
-    function diag(x1, y1, x2, y2, hw) {
-      var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); dx /= len; dy /= len;
-      var nx = -dy * hw, ny = dx * hw, ex = dx * hw * 2, ey = dy * hw * 2;
-      return { p: [[x1 - ex + nx, y1 - ey + ny], [x2 + ex + nx, y2 + ey + ny], [x2 + ex - nx, y2 + ey - ny], [x1 - ex - nx, y1 - ey - ny]],
-               clip: [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)] };
-    }
-    s[A1] = hexH(Lx + g, Cx - g, Ty); s[A2] = hexH(Cx + g, Rx - g, Ty);
-    s[B] = hexV(Rx, Ty + g, My - g); s[C] = hexV(Rx, My + g, By - g);
-    s[D2] = hexH(Cx + g, Rx - g, By); s[D1] = hexH(Lx + g, Cx - g, By);
-    s[E] = hexV(Lx, My + g, By - g); s[F] = hexV(Lx, Ty + g, My - g);
-    s[G1] = hexH(Lx + g, Cx - g, My); s[G2] = hexH(Cx + g, Rx - g, My);
-    s[I] = hexV(Cx, Ty + g, My - g); s[L] = hexV(Cx, My + g, By - g);
-    var hw = ht * 0.8, xl1 = Lx + ht + g, xl2 = Cx - ht - g, xr1 = Cx + ht + g, xr2 = Rx - ht - g;
-    var yt1 = Ty + ht + g, yt2 = My - ht - g, yb1 = My + ht + g, yb2 = By - ht - g;
-    s[H] = diag(xl1, yt1, xl2, yt2, hw); s[J] = diag(xr2, yt1, xr1, yt2, hw);
-    s[K] = diag(xr1, yb1, xr2, yb2, hw); s[M] = diag(xl2, yb1, xl1, yb2, hw);
-    var r = Math.min(ht * 1.1, sp * 0.45), dpx = w + sp * 0.5, p = [];
-    for (var i = 0; i < 8; i++) { var a = (i + 0.5) * Math.PI / 4; p.push([dpx + Math.cos(a) * r, h - r + Math.sin(a) * r]); }
-    s[DP] = { p: p };
-    return s;
-  }
-  function col(lv) { // lv 0 = unbeleuchtet, 1 = leuchtend
-    var k = GHOST + (1 - GHOST) * lv;
-    return 'rgb(' + Math.round(BG[0] + (ON[0] - BG[0]) * k) + ',' + Math.round(BG[1] + (ON[1] - BG[1]) * k) + ',' + Math.round(BG[2] + (ON[2] - BG[2]) * k) + ')';
-  }
-  // Ein Zeichen zeichnen; x0/y0 in Display-Pixeln, Überblendung von Muster a nach b (mix 0..1)
-  function drawChar(x0, y0, a, b, mix) {
-    var g = sim.geo;
-    ctx.save();
-    ctx.transform(1, 0, -g.slant, 1, x0 + g.h * g.slant, y0);   // Schräge wie in der Firmware
-    for (var k in g.segs) {
-      var bit = +k, sg = g.segs[k];
-      var lv = ((a & bit) ? 1 - mix : 0) + ((b & bit) ? mix : 0);
-      ctx.fillStyle = col(lv);
-      if (sg.clip) { ctx.save(); ctx.beginPath(); ctx.rect(sg.clip[0], sg.clip[1], sg.clip[2], sg.clip[3]); ctx.clip(); }
-      ctx.beginPath();
-      sg.p.forEach(function (q, i) { i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
-      ctx.closePath(); ctx.fill();
-      if (sg.clip) ctx.restore();
-    }
-    ctx.restore();
-  }
-  function shown() {
-    if (sim.rows > 1 && (sim.text || sim.text2)) return sim.text + ' / ' + sim.text2;
-    return sim.text || T('WLAN TEXTDISPLAY IP 192.168.4.1', 'WIFI TEXTDISPLAY IP 192.168.4.1');
-  }
-  function ease(f) { f = Math.max(0, Math.min(1, f)); return f * f * (3 - 2 * f); }
-  // eine Zeile: passt sie, zentriert; sonst Lauftext mit Lücke und Überblendung (wie drawRow())
-  function drawRow(t, y) {
-    var W = BOARDS[sim.board][0], g = sim.geo, n = t.length, ch = sim.chars, i;
-    if (n <= ch) {
-      var x = (W - Math.ceil(textWidth(g, n))) / 2;
-      for (i = 0; i < n; i++) drawChar(x + i * g.adv, y, 0, FONT[t[i]], 1);
-      return;
-    }
-    var Ln = n + GAP, per = 1 / SPEED, pos = sim.pos % (Ln * per);
-    var st = Math.min(Ln - 1, Math.floor(pos / per));
-    var fade = reduced.matches ? 0 : Math.min(FADE, per / 2);
-    var mix = fade > 0 ? ease((pos - st * per) / fade) : 1;
-    var at = function (k) { k = ((k % Ln) + Ln) % Ln; return k < n ? FONT[t[k]] : 0; };
-    var xs = (W - Math.ceil(textWidth(g, ch))) / 2;
-    for (i = 0; i < ch; i++) drawChar(xs + i * g.adv, y, at(st + i - 1), at(st + i), mix);
-  }
-  // mittig, wenn es passt, sonst rechtsbündig (wie clockX() in der Firmware)
-  function clockX(w) { var W = BOARDS[sim.board][0]; return w <= W ? (W - w) / 2 : W - w; }
-  function frame(ts) {
-    var dt = sim.last ? Math.min(0.1, (ts - sim.last) / 1000) : 0; sim.last = ts;
-    var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = sim.geo;
-    var sc = Math.min(cv.width / W, cv.height / Hh), ox = (cv.width - W * sc) / 2, oy = (cv.height - Hh * sc) / 2;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = 'rgb(' + BG.join(',') + ')'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(sc, 0, 0, sc, ox, oy);
-    sim.pos += dt;
-    var y0 = rowY(0), i;
-    if (sim.mode === 'clock') {
-      var d = new Date(), nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1, extra = Math.round(g.w * 0.3);
-      var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
-      var en = lang() === 'en', na = ampmChars(), hr = d.getHours(), pm = hr >= 12;
-      var s = p2(en ? hr % 12 || 12 : hr) + p2(d.getMinutes()) + p2(d.getSeconds());
-      if (na) s += pm ? 'PM' : 'AM';
-      var x0 = clockX(Math.ceil(textWidth(g, nT + na)) + (colons + (na ? 1 : 0)) * extra);
-      for (i = 0; i < nT + na; i++) drawChar(x0 + i * g.adv + Math.floor(i / 2) * extra, y0, 0, FONT[s[i]], 1);
-      if (nD) {                    // darunter das Datum (englisch: Monat zuerst, mit Schrägstrichen)
-        var yr = '' + d.getFullYear(), dm = en ? p2(d.getMonth() + 1) + p2(d.getDate()) : p2(d.getDate()) + p2(d.getMonth() + 1);
-        var ds = dm + (nD === 8 ? yr : yr.slice(2));
-        var dg = dateGaps(), xd = nD === nT ? x0 : clockX(Math.ceil(textWidth(g, nD)) + dg * extra), y1 = rowY(1);
-        for (i = 0; i < nD; i++) drawChar(xd + i * g.adv + Math.min(Math.floor(i / 2), dg) * extra, y1, 0, FONT[ds[i]] | (nD === 4 && i === 3 && !en ? DP : 0), 1);
-        var rd = Math.min(g.t * 0.6, g.sp * 0.45), rs = Math.max(1, Math.min(rd, g.t * 0.5));
-        var sx = Math.max(0.5, (g.adv - g.w + extra) / 2 - rs - 0.5);
-        ctx.fillStyle = ctx.strokeStyle = col(1); ctx.lineWidth = 2 * rs; ctx.lineCap = 'round';
-        for (var q = 0; q < dg; q++) {
-          var cq = xd + (2 * q + 1) * g.adv + q * extra + (g.w + g.adv + extra) / 2;
-          ctx.beginPath();
-          if (en) { ctx.moveTo(cq - sx + rs * g.slant, y1 + g.h - rs); ctx.lineTo(cq + sx + (g.h - rs) * g.slant, y1 + rs); ctx.stroke(); }
-          else { ctx.arc(cq + rd * g.slant, y1 + g.h - rd, rd, 0, 2 * Math.PI); ctx.fill(); }
-        }
-      }
-      var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45);
-      ctx.fillStyle = col(on ? 1 : 0);
-      for (var k = 0; k < colons; k++) {
-        var cx0 = x0 + (2 * k + 1) * g.adv + k * extra + (g.w + g.adv + extra) / 2;
-        [0.32, 0.68].forEach(function (fy) {
-          ctx.beginPath(); ctx.arc(cx0 + (g.h - g.h * fy) * g.slant, y0 + g.h * fy, r, 0, 2 * Math.PI); ctx.fill();
-        });
-      }
-    } else if (sim.rows > 1 && (sim.text || sim.text2)) {
-      drawRow(sim.text, rowY(0)); drawRow(sim.text2, rowY(1));   // jede Zeile mit eigenem Text
-    } else if (sim.rows > 1 && !sim.text) {
-      var hs = shown(), ip = hs.indexOf(' IP ');       // Hinweis ohne Text zweizeilig: oben WLAN, unten IP
-      drawRow(hs.slice(0, ip), rowY(0)); drawRow(hs.slice(ip + 1), rowY(1));
-    } else {
-      drawRow(shown(), (Hh - Math.ceil(g.h)) / 2);
-    }
-    requestAnimationFrame(frame);
-  }
-  function resizeCv() {
-    var w = Math.max(160, Math.round(cv.clientWidth * (window.devicePixelRatio || 1)));
-    if (!cv.clientWidth) w = 640;
-    cv.width = w; cv.height = Math.round(w * 170 / 320);   // feste Fläche für beide Boards
-  }
-  function label() {
-    cv.setAttribute('aria-label', sim.mode === 'clock'
-      ? T('Simulation der Anzeige: Uhrzeit', 'Display simulation: clock')
-      : T('Simulation der Anzeige: ', 'Display simulation: ') + shown());
-  }
-  function segGroup(id, key, conv) {
-    $$('#' + id + ' button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        $$('#' + id + ' button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        sim[key] = conv ? conv(b.dataset.v) : b.dataset.v;
-        if (key === 'board') syncChars();
-        if (key === 'rows' || key === 'mode') rowsVis();
-        sim.pos = 0; fit(); resizeCv(); label();
-      });
-    });
-  }
-  // Zeichen je Zeile: kleines Display bis 6, T-Display-S3 bis 8
-  function syncChars() {
-    var max = CHARS_MAX[sim.board];
-    if (sim.chars > max) sim.chars = max;
-    $$('#simChars button').forEach(function (b) {
-      b.disabled = +b.dataset.v > max;   // nur sperren, nicht ausblenden: Breite bleibt gleich
-      b.setAttribute('aria-pressed', +b.dataset.v === sim.chars ? 'true' : 'false');
-    });
-  }
-  segGroup('simMode', 'mode'); segGroup('simChars', 'chars', Number); segGroup('simRows', 'rows', Number); segGroup('simBoard', 'board');
-  // Textfelder bleiben stehen (kein Springen); Zeile 2 nur bei 2 Zeilen, beide nicht bei der Uhrzeit
-  function rowsVis() {
-    var clock = sim.mode === 'clock';
-    $('#simTxt').disabled = clock; $('#simTxt2').disabled = clock || sim.rows < 2;
-  }
-  $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; label(); });
-  $('#simTxt2').addEventListener('input', function (e) { sim.text2 = toDisplay(e.target.value); sim.pos = 0; label(); });
-  langHooks.push(label);
-  window.addEventListener('resize', resizeCv);
-  langHooks.push(function () { sim.pos = 0; fit(); });   // Uhr: englisch mit AM/PM, andere Breite
-  fit(); resizeCv(); label();
-  requestAnimationFrame(frame);
 
   /* ================= Start ================= */
   applyLang();

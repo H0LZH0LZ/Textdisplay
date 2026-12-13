@@ -25,15 +25,15 @@ html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !im
 #evt:empty { display: none; }
 #evt.show { animation: evt 4s ease forwards; }
 @keyframes evt { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
-/* Board-Auswahl, Tasten-Hilfe */
-.bsel { display: flex; margin-top: 14px; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: var(--card2); }
-.bsel button { flex: 1; margin: 0; padding: 8px; font-size: 14px; border: 0; border-radius: 0; background: transparent; color: var(--fg); font-weight: 400; }
-.bsel button:hover { background: var(--hov); filter: none; }
-.bsel button + button { border-left: 1px solid var(--line); }
-.bsel button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); font-weight: 600; }
-.help { margin: 14px 0 0; padding: 0; list-style: none; }
-.help li { padding: 4px 0; }
-.help kbd { font: 600 12px ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; background: var(--card2); }
+/* Board-Auswahl (Dropdown), Tasten als Tabelle */
+.dsel { display: block; width: 100%; min-height: 44px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--fg);
+  background: var(--card2); border: 1px solid var(--line); border-bottom-color: var(--mute); border-radius: var(--rad); }
+.keys { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 15px; }
+.keys th { padding: 6px 8px; text-align: left; font-size: 13px; font-weight: 600; color: var(--mute); border-bottom: 1px solid var(--mute); }
+.keys td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--line); }
+.keys td:first-child { white-space: nowrap; }
+.keys th:first-child, .keys td:first-child { padding-left: 0; }
+.keys kbd { font: 600 12px ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; background: var(--card2); }
 .linkbtn { width: auto; margin: 8px 0 0; padding: 0; min-height: 44px; border: 0; background: none; color: var(--mute); font-weight: 400; font-size: 14px; text-decoration: underline; }
 .linkbtn:hover { filter: none; color: var(--fg); }
 </style>
@@ -58,14 +58,18 @@ html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !im
 <!--@board-->
 <h2 id="s_board"><span data-l="de">Board und Tasten</span><span data-l="en">Board and buttons</span></h2>
 <section class="card">
-  <div class="bsel" id="boardSel"><button type="button" data-v="s2">ESP32-S2-LCD-0.96</button><button type="button" data-v="s3">T-Display-S3</button></div>
-  <small><span data-l="de">Waveshare ESP32-S2-LCD-0.96: 160 × 80 Pixel, bis zu 6 Zeichen je Zeile. LILYGO T-Display-S3: 320 × 170 Pixel, bis zu 8.</span><span data-l="en">Waveshare ESP32-S2-LCD-0.96: 160 × 80 pixels, up to 6 characters per row. LILYGO T-Display-S3: 320 × 170 pixels, up to 8.</span></small>
-  <ul class="help">
-    <li><kbd>BOOT</kbd> 1× – <span data-l="de">Anzeige um 180° drehen</span><span data-l="en">rotate the display by 180°</span></li>
-    <li><kbd>BOOT</kbd> 2× – <span data-l="de">WLAN-Name und Adresse als Lauftext, erneut 2× blendet aus</span><span data-l="en">Wi-Fi name and address as marquee, 2× again hides it</span></li>
-    <li><kbd>BOOT</kbd> <span data-l="de">5 s halten – Hotspot-Passwort löschen (zählt 3 – 2 – 1)</span><span data-l="en">hold 5 s – clear hotspot password (counts 3 – 2 – 1)</span></li>
-    <li><kbd>RESET</kbd> – <span data-l="de">Neustart, Gespeichertes bleibt; nicht Gespeichertes ist weg</span><span data-l="en">restart, saved settings stay; unsaved changes are lost</span></li>
-  </ul>
+  <label for="boardSel">Board</label>
+  <select id="boardSel" class="dsel"></select>
+  <small id="boardInfo"></small>
+  <table class="keys">
+    <thead><tr><th><span data-l="de">Taste</span><span data-l="en">Button</span></th><th><span data-l="de">Funktion</span><span data-l="en">Function</span></th></tr></thead>
+    <tbody>
+      <tr><td><kbd>BOOT</kbd> 1×</td><td><span data-l="de">Anzeige um 180° drehen</span><span data-l="en">Rotate the display by 180°</span></td></tr>
+      <tr><td><kbd>BOOT</kbd> 2×</td><td><span data-l="de">WLAN-Name und Adresse als Lauftext, erneut 2× blendet aus</span><span data-l="en">Wi-Fi name and address as marquee, 2× again hides it</span></td></tr>
+      <tr><td><kbd>BOOT</kbd> 5 s</td><td><span data-l="de">Halten: Hotspot-Passwort löschen (zählt 3 – 2 – 1)</span><span data-l="en">Hold: clear the hotspot password (counts 3 – 2 – 1)</span></td></tr>
+      <tr><td><kbd>RESET</kbd></td><td><span data-l="de">Neustart; Gespeichertes bleibt, nicht Gespeichertes ist weg</span><span data-l="en">Restart; saved settings stay, unsaved changes are lost</span></td></tr>
+    </tbody>
+  </table>
   <button type="button" class="linkbtn" id="wipeBtn"><span data-l="de">Demo zurücksetzen</span><span data-l="en">Reset demo</span></button>
 </section>
 <!--@wifi-->

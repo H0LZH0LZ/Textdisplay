@@ -603,7 +603,10 @@
   function setBoard(k, initial) {
     boardKey = k;
     try { localStorage.setItem(SAVE_KEY + 'board', k); } catch (e) {}
-    document.querySelectorAll('#boardSel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k ? 'true' : 'false'));
+    $('boardSel').value = k;
+    const B = BOARDS[k];
+    $('boardInfo').innerHTML = '<span data-l="de">' + B.w + ' × ' + B.h + ' Pixel, bis zu ' + B.charsMax + ' Zeichen je Zeile</span>' +
+      '<span data-l="en">' + B.w + ' × ' + B.h + ' pixels, up to ' + B.charsMax + ' characters per row</span>';
     document.documentElement.dataset.board = k;
     clampSaved();
     boot(initial);
@@ -618,7 +621,10 @@
   window.TD = { api: api };
   document.addEventListener('DOMContentLoaded', () => {
     cv = $('lcd'); cx2d = cv.getContext('2d');
-    document.querySelectorAll('#boardSel button').forEach(b => b.addEventListener('click', () => setBoard(b.dataset.v)));
+    // Board-Auswahl aus den Board-Daten der Firmware (weitere Boards kommen so von selbst dazu)
+    const bs = $('boardSel');
+    Object.keys(BOARDS).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = BOARDS[k].name; bs.appendChild(o); });
+    bs.addEventListener('change', () => setBoard(bs.value));
     const bb = $('bootBtn');
     const up = e => { if (e) e.preventDefault(); bootPress(false); bb.classList.remove('down'); };
     bb.addEventListener('pointerdown', e => { e.preventDefault(); bb.setPointerCapture && bb.setPointerCapture(e.pointerId); bootPress(true); bb.classList.add('down'); });

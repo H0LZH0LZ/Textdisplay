@@ -132,6 +132,30 @@
       const r = this.dotR();
       this.drawDot(fb, fbW, fbH, cx0 + r * this.geo.slant, y0 + this.geo.h - r, r, lit);
     }
+    // Schrägstrich in der Datumslücke (Englisch: MM/DD/YY), wie drawSlash()
+    drawSlash(fb, fbW, fbH, cx0, y0, gap) {
+      if (!this.map) return;
+      const h = this.geo.h, rr = Math.max(1, Math.min(this.dotR(), this.geo.t * 0.5));
+      const dx = Math.max(0.5, gap * 0.5 - rr - 0.5), yb = y0 + h - rr, yt = y0 + rr;
+      this.drawLine(fb, fbW, fbH, cx0 - dx + (y0 + h - yb) * this.geo.slant, yb, cx0 + dx + (y0 + h - yt) * this.geo.slant, yt, rr);
+    }
+    drawLine(fb, fbW, fbH, x1, y1, x2, y2, r) {
+      const SS = 4, vx = x2 - x1, vy = y2 - y1, vv = vx * vx + vy * vy;
+      for (let py = Math.floor(Math.min(y1, y2) - r - 1); py <= Math.ceil(Math.max(y1, y2) + r + 1); py++) {
+        if (py < 0 || py >= fbH) continue;
+        for (let px = Math.floor(Math.min(x1, x2) - r - 1); px <= Math.ceil(Math.max(x1, x2) + r + 1); px++) {
+          if (px < 0 || px >= fbW) continue;
+          let n = 0;
+          for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+            const qx = px + (sx + 0.5) / SS - x1, qy = py + (sy + 0.5) / SS - y1;
+            const u = Math.min(1, Math.max(0, vv > 0 ? (qx * vx + qy * vy) / vv : 0));
+            const ex = qx - u * vx, ey = qy - u * vy;
+            if (ex * ex + ey * ey <= r * r) n++;
+          }
+          if (n) fb[py * fbW + px] = this.lut[16][n];
+        }
+      }
+    }
     drawDot(fb, fbW, fbH, cx, cy, r, lit) {
       const SS = 4;
       for (let py = Math.floor(cy - r - 1); py <= Math.ceil(cy + r + 1); py++) {
@@ -258,9 +282,12 @@
   const slots = () => cfg.clock ? Math.max(clockDigits(), dateDigits()) : cfg.chars;
   const colonGap = g => g.w * 0.3;
   const dateGaps = () => { const n = dateDigits(); return n === 0 ? 0 : n === 4 ? 1 : 2; };
+  // Englisch: 12 Stunden mit AM/PM (ab 8 Zeichen) bzw. A/P (5 und 7), sonst PM-Punkt; Datum MM/DD/YY
+  const ampmChars = () => cfg.lang !== 'en' ? 0 : cfg.chars >= 8 ? 2 : (cfg.chars === 5 || cfg.chars === 7) ? 1 : 0;
   function neededWidth(g) {
     if (!cfg.clock) return segTextWidth(g, cfg.chars);
-    const t = segTextWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * colonGap(g);
+    const n = clockDigits(), a = ampmChars();
+    const t = segTextWidth(g, n + a) + (n / 2 - 1 + (a ? 1 : 0)) * colonGap(g);
     return Math.max(t, dateDigits() ? segTextWidth(g, dateDigits()) + dateGaps() * colonGap(g) : 0);
   }
   const rowGapFor = h => Math.max(3, Math.round(h * 0.18));
@@ -304,12 +331,19 @@
   const clockX = w => w <= LCD_W ? Math.trunc((LCD_W - w) / 2) : LCD_W - w;
   function drawClock() {
     const g = seg.geo, nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1, extra = Math.round(colonGap(g));
-    const y0 = rowY(0), x0 = clockX(seg.textWidth(nT) + colons * extra);
-    let d = '--------', dt = '--------', colon;
+    const na = ampmChars(), en = cfg.lang === 'en';
+    const y0 = rowY(0), x0 = clockX(seg.textWidth(nT + na) + (colons + (na ? 1 : 0)) * extra);
+    let d = '--------', dt = '--------', colon, pm = false;
     if (timeValid) {
-      const ms = deviceNow(), t = localParts(ms);
-      d = t.hour + t.minute + t.second;
-      dt = t.day + t.month + (nD === 8 ? t.year : t.year.slice(2));
+      const ms = deviceNow(), t = localParts(ms), y = nD === 8 ? t.year : t.year.slice(2);
+      if (en) {
+        const h = +t.hour; pm = h >= 12;
+        d = String(h % 12 || 12).padStart(2, ' ') + t.minute + t.second;
+        dt = t.month + t.day + y;
+      } else {
+        d = t.hour + t.minute + t.second;
+        dt = t.day + t.month + y;
+      }
       colon = ms % 1000 < 500;
     } else {
       colon = millis() % 1000 < 500;
@@ -317,10 +351,17 @@
     if (nD) {                    // wie die Firmware: gleiche Lücken wie die Uhrzeit, Punkte unten in der Lücke
       const dg = dateGaps(), xd = nD === nT ? x0 : clockX(seg.textWidth(nD) + dg * extra), y1 = rowY(1);
       for (let i = 0; i < nD; i++)
-        seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance + Math.min(Math.floor(i / 2), dg) * extra, y1, segPattern(dt[i]) | ((nD === 4 && i === 3) ? S_DP : 0));
-      for (let k = 0; k < dg; k++) seg.drawBaseDot(fb, LCD_W, LCD_H, xd + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5, y1, true);
+        seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance + Math.min(Math.floor(i / 2), dg) * extra, y1, segPattern(dt[i]) | ((nD === 4 && i === 3 && !en) ? S_DP : 0));
+      for (let k = 0; k < dg; k++) {
+        const cx = xd + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5;
+        if (en) seg.drawSlash(fb, LCD_W, LCD_H, cx, y1, seg.advance - g.w + extra);
+        else seg.drawBaseDot(fb, LCD_W, LCD_H, cx, y1, true);
+      }
     }
-    for (let i = 0; i < nT; i++) seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + Math.floor(i / 2) * extra, y0, segPattern(d[i]));
+    const ap = !timeValid ? '  ' : na === 2 ? (pm ? 'PM' : 'AM') : (pm ? 'P' : 'A');
+    for (let i = 0; i < nT + na; i++)
+      seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + Math.floor(i / 2) * extra, y0,
+        i < nT ? segPattern(d[i]) | ((en && !na && pm && i === nT - 1) ? S_DP : 0) : segPattern(ap[i - nT]));
     for (let k = 0; k < colons; k++) seg.drawColon(fb, LCD_W, LCD_H, x0 + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5, y0, colon);
   }
   function fadeMix(f) {
@@ -522,7 +563,9 @@
     const l = a.get('lang');
     if (l !== 'de' && l !== 'en') return reply(400, 'lang');
     // wie die Firmware: nur die Sprache speichern, ungespeicherte Vorschau bleibt ungespeichert
+    const was = cfg.lang;
     cfg.lang = l; saved.lang = l;
+    if (was !== l) applyConfig(true);   // Uhr: englisch mit AM/PM, also andere Breite
     try { localStorage.setItem(SAVE_KEY + 'cfg', JSON.stringify(saved)); } catch (e) {}
     return reply(200, 'OK');
   }

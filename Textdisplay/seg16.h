@@ -304,6 +304,16 @@ public:
     drawDot(fb, fbW, fbH, cx0 + r * geo_.slant, y0 + geo_.h - r, r, lit);
   }
 
+  // Schraegstrich fuer das Datum (Englisch: MM/DD/YY) in der Luecke zwischen den Zifferngruppen:
+  // cx0 = Mitte der Luecke auf der Grundlinie, gap = Breite der Luecke
+  void drawSlash(uint16_t *fb, int fbW, int fbH, float cx0, int y0, float gap) const {
+    if (!map_) return;
+    float h = geo_.h, rr = max(1.0f, min(dotRadius(), geo_.t * 0.5f));
+    float dx = max(0.5f, gap * 0.5f - rr - 0.5f);
+    float yb = y0 + h - rr, yt = y0 + rr;
+    drawLine(fb, fbW, fbH, cx0 - dx + (y0 + h - yb) * geo_.slant, yb, cx0 + dx + (y0 + h - yt) * geo_.slant, yt, rr);
+  }
+
   float dotRadius() const {
     float t = geo_.t, sp = max(t * 1.6f, 4.0f);
     return min(t * 0.6f, sp * 0.45f);
@@ -327,6 +337,27 @@ public:
     }
   }
 
+  // Linie mit runden Enden (Abstand zur Strecke <= r), 4x4 Abtastungen je Pixel
+  void drawLine(uint16_t *fb, int fbW, int fbH, float x1, float y1, float x2, float y2, float r) const {
+    const int SS = 4;
+    float vx = x2 - x1, vy = y2 - y1, vv = vx * vx + vy * vy;
+    for (int py = (int)floorf(min(y1, y2) - r - 1); py <= (int)ceilf(max(y1, y2) + r + 1); py++) {
+      if (py < 0 || py >= fbH) continue;
+      for (int px = (int)floorf(min(x1, x2) - r - 1); px <= (int)ceilf(max(x1, x2) + r + 1); px++) {
+        if (px < 0 || px >= fbW) continue;
+        int cnt = 0;
+        for (int sy = 0; sy < SS; sy++)
+          for (int sx = 0; sx < SS; sx++) {
+            float qx = px + (sx + 0.5f) / SS - x1, qy = py + (sy + 0.5f) / SS - y1;
+            float u = vv > 0 ? (qx * vx + qy * vy) / vv : 0;
+            u = u < 0 ? 0 : u > 1 ? 1 : u;
+            float ex = qx - u * vx, ey = qy - u * vy;
+            if (ex * ex + ey * ey <= r * r) cnt++;
+          }
+        if (cnt) fb[py * fbW + px] = lutMix_[16][cnt];
+      }
+    }
+  }
 
 private:
   struct Plane { float a, b, c; };          // a*x + b*y + c >= 0

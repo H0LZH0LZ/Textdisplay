@@ -200,10 +200,21 @@ static float colonGap(const SegGeometry &g) { return g.w * 0.3f; }
 // TT.MM.JJ und TT.MM.JJJJ zwei. So stehen die Ziffern von Uhrzeit und Datum untereinander.
 static int dateGaps() { int n = dateDigits(); return n == 0 ? 0 : n == 4 ? 1 : 2; }
 
-// Breite der breitesten Zeile bei Geometrie g (Uhrzeit mit Platz fuer die Doppelpunkte)
+// Englisch: 12-Stunden-Uhr. Hinter der Uhrzeit "AM"/"PM" (ab 8 Zeichen) bzw. "A"/"P"
+// (5 und 7 Zeichen), mit einer Luecke davor. Sonst (3, 4, 6) leuchtet nachmittags der
+// Punkt hinter der letzten Ziffer. Datum dann MM/DD, MM/DD/YY bzw. MM/DD/YYYY.
+static int ampmChars() { return !langEn() ? 0 : cfg.chars >= 8 ? 2 : (cfg.chars == 5 || cfg.chars == 7) ? 1 : 0; }
+
+// Breite der Uhrzeit-Zeile (mit Platz fuer die Doppelpunkte und ggf. AM/PM)
+static float clockWidth(const SegGeometry &g) {
+  int n = clockDigits(), a = ampmChars();
+  return segTextWidth(g, n + a) + (n / 2 - 1 + (a ? 1 : 0)) * colonGap(g);
+}
+
+// Breite der breitesten Zeile bei Geometrie g
 static float neededWidth(const SegGeometry &g) {
   if (!cfg.clock) return segTextWidth(g, cfg.chars);
-  float t = segTextWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * colonGap(g);
+  float t = clockWidth(g);
   return max(t, dateDigits() ? segTextWidth(g, dateDigits()) + dateGaps() * colonGap(g) : 0.0f);
 }
 
@@ -268,6 +279,7 @@ static bool timeValid() { return time(nullptr) > 1700000000; }   // nach Nov. 20
 static int clockX(int w) { return w <= LCD_W ? (LCD_W - w) / 2 : LCD_W - w; }
 
 // Uhrzeit HH:MM bzw. HH:MM:SS mit blinkenden Doppelpunkten. Noch nicht gestellt: "--:--".
+// Englisch: 12 Stunden mit AM/PM und Datum mit Schraegstrichen, Monat zuerst (siehe ampmChars).
 // Zweizeilig: darunter das Datum TT.MM., TT.MM.JJ oder TT.MM.JJJJ, mit denselben Luecken wie
 // die Uhrzeit (Punkte unten in der Luecke). Gleich viele Ziffern: beide Zeilen stehen genau
 // untereinander; sonst jede Zeile mittig.
@@ -276,7 +288,9 @@ static void drawClock() {
   int nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1, dg = dateGaps();
   int extra = (int)lroundf(colonGap(g));
   int y0 = rowY(0);
-  int x0 = clockX(seg.textWidth(nT) + colons * extra);
+  int na = ampmChars();
+  bool en = langEn(), pm = false;
+  int x0 = clockX(seg.textWidth(nT + na) + (colons + (na ? 1 : 0)) * extra);
   char d[16] = "--------", dt[16] = "--------";
   bool colon;
   struct timeval tv;
@@ -284,10 +298,17 @@ static void drawClock() {
   if (timeValid()) {
     struct tm tm;
     localtime_r(&tv.tv_sec, &tm);
-    snprintf(d, sizeof d, "%02d%02d%02d", tm.tm_hour % 100, tm.tm_min % 100, tm.tm_sec % 100);
-    int year = 1900 + tm.tm_year;
-    if (nD == 8) snprintf(dt, sizeof dt, "%02d%02d%04d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100, year % 10000);
-    else         snprintf(dt, sizeof dt, "%02d%02d%02d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100, year % 100);
+    int year = 1900 + tm.tm_year, a = tm.tm_mday % 100, b = (tm.tm_mon + 1) % 100;
+    if (en) {                                                  // 12 Stunden, Monat vor Tag
+      pm = tm.tm_hour >= 12;
+      int h12 = tm.tm_hour % 12 == 0 ? 12 : tm.tm_hour % 12;
+      snprintf(d, sizeof d, "%2d%02d%02d", h12, tm.tm_min % 100, tm.tm_sec % 100);
+      int t = a; a = b; b = t;
+    } else {
+      snprintf(d, sizeof d, "%02d%02d%02d", tm.tm_hour % 100, tm.tm_min % 100, tm.tm_sec % 100);
+    }
+    if (nD == 8) snprintf(dt, sizeof dt, "%02d%02d%04d", a, b, year % 10000);
+    else         snprintf(dt, sizeof dt, "%02d%02d%02d", a, b, year % 100);
     colon = tv.tv_usec < 500000;
   } else {
     colon = millis() % 1000 < 500;
@@ -297,12 +318,19 @@ static void drawClock() {
     int y1 = rowY(1);
     for (int i = 0; i < nD; i++)
       seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance + min(i / 2, dg) * extra, y1,
-                   segPattern(dt[i]) | ((nD == 4 && i == 3) ? (uint32_t)S_DP : 0u));
-    for (int k = 0; k < dg; k++)
-      seg.drawBaseDot(fb, LCD_W, LCD_H, xd + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5f, y1, true);
+                   segPattern(dt[i]) | ((nD == 4 && i == 3 && !en) ? (uint32_t)S_DP : 0u));
+    for (int k = 0; k < dg; k++) {
+      float cx = xd + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5f;
+      if (en) seg.drawSlash(fb, LCD_W, LCD_H, cx, y1, seg.advance - g.w + extra);
+      else    seg.drawBaseDot(fb, LCD_W, LCD_H, cx, y1, true);
+    }
   }
-  for (int i = 0; i < nT; i++)
-    seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i / 2) * extra, y0, segPattern(d[i]));
+  // AM/PM hinter der Uhrzeit, mit Luecke wie nach einem Doppelpunkt (i / 2 * extra)
+  const char *ap = !timeValid() ? "  " : na == 2 ? (pm ? "PM" : "AM") : (pm ? "P" : "A");
+  for (int i = 0; i < nT + na; i++)
+    seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i / 2) * extra, y0,
+                 i < nT ? segPattern(d[i]) | ((en && !na && pm && i == nT - 1) ? (uint32_t)S_DP : 0u)
+                        : segPattern(ap[i - nT]));
   // Doppelpunkte mittig zwischen den Zweiergruppen
   for (int k = 0; k < colons; k++) {
     float cx = x0 + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5f;
@@ -532,6 +560,7 @@ static void handlePostLang() {
     cfg.lang = l;
     // nur die Sprache speichern: noch nicht gespeicherte Vorschau-Werte bleiben ungespeichert
     prefs.begin("textdisplay", false); prefs.putString("lang", cfg.lang); prefs.end();
+    applyConfig(true);   // Uhr: englisch mit AM/PM, also andere Breite
     Serial.println(L("Sprache: Deutsch", "Language: English"));
   }
   server.send(200, "text/plain", "OK");
@@ -771,6 +800,7 @@ static void handleCommand(String line) {
   else if (cmd == "lang" && (arg == "de" || arg == "en")) {
     cfg.lang = arg;
     saveConfig();
+    applyConfig(true);
     Serial.println(L("Sprache: Deutsch", "Language: English"));
     return;
   }

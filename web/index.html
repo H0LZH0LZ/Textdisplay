@@ -477,7 +477,8 @@ pio run -e t-display-s3 -t upload</code></pre>
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
         Minuten mit führender Null (z. B. <code>08:05</code>) und blinkendem Doppelpunkt, mittig; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.
-        Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß. Ab <b>6 Zeichen</b> je Zeile (T-Display-S3) kommen Sekunden und das Jahr dazu (<code>08:05:30</code>, <code>13.12.26</code>), bei 8 Zeichen das vierstellige Jahr (<code>13.12.2026</code>).</p>
+        Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß. Ab <b>6 Zeichen</b> je Zeile kommen Sekunden und das Jahr dazu (<code>08:05:30</code>, <code>13.12.26</code>), bei 8 Zeichen (T-Display-S3) das vierstellige Jahr (<code>13.12.2026</code>).
+        Ist die Sprache auf Englisch gestellt, zeigt die Uhr das englische Format: 12 Stunden mit AM/PM und das Datum als Monat/Tag/Jahr (<code>8:05 PM</code>, <code>12/13/26</code>).</p>
       <ul>
         <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
         <li><b>Ohne Internet:</b> Beim Öffnen der Einstellungsseite wird die Uhrzeit vom Handy übernommen, jederzeit auch mit
@@ -512,14 +513,16 @@ pio run -e t-display-s3 -t upload</code></pre>
       <h3 id="kap2-3-en">2.3 Clock</h3>
       <p>In the <b>Clock</b> section tick <b>Show the time instead of text</b> and save. The display shows hours and
         minutes with a leading zero (e.g. <code>08:05</code>) and a blinking colon, centered; until the clock is set it shows <code>--:--</code>.
-        With <b>2 rows</b> the date (day.month.) appears below, both rows the same size. From <b>6 characters</b> per row (T-Display-S3) seconds and the year are added (<code>08:05:30</code>, <code>13.12.26</code>), with 8 characters the four-digit year (<code>13.12.2026</code>).</p>
+        With <b>2 rows</b> the date appears below, both rows the same size. From <b>6 characters</b> per row seconds and the year are added, with 8 characters (T-Display-S3) the four-digit year.
+        With the language set to English the clock uses the 12-hour format and month/day/year (<code>8:05:30 PM</code>, <code>12/13/2026</code>):
+        AM/PM appears as letters with 5, 7 and 8 characters per row, otherwise a dot after the last digit marks PM. With German it uses 24 hours and day.month.year (<code>20:05:30</code>, <code>13.12.26</code>).</p>
       <ul>
         <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
         <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
           <b>Take the time from your phone</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
         <li><b>From a computer:</b> in the <a href="#kap4-1">serial console</a> with <b>Set time from computer</b>.</li>
       </ul>
-      <div class="note">Time zone Germany, daylight saving time switches automatically. In clock mode “characters per row” sets the format: up to 5 characters HH:MM and DD.MM., from 6 with seconds and year.</div>
+      <div class="note">Time zone Germany, daylight saving time switches automatically. In clock mode “characters per row” sets the format: up to 5 characters hours:minutes and month/day, from 6 with seconds and year.</div>
 
       <h3 id="kap2-4-en">2.4 BOOT button</h3>
       <div class="tw"><table>
@@ -1110,9 +1113,11 @@ pio run -e t-display-s3 -t upload</code></pre>
   function dateDigits() { return sim.rows < 2 ? 0 : sim.chars >= 8 ? 8 : sim.chars >= 6 ? 6 : 4; }
   // Datum mit denselben Lücken wie die Uhrzeit (TT.MM.: eine, sonst zwei), Punkte unten in der Lücke
   function dateGaps() { var n = dateDigits(); return n === 0 ? 0 : n === 4 ? 1 : 2; }
+  // Englisch: 12 Stunden mit AM/PM (ab 8 Zeichen) bzw. A/P (5 und 7), sonst PM-Punkt; Datum MM/DD/YY
+  function ampmChars() { return lang() !== 'en' ? 0 : sim.chars >= 8 ? 2 : (sim.chars === 5 || sim.chars === 7) ? 1 : 0; }
   function neededWidth(g) {
     if (sim.mode !== 'clock') return textWidth(g, sim.chars);
-    var t = textWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * g.w * 0.3;
+    var na = ampmChars(), t = textWidth(g, clockDigits() + na) + (clockDigits() / 2 - 1 + (na ? 1 : 0)) * g.w * 0.3;
     return Math.max(t, dateDigits() ? textWidth(g, dateDigits()) + dateGaps() * g.w * 0.3 : 0);
   }
   function fit() {
@@ -1210,17 +1215,24 @@ pio run -e t-display-s3 -t upload</code></pre>
     if (sim.mode === 'clock') {
       var d = new Date(), nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1, extra = Math.round(g.w * 0.3);
       var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
-      var s = p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
-      var x0 = clockX(Math.ceil(textWidth(g, nT)) + colons * extra);
-      for (i = 0; i < nT; i++) drawChar(x0 + i * g.adv + Math.floor(i / 2) * extra, y0, 0, FONT[s[i]], 1);
-      if (nD) {                    // darunter das Datum
-        var yr = '' + d.getFullYear(), ds = p2(d.getDate()) + p2(d.getMonth() + 1) + (nD === 8 ? yr : yr.slice(2));
+      var en = lang() === 'en', na = ampmChars(), hr = d.getHours(), pm = hr >= 12;
+      var s = (en ? ((hr % 12 || 12) < 10 ? ' ' : '') + (hr % 12 || 12) : p2(hr)) + p2(d.getMinutes()) + p2(d.getSeconds());
+      s += na === 2 ? (pm ? 'PM' : 'AM') : na === 1 ? (pm ? 'P' : 'A') : '';
+      var x0 = clockX(Math.ceil(textWidth(g, nT + na)) + (colons + (na ? 1 : 0)) * extra);
+      for (i = 0; i < nT + na; i++) drawChar(x0 + i * g.adv + Math.floor(i / 2) * extra, y0, 0, FONT[s[i]] | (en && !na && pm && i === nT - 1 ? DP : 0), 1);
+      if (nD) {                    // darunter das Datum (englisch: Monat zuerst, mit Schrägstrichen)
+        var yr = '' + d.getFullYear(), dm = en ? p2(d.getMonth() + 1) + p2(d.getDate()) : p2(d.getDate()) + p2(d.getMonth() + 1);
+        var ds = dm + (nD === 8 ? yr : yr.slice(2));
         var dg = dateGaps(), xd = nD === nT ? x0 : clockX(Math.ceil(textWidth(g, nD)) + dg * extra), y1 = rowY(1);
-        for (i = 0; i < nD; i++) drawChar(xd + i * g.adv + Math.min(Math.floor(i / 2), dg) * extra, y1, 0, FONT[ds[i]] | (nD === 4 && i === 3 ? DP : 0), 1);
-        var rd = Math.min(g.t * 0.6, g.sp * 0.45);
-        ctx.fillStyle = col(1);
+        for (i = 0; i < nD; i++) drawChar(xd + i * g.adv + Math.min(Math.floor(i / 2), dg) * extra, y1, 0, FONT[ds[i]] | (nD === 4 && i === 3 && !en ? DP : 0), 1);
+        var rd = Math.min(g.t * 0.6, g.sp * 0.45), rs = Math.max(1, Math.min(rd, g.t * 0.5));
+        var sx = Math.max(0.5, (g.adv - g.w + extra) / 2 - rs - 0.5);
+        ctx.fillStyle = ctx.strokeStyle = col(1); ctx.lineWidth = 2 * rs; ctx.lineCap = 'round';
         for (var q = 0; q < dg; q++) {
-          ctx.beginPath(); ctx.arc(xd + (2 * q + 1) * g.adv + q * extra + (g.w + g.adv + extra) / 2 + rd * g.slant, y1 + g.h - rd, rd, 0, 2 * Math.PI); ctx.fill();
+          var cq = xd + (2 * q + 1) * g.adv + q * extra + (g.w + g.adv + extra) / 2;
+          ctx.beginPath();
+          if (en) { ctx.moveTo(cq - sx + rs * g.slant, y1 + g.h - rs); ctx.lineTo(cq + sx + (g.h - rs) * g.slant, y1 + rs); ctx.stroke(); }
+          else { ctx.arc(cq + rd * g.slant, y1 + g.h - rd, rd, 0, 2 * Math.PI); ctx.fill(); }
         }
       }
       var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45);
@@ -1278,6 +1290,7 @@ pio run -e t-display-s3 -t upload</code></pre>
   $('#simTxt2').addEventListener('input', function (e) { sim.text2 = toDisplay(e.target.value); sim.pos = 0; label(); });
   langHooks.push(label);
   window.addEventListener('resize', resizeCv);
+  langHooks.push(function () { sim.pos = 0; fit(); });   // Uhr: englisch mit AM/PM, andere Breite
   fit(); resizeCv(); label();
   requestAnimationFrame(frame);
 

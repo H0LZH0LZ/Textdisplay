@@ -292,29 +292,41 @@ public:
   // der Zeichen. lit = leuchtend, sonst in der Farbe der unbeleuchteten Segmente.
   void drawColon(uint16_t *fb, int fbW, int fbH, float cx0, int y0, bool lit) const {
     if (!map_) return;
-    float t = geo_.t, h = geo_.h;
-    float sp = max(t * 1.6f, 4.0f);
-    float r = min(t * 0.6f, sp * 0.45f);
-    const int SS = 4;
+    float h = geo_.h, r = dotRadius();
     const float ys[2] = {0.32f, 0.68f};
-    for (float fy : ys) {
-      float cy = y0 + h * fy;
-      float cx = cx0 + (h - h * fy) * geo_.slant;
-      for (int py = (int)floorf(cy - r - 1); py <= (int)ceilf(cy + r + 1); py++) {
-        if (py < 0 || py >= fbH) continue;
-        for (int px = (int)floorf(cx - r - 1); px <= (int)ceilf(cx + r + 1); px++) {
-          if (px < 0 || px >= fbW) continue;
-          int cnt = 0;
-          for (int sy = 0; sy < SS; sy++)
-            for (int sx = 0; sx < SS; sx++) {
-              float dx = px + (sx + 0.5f) / SS - cx, dy = py + (sy + 0.5f) / SS - cy;
-              if (dx * dx + dy * dy <= r * r) cnt++;
-            }
-          if (cnt) fb[py * fbW + px] = lutMix_[lit ? 16 : 0][cnt];
-        }
+    for (float fy : ys) drawDot(fb, fbW, fbH, cx0 + (h - h * fy) * geo_.slant, y0 + h * fy, r, lit);
+  }
+
+  // Einzelner Punkt unten auf der Grundlinie, mittig bei cx0 (Datumspunkt zwischen den Ziffergruppen)
+  void drawBaseDot(uint16_t *fb, int fbW, int fbH, float cx0, int y0, bool lit) const {
+    if (!map_) return;
+    float r = dotRadius();
+    drawDot(fb, fbW, fbH, cx0 + r * geo_.slant, y0 + geo_.h - r, r, lit);
+  }
+
+  float dotRadius() const {
+    float t = geo_.t, sp = max(t * 1.6f, 4.0f);
+    return min(t * 0.6f, sp * 0.45f);
+  }
+
+  // Runder Punkt mit Kantenglaettung (4x4 Abtastungen je Pixel)
+  void drawDot(uint16_t *fb, int fbW, int fbH, float cx, float cy, float r, bool lit) const {
+    const int SS = 4;
+    for (int py = (int)floorf(cy - r - 1); py <= (int)ceilf(cy + r + 1); py++) {
+      if (py < 0 || py >= fbH) continue;
+      for (int px = (int)floorf(cx - r - 1); px <= (int)ceilf(cx + r + 1); px++) {
+        if (px < 0 || px >= fbW) continue;
+        int cnt = 0;
+        for (int sy = 0; sy < SS; sy++)
+          for (int sx = 0; sx < SS; sx++) {
+            float dx = px + (sx + 0.5f) / SS - cx, dy = py + (sy + 0.5f) / SS - cy;
+            if (dx * dx + dy * dy <= r * r) cnt++;
+          }
+        if (cnt) fb[py * fbW + px] = lutMix_[lit ? 16 : 0][cnt];
       }
     }
   }
+
 
 private:
   struct Plane { float a, b, c; };          // a*x + b*y + c >= 0

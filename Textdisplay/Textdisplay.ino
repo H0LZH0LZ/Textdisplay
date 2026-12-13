@@ -193,14 +193,18 @@ static int dateDigits()  { return cfg.rows < 2 ? 0 : cfg.chars >= 8 ? 8 : cfg.ch
 // Anzahl der Zeichenplaetze: im Uhrzeit-Modus die breitere Zeile, sonst wie eingestellt
 static int slots() { return cfg.clock ? max(clockDigits(), dateDigits()) : cfg.chars; }
 
-// Zusaetzlicher Abstand je Doppelpunkt der Uhrzeit
+// Zusaetzlicher Abstand je Doppelpunkt der Uhrzeit (und je Punkt im Datum)
 static float colonGap(const SegGeometry &g) { return g.w * 0.3f; }
+
+// Luecken im Datum wie bei der Uhrzeit: TT.MM. eine (der letzte Punkt ist der Dezimalpunkt),
+// TT.MM.JJ und TT.MM.JJJJ zwei. So stehen die Ziffern von Uhrzeit und Datum untereinander.
+static int dateGaps() { int n = dateDigits(); return n == 0 ? 0 : n == 4 ? 1 : 2; }
 
 // Breite der breitesten Zeile bei Geometrie g (Uhrzeit mit Platz fuer die Doppelpunkte)
 static float neededWidth(const SegGeometry &g) {
   if (!cfg.clock) return segTextWidth(g, cfg.chars);
   float t = segTextWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * colonGap(g);
-  return max(t, dateDigits() ? segTextWidth(g, dateDigits()) : 0.0f);
+  return max(t, dateDigits() ? segTextWidth(g, dateDigits()) + dateGaps() * colonGap(g) : 0.0f);
 }
 
 // Abstand zwischen den Zeilen bei zweizeiliger Anzeige
@@ -264,11 +268,12 @@ static bool timeValid() { return time(nullptr) > 1700000000; }   // nach Nov. 20
 static int clockX(int w) { return w <= LCD_W ? (LCD_W - w) / 2 : LCD_W - w; }
 
 // Uhrzeit HH:MM bzw. HH:MM:SS mit blinkenden Doppelpunkten. Noch nicht gestellt: "--:--".
-// Zweizeilig: darunter das Datum TT.MM., TT.MM.JJ oder TT.MM.JJJJ
-// (Punkte = Dezimalpunkte der Segmente). Beide Zeilen mittig.
+// Zweizeilig: darunter das Datum TT.MM., TT.MM.JJ oder TT.MM.JJJJ, mit denselben Luecken wie
+// die Uhrzeit (Punkte unten in der Luecke). Gleich viele Ziffern: beide Zeilen stehen genau
+// untereinander; sonst jede Zeile mittig.
 static void drawClock() {
   const SegGeometry &g = seg.geometry();
-  int nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1;
+  int nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1, dg = dateGaps();
   int extra = (int)lroundf(colonGap(g));
   int y0 = rowY(0);
   int x0 = clockX(seg.textWidth(nT) + colons * extra);
@@ -288,10 +293,13 @@ static void drawClock() {
     colon = millis() % 1000 < 500;
   }
   if (nD) {
-    int xd = clockX(seg.textWidth(nD));
+    int xd = nD == nT ? x0 : clockX(seg.textWidth(nD) + dg * extra);
+    int y1 = rowY(1);
     for (int i = 0; i < nD; i++)
-      seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance, rowY(1),
-                   segPattern(dt[i]) | ((i == 1 || i == 3) ? (uint32_t)S_DP : 0u));
+      seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance + min(i / 2, dg) * extra, y1,
+                   segPattern(dt[i]) | ((nD == 4 && i == 3) ? (uint32_t)S_DP : 0u));
+    for (int k = 0; k < dg; k++)
+      seg.drawBaseDot(fb, LCD_W, LCD_H, xd + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5f, y1, true);
   }
   for (int i = 0; i < nT; i++)
     seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i / 2) * extra, y0, segPattern(d[i]));

@@ -120,22 +120,30 @@
         }
       }
     }
+    dotR() { const t = this.geo.t, sp = Math.max(t * 1.6, 4); return Math.min(t * 0.6, sp * 0.45); }
     drawColon(fb, fbW, fbH, cx0, y0, lit) {
       if (!this.map) return;
-      const t = this.geo.t, h = this.geo.h, sp = Math.max(t * 1.6, 4), r = Math.min(t * 0.6, sp * 0.45), SS = 4;
-      for (const fy of [0.32, 0.68]) {
-        const cy = y0 + h * fy, cx = cx0 + (h - h * fy) * this.geo.slant;
-        for (let py = Math.floor(cy - r - 1); py <= Math.ceil(cy + r + 1); py++) {
-          if (py < 0 || py >= fbH) continue;
-          for (let px = Math.floor(cx - r - 1); px <= Math.ceil(cx + r + 1); px++) {
-            if (px < 0 || px >= fbW) continue;
-            let n = 0;
-            for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
-              const dx = px + (sx + 0.5) / SS - cx, dy = py + (sy + 0.5) / SS - cy;
-              if (dx * dx + dy * dy <= r * r) n++;
-            }
-            if (n) fb[py * fbW + px] = this.lut[lit ? 16 : 0][n];
+      const h = this.geo.h, r = this.dotR();
+      for (const fy of [0.32, 0.68]) this.drawDot(fb, fbW, fbH, cx0 + (h - h * fy) * this.geo.slant, y0 + h * fy, r, lit);
+    }
+    // einzelner Punkt unten auf der Grundlinie (Datumspunkt in der Lücke), wie drawBaseDot()
+    drawBaseDot(fb, fbW, fbH, cx0, y0, lit) {
+      if (!this.map) return;
+      const r = this.dotR();
+      this.drawDot(fb, fbW, fbH, cx0 + r * this.geo.slant, y0 + this.geo.h - r, r, lit);
+    }
+    drawDot(fb, fbW, fbH, cx, cy, r, lit) {
+      const SS = 4;
+      for (let py = Math.floor(cy - r - 1); py <= Math.ceil(cy + r + 1); py++) {
+        if (py < 0 || py >= fbH) continue;
+        for (let px = Math.floor(cx - r - 1); px <= Math.ceil(cx + r + 1); px++) {
+          if (px < 0 || px >= fbW) continue;
+          let n = 0;
+          for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
+            const dx = px + (sx + 0.5) / SS - cx, dy = py + (sy + 0.5) / SS - cy;
+            if (dx * dx + dy * dy <= r * r) n++;
           }
+          if (n) fb[py * fbW + px] = this.lut[lit ? 16 : 0][n];
         }
       }
     }
@@ -249,10 +257,11 @@
   const dateDigits = () => cfg.rows < 2 ? 0 : cfg.chars >= 8 ? 8 : cfg.chars >= 6 ? 6 : 4;
   const slots = () => cfg.clock ? Math.max(clockDigits(), dateDigits()) : cfg.chars;
   const colonGap = g => g.w * 0.3;
+  const dateGaps = () => { const n = dateDigits(); return n === 0 ? 0 : n === 4 ? 1 : 2; };
   function neededWidth(g) {
     if (!cfg.clock) return segTextWidth(g, cfg.chars);
     const t = segTextWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * colonGap(g);
-    return Math.max(t, dateDigits() ? segTextWidth(g, dateDigits()) : 0);
+    return Math.max(t, dateDigits() ? segTextWidth(g, dateDigits()) + dateGaps() * colonGap(g) : 0);
   }
   const rowGapFor = h => Math.max(3, Math.round(h * 0.18));
   function rowY(r) {
@@ -305,9 +314,11 @@
     } else {
       colon = millis() % 1000 < 500;
     }
-    if (nD) {
-      const xd = clockX(seg.textWidth(nD));
-      for (let i = 0; i < nD; i++) seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance, rowY(1), segPattern(dt[i]) | ((i === 1 || i === 3) ? S_DP : 0));
+    if (nD) {                    // wie die Firmware: gleiche Lücken wie die Uhrzeit, Punkte unten in der Lücke
+      const dg = dateGaps(), xd = nD === nT ? x0 : clockX(seg.textWidth(nD) + dg * extra), y1 = rowY(1);
+      for (let i = 0; i < nD; i++)
+        seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance + Math.min(Math.floor(i / 2), dg) * extra, y1, segPattern(dt[i]) | ((nD === 4 && i === 3) ? S_DP : 0));
+      for (let k = 0; k < dg; k++) seg.drawBaseDot(fb, LCD_W, LCD_H, xd + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5, y1, true);
     }
     for (let i = 0; i < nT; i++) seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + Math.floor(i / 2) * extra, y0, segPattern(d[i]));
     for (let k = 0; k < colons; k++) seg.drawColon(fb, LCD_W, LCD_H, x0 + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5, y0, colon);

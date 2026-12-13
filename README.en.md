@@ -13,7 +13,7 @@ has been saved, the display shows the Wi-Fi name and the address of the settings
 Optionally the display shows **two rows** (both the same size, the same number of characters per row).
 Each row then gets its own text (web page: fields “Row 1” and “Row 2”, console: `/text2` for the
 lower row); if a row is too long, it scrolls on its own. The T-Display-S3 fits up to 8 characters
-per row.
+per row, the small display up to 6.
 
 Instead of the text the display can also show the **time** (hours:minutes with a leading zero,
 e.g. 08:05, blinking colon; with two rows the date below; both centered; from 6 characters per row
@@ -76,7 +76,7 @@ An unknown command or an invalid value gives an error message, the text stays un
 | `/color <RRGGBB>` | segment color, e.g. `/color 2060FF` | hex color | `FF3010` |
 | `/background <RRGGBB>` | background color | hex color | `000000` |
 | `/ghost <n>` | brightness of unlit segments in % of the segment color (always follows the segment color), `0` = hidden | 0 – 30 | `6` |
-| `/chars <n>` | characters per row (sets the font size; clock from 6: with seconds and year) | 3 – 5, T-Display-S3: 3 – 8 | `4` |
+| `/chars <n>` | characters per row (sets the font size; clock from 6: with seconds and year) | 3 – 6, T-Display-S3: 3 – 8 | `4` |
 | `/rows <1\|2>` | one or two rows, both the same size, each with its own text; with the clock the date is shown below | 1 / 2 | `1` |
 | `/width <n>` | character width in % of the height | 30 – 90 | `66` |
 | `/thickness <n>` | stroke thickness in % of the height | 5 – 20 | `9` |

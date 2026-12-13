@@ -6,38 +6,45 @@ static const char INDEX_HTML[] PROGMEM = R"HTML(<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Textdisplay</title>
+<script>/* Hell/Dunkel: wie die Demo-/Projektseite, sonst nach Systemeinstellung */
+function thm(t){var d=document.documentElement;t==="light"||t==="dark"?d.setAttribute("data-theme",t):d.removeAttribute("data-theme")}
+try{thm(localStorage.getItem("textdisplay.theme"));addEventListener("storage",function(e){if(e.key==="textdisplay.theme")thm(e.newValue)})}catch(e){}</script>
 <style>
 @font-face{font-family:'Textdisplay Sans';src:url(font.woff2) format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Textdisplay Sans';src:url(font-600.woff2) format('woff2');font-weight:600 900;font-display:swap}
-body{font-family:'Textdisplay Sans',system-ui,sans-serif;font-weight:300;letter-spacing:.01em;font-variant-numeric:lining-nums;background:#f5f6f8;color:#1a1a1a;margin:0;padding:16px}
+:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--fg:#1a1a1a;--ac:#b23a26;--acfg:#fff;--mu:#555;--mu2:#666;--bd:#c9ccd1;--sec:#e3e5e9;--ok:#2a7a2a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fg:#f2f2f4;--ac:#f0604a;--acfg:#0b0b0d;--mu:#b8b8be;--mu2:#a0a0a6;--bd:#3a3a3c;--sec:#2c2c2e;--ok:#5ccf6e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--fg:#f2f2f4;--ac:#f0604a;--acfg:#0b0b0d;--mu:#b8b8be;--mu2:#a0a0a6;--bd:#3a3a3c;--sec:#2c2c2e;--ok:#5ccf6e}}
+body{font-family:'Textdisplay Sans',system-ui,sans-serif;font-weight:300;letter-spacing:.01em;font-variant-numeric:lining-nums;background:var(--bg);color:var(--fg);margin:0;padding:16px}
 input,button{font-family:inherit;letter-spacing:inherit}
 h1,h2,b,strong,button{font-weight:600}
 main{max-width:520px;margin:auto}
-h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid #b23a26}
-h2{font-size:1.05em;margin:1.6em 0 .6em;color:#b23a26}
-label{display:block;margin:.7em 0 .25em;font-size:.92em;color:#555}
+h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid var(--ac)}
+h2{font-size:1.05em;margin:1.6em 0 .6em;color:var(--ac)}
+label{display:block;margin:.7em 0 .25em;font-size:.92em;color:var(--mu)}
 input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
- border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a}
-input[type=text]:focus,input[type=password]:focus{outline:2px solid #b23a26;outline-offset:-1px}
+ border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--ac);outline-offset:-1px}
 #text,#text2{text-transform:uppercase}
-input[type=range]{width:100%;accent-color:#b23a26}
-input[type=checkbox]{accent-color:#b23a26;width:18px;height:18px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}
-input[type=color]{width:100%;height:40px;border:1px solid #c9ccd1;border-radius:8px;background:#fff;padding:3px}
+input[type=color]{width:100%;height:40px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:3px}
 button{margin-top:16px;width:100%;padding:12px;font-size:1.1em;border:0;border-radius:8px;
- background:#b23a26;color:#fff;cursor:pointer}
-button.sec{background:#e3e5e9;color:#1a1a1a}
-.seg{display:flex;border:1px solid #c9ccd1;border-radius:8px;overflow:hidden;background:#fff}
-.seg input{display:none}.seg label{flex:1;margin:0;padding:10px 0;text-align:center;font-size:1.05em;color:#1a1a1a;cursor:pointer}
-.seg label+input+label{border-left:1px solid #c9ccd1}.seg input:checked+label{background:#b23a26;color:#fff}
-.val{float:right;color:#1a1a1a;font-weight:600}
+ background:var(--ac);color:var(--acfg);cursor:pointer}
+button.sec{background:var(--sec);color:var(--fg)}
+.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg input{display:none}.seg label{flex:1;margin:0;padding:10px 0;text-align:center;font-size:1.05em;color:var(--fg);cursor:pointer}
+.seg label+input+label{border-left:1px solid var(--bd)}.seg input:checked+label{background:var(--ac);color:var(--acfg)}
+.val{float:right;color:var(--fg);font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
-#msg,#wmsg{margin-top:10px;min-height:1.2em;color:#2a7a2a}
-small{color:#666}
+#msg,#wmsg{margin-top:10px;min-height:1.2em;color:var(--ok)}
+small{color:var(--mu2)}
 h1{display:flex;align-items:center;gap:10px}
-.lang{margin-left:auto;display:flex;border:1px solid #c9ccd1;border-radius:8px;overflow:hidden;background:#fff;font-size:.55em}
-.lang button{margin:0;width:auto;min-width:44px;min-height:36px;padding:0 10px;border-radius:0;background:transparent;color:#1a1a1a;font-weight:600}
-.lang button+button{border-left:1px solid #c9ccd1}.lang button[aria-pressed=true]{background:#b23a26;color:#fff}
+.lang{margin-left:auto;display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card);font-size:.55em}
+.lang button{margin:0;width:auto;min-width:44px;min-height:36px;padding:0 10px;border-radius:0;background:transparent;color:var(--fg);font-weight:600}
+.lang button+button{border-left:1px solid var(--bd)}.lang button[aria-pressed=true]{background:var(--ac);color:var(--acfg)}
 .tinfo{margin:.6em 0 0;font-size:1.05em}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
 </style></head><body><main>
 <h1>Textdisplay<span class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></span></h1>
@@ -182,10 +189,10 @@ document.getElementById('tsync').addEventListener('click',tsync);
 setInterval(tshow,1000);
 function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  f.text.value=c.text;f.text2.value=c.text2||'';f.rows.value=c.rows;rowsVis();
- // nur so viele Zeichen anbieten, wie das Board kann (kleines Display: 5, T-Display-S3: 8)
- for(let n=3;n<=8;n++){const on=n<=(c.charsmax||5);document.getElementById('c'+n).disabled=!on;
+ // nur so viele Zeichen anbieten, wie das Board kann (kleines Display: 6, T-Display-S3: 8)
+ for(let n=3;n<=8;n++){const on=n<=(c.charsmax||6);document.getElementById('c'+n).disabled=!on;
   document.querySelector('label[for=c'+n+']').style.display=on?'':'none';}
- document.getElementById('chHint').style.display=(c.charsmax||5)>=6?'':'none';
+ document.getElementById('chHint').style.display=(c.charsmax||6)>=6?'':'none';
  f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.bg.value=hex(c.bg);
  f.flip.checked=c.flip;f.clock.checked=c.clock;

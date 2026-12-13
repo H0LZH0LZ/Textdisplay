@@ -98,7 +98,11 @@ main { max-width: 1120px; margin: 0 auto; padding: calc(80px + var(--top)) 16px 
 .demo { grid-column: 1 / -1; margin: 0; padding: 10px 14px; background: var(--card); border: 1px dashed var(--line); border-radius: 12px;
   font-size: 14px; color: var(--mute); text-align: center; }
 .demo b { color: var(--fg); }
-.card, .phonecol { scroll-margin-top: calc(80px + var(--top)); }
+.card, .phonecol, .boardbar { scroll-margin-top: calc(80px + var(--top)); }
+.boardbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); padding: 10px 16px; }
+.boardbar h2 { margin: 0; }
+.boardbar .note { margin: 0; flex: 1 1 260px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); padding: 16px; }
 .devcol { position: sticky; top: calc(80px + var(--top)); display: flex; flex-direction: column; gap: 12px; }
 .pcbbox { display: flex; flex-direction: column; gap: 8px; }
@@ -148,6 +152,12 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
   .phonecol { order: 2; }
   .devcol .card { order: 3; }
   .demo { order: 0; }
+  .boardbar { order: 0; padding: 8px; gap: 6px; }
+  .boardbar h2 { display: none; }
+  .boardbar .note { margin: 0 4px; font-size: 12px; }
+  .demo { padding: 8px 12px; font-size: 13px; }
+  .boardbar .seg { flex: 1 1 100%; }
+  .boardbar .seg button { flex: 1; padding: 0 8px; }
   /* Sprünge landen unter dem stehenbleibenden Display */
   .card, .phonecol { scroll-margin-top: calc(72px + var(--top) + var(--stick, 0px)); }
   /* kompakt: Tasten rechts neben dem Display, Meldung schwebt kurz darunter */
@@ -175,9 +185,9 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
     <select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
   </label>
   <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+  <a href="#board">Board</a>
   <a href="#display">Display</a>
   <a href="#seite"><span data-l="de">Einstellungsseite</span><span data-l="en">Settings page</span></a>
-  <a href="#board">Board</a>
   <a href="#tasten"><span data-l="de">Tasten am Gerät</span><span data-l="en">Buttons on the device</span></a>
   <h3><span data-l="de">Hilfe</span><span data-l="en">Help</span></h3>
   <a href="https://h0lzh0lz.github.io/esp32-textdisplay/" target="_blank" rel="noopener"><span data-l="de">Projektseite ↗</span><span data-l="en">Project page ↗</span></a>
@@ -187,10 +197,17 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
 <main>
   <h1 class="tbar"><span class="t">Textdisplay <span data-l="de">Demo</span><span data-l="en">demo</span></span><span class="ver">v1.0</span></h1>
   <div class="demo">
-    <span data-l="de"><b>Demo-Vorschau</b> – kein Gerät verbunden, alle Werte sind simuliert. Die Einstellungsseite hier ist genau die, die das Display über seinen Hotspot ausliefert;
-      was du dort änderst, zeigt das Display sofort. <b>Speichern</b> merkt sich der Browser wie das Gerät.</span>
-    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The settings page here is exactly the one the display serves via its hotspot (in German, as on the device);
-      changes show on the display right away. <b>Speichern</b> (save) is remembered by the browser like on the device.</span>
+    <span data-l="de"><b>Demo-Vorschau</b> – kein Gerät verbunden, alle Werte sind simuliert. Die Einstellungsseite ist die echte vom Gerät;
+      Änderungen zeigt das Display sofort, <b>Speichern</b> merkt sich der Browser.</span>
+    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The settings page is the real one from the device (in German);
+      the display shows changes right away, <b>Speichern</b> (save) is kept by the browser.</span>
+  </div>
+
+  <div class="boardbar" id="board">
+    <h2>Board</h2>
+    <div class="seg" id="boardSel"><button type="button" data-v="s2">ESP32-S2-LCD-0.96</button><button type="button" data-v="s3">T-Display-S3</button></div>
+    <p class="note"><span data-l="de">Das S3 schafft bis zu 8 Zeichen je Zeile, mit 6 und mehr zeigt die Uhr Sekunden und Jahr.</span>
+      <span data-l="en">The S3 fits up to 8 characters per row; from 6 on the clock shows seconds and the year.</span></p>
   </div>
 
   <div class="devcol">
@@ -204,14 +221,6 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
       </div>
     </div>
     <div id="evt" role="status" aria-live="polite"></div>
-    </div>
-    <div class="card" id="board">
-      <h2>Board</h2>
-      <div class="ctl">
-        <div class="seg" id="boardSel"><button type="button" data-v="s2">ESP32-S2-LCD-0.96</button><button type="button" data-v="s3">T-Display-S3</button></div>
-      </div>
-      <p class="note"><span data-l="de">Das S3 schafft bis zu 8 Zeichen je Zeile, mit 6 und mehr zeigt die Uhr Sekunden und Jahr.</span>
-        <span data-l="en">The S3 fits up to 8 characters per row; from 6 on the clock shows seconds and the year.</span></p>
     </div>
     <div class="card" id="tasten">
       <h2><span data-l="de">Tasten am Gerät</span><span data-l="en">Buttons on the device</span></h2>

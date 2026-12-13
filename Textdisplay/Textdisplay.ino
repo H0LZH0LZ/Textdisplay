@@ -442,6 +442,31 @@ static String jsonEscape(const String &s) {
   return o;
 }
 
+// Bild des Displays fuer die Vorschau der Einstellungsseite: Breite, Hoehe (je uint16),
+// dann Laeufe gleicher Pixel als Paare Anzahl (uint16) / Farbe (RGB565 wie im Bildspeicher, High-Byte zuerst)
+static void handleScreen() {
+  const int N = LCD_W * LCD_H;
+  size_t runs = 0;
+  for (int i = 0; i < N; runs++) { int k = 1; while (i + k < N && fb[i + k] == fb[i] && k < 65535) k++; i += k; }
+  server.sendHeader("Cache-Control", "no-store");
+  server.setContentLength(4 + 4 * runs);
+  server.send(200, "application/octet-stream", "");
+  uint8_t buf[1024];
+  uint16_t hd[2] = {LCD_W, LCD_H};
+  memcpy(buf, hd, 4);
+  size_t n = 4;
+  for (int i = 0; i < N;) {
+    int k = 1;
+    while (i + k < N && fb[i + k] == fb[i] && k < 65535) k++;
+    uint16_t run[2] = {(uint16_t)k, fb[i]};
+    memcpy(buf + n, run, 4);
+    n += 4;
+    i += k;
+    if (n == sizeof(buf)) { server.sendContent((const char *)buf, n); n = 0; }
+  }
+  if (n) server.sendContent((const char *)buf, n);
+}
+
 static void handleGetConfig() {
   String j = "{";
   j += "\"text\":\"" + jsonEscape(cfg.text) + "\",\"text2\":\"" + jsonEscape(cfg.text2) + "\",";
@@ -452,6 +477,7 @@ static void handleGetConfig() {
   j += "\"thick\":" + String(cfg.thick) + ",\"slant\":" + String(cfg.slant) + ",";
   j += "\"bright\":" + String(cfg.bright) + ",\"speed\":" + String(cfg.speed) + ",";
   j += "\"gap\":" + String(cfg.gap) + ",\"fade\":" + String(cfg.fade) + ",\"flip\":" + String(cfg.flip ? "true" : "false") + ",";
+  j += "\"flip0\":" + String(Config().flip ? "true" : "false") + ",";   // Standardlage (Vorschau dreht nur bei Abweichung)
   j += "\"clock\":" + String(cfg.clock ? "true" : "false") + ",";
   j += "\"tsrc\":\"" + String(!timeValid() ? "none" : timeSource == TIME_NTP ? "ntp" : "manual") + "\",";
   j += "\"now\":" + String((uint32_t)time(nullptr)) + ",";
@@ -606,6 +632,7 @@ static void setupNetwork() {
     server.send_P(200, "font/woff2", (const char *)FONT_WOFF2_600, sizeof(FONT_WOFF2_600));
   });
   server.on("/api/config", HTTP_GET, handleGetConfig);
+  server.on("/api/screen", HTTP_GET, handleScreen);
   server.on("/api/config", HTTP_POST, handlePostConfig);
   server.on("/api/wifi", HTTP_POST, handlePostWifi);
   server.on("/api/defaults", HTTP_POST, handlePostDefaults);

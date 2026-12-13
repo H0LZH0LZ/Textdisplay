@@ -618,9 +618,6 @@
   window.TD = { api: api };
   document.addEventListener('DOMContentLoaded', () => {
     cv = $('lcd'); cx2d = cv.getContext('2d');
-    // Höhe des stehenbleibenden Displays: Sprünge und Menü-Markierung der Seite rechnen sie mit ein
-    const pcb = $('display');
-    if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--stick', pcb.offsetHeight + 'px')).observe(pcb);
     document.querySelectorAll('#boardSel button').forEach(b => b.addEventListener('click', () => setBoard(b.dataset.v)));
     const bb = $('bootBtn');
     const up = e => { if (e) e.preventDefault(); bootPress(false); bb.classList.remove('down'); };

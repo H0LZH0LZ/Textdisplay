@@ -1,6 +1,6 @@
 <!--
   Bausteine der Demo-Seite. tools/gen_demo.py setzt sie in die echte Einstellungsseite aus
-  Textdisplay/webpage.h ein (es gibt nur diese eine Seite): Vorschau des Displays mit BOOT/RESET,
+  Textdisplay/webpage.h ein (es gibt nur diese eine Seite): BOOT/RESET neben der Vorschau, Demo-Hinweis darunter,
   Abschnitt „Board und Tasten“, Hinweise. Jeder Baustein beginnt mit <!--@name-->.
   Texte zweisprachig über data-l (die Einstellungsseite setzt html[lang]).
 -->
@@ -13,13 +13,7 @@ html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !im
 .ver { background: var(--acc); color: var(--accfg); font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: var(--rad); letter-spacing: .02em; }
 .demo { margin: 12px 0 0; padding: 8px 12px; border: 1px dashed var(--mute); border-radius: var(--rad); font-size: 14px; color: var(--mute); text-align: center; }
 .demo b { color: var(--fg); }
-/* Display bleibt beim Scrollen oben stehen, Tasten rechts daneben */
-.pcbbox { position: sticky; top: 64px; z-index: 6; margin: 12px -16px 0; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.pcb { display: flex; gap: 8px; padding: 8px; background: #15161a; border-radius: 8px; box-shadow: inset 0 0 0 1px #2a2c33; }
-/* feste Größe (2:1) für beide Boards: beim Umschalten verrutscht nichts */
-.bezel { flex: 1; min-width: 0; aspect-ratio: 2 / 1; max-height: min(24vh, 190px); padding: 6px; background: #050505; border-radius: var(--rad); box-shadow: inset 0 0 0 1px #222; }
-#lcd { display: block; width: 100%; height: 100%; object-fit: contain;
-  image-rendering: pixelated; image-rendering: crisp-edges; transition: filter .2s; }
+/* BOOT/RESET rechts neben der Vorschau der Einstellungsseite */
 .hwcol { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .hw { width: auto; min-width: 72px; min-height: 44px; margin: 0; padding: 0 10px; border: 1px solid #3a3d46; border-radius: var(--rad);
   background: #262830; color: #f2f3f5; font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em;
@@ -50,21 +44,17 @@ html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !im
 <!--@navend-->
 <h3><span data-l="de">Hilfe</span><span data-l="en">Help</span></h3>
 <a href="https://h0lzh0lz.github.io/esp32-textdisplay/" target="_blank" rel="noopener"><span data-l="de">Projektseite ↗</span><span data-l="en">Project page ↗</span></a>
-<!--@top-->
+<!--@hw-->
+<div class="hwcol">
+  <button type="button" class="hw" id="bootBtn" title="BOOT: 1× drehen · 2× WLAN-Info · 5 s halten Passwort löschen">BOOT</button>
+  <button type="button" class="hw" id="rstBtn" title="RESET: Neustart">RESET</button>
+</div>
+<p id="evt" role="status" aria-live="polite"></p>
+<!--@banner-->
 <p class="demo"><span data-l="de"><b>Demo</b> – kein Gerät verbunden, alles wird simuliert. Das ist die echte Einstellungsseite vom Gerät;
   das Display oben zeigt Änderungen sofort, <b>Speichern</b> merkt sich der Browser.</span>
   <span data-l="en"><b>Demo</b> – no device connected, everything is simulated. This is the real settings page from the device;
   the display above shows changes right away, <b>Save</b> is kept by the browser.</span></p>
-<div class="pcbbox" id="display">
-  <div class="pcb">
-    <div class="bezel"><canvas id="lcd" width="160" height="80" role="img" aria-label="Simuliertes Display / Simulated display"></canvas></div>
-    <div class="hwcol">
-      <button type="button" class="hw" id="bootBtn" title="BOOT: 1× drehen · 2× WLAN-Info · 5 s halten Passwort löschen">BOOT</button>
-      <button type="button" class="hw" id="rstBtn" title="RESET: Neustart">RESET</button>
-    </div>
-  </div>
-  <p id="evt" role="status" aria-live="polite"></p>
-</div>
 <!--@board-->
 <h2 id="s_board"><span data-l="de">Board und Tasten</span><span data-l="en">Board and buttons</span></h2>
 <section class="card">

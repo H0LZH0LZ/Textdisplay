@@ -3,7 +3,7 @@
 
 Grundlage ist die echte Einstellungsseite aus Textdisplay/webpage.h (es gibt nur diese eine Seite).
 Eingesetzt werden
-  - web/demo/demo.html   Bausteine: Vorschau des Displays mit BOOT/RESET, Abschnitt „Board und Tasten“,
+  - web/demo/demo.html   Bausteine: BOOT/RESET neben der Vorschau, Demo-Hinweis darunter, Abschnitt „Board und Tasten“,
                          Hinweise (DE/EN)
   - web/demo/demo.js     Anzeige wie in der Firmware (Portierung aus Textdisplay.ino und seg16.h)
                          und Ersatz für die Schnittstellen /api/… des Geräts; fetch() der Seite geht dorthin.
@@ -113,9 +113,10 @@ def demo_page(data_js, demo_js):
         ('<span>Textdisplay</span>', P['badge'], 'after'),
         ('<a href="#s_text"', P['navtop'], 'before'),
         ('</nav>', P['navend'], 'before'),
-        ('<main>\n', P['top'] + '\n', 'after'),
+        ('</canvas></div>', P['hw'], 'after'),
+        ('<div class="allrow">', P['banner'] + '\n', 'before'),
         ('<form id="f">', P['board'] + '\n', 'before'),
-        ('<small id="info">', P['wifi'] + '\n', 'before'),
+        ('<button type="submit" class="sec" data-i="wsave"', P['wifi'] + '\n', 'before'),
         ('</head>', head, 'before'),          # zuletzt: das Skript enthält selbst Zeichenfolgen
     ]
     for spot, text, where in spots:

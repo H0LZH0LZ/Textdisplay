@@ -48,7 +48,7 @@ Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
 4. Optional kann im Abschnitt *WLAN* ein Heimnetz eingetragen werden. Das Display ist dann
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
 
-Die Einstellungsseite gibt es auf Deutsch und Englisch (Menü **☰** oben links: Sprache, Darstellung hell/dunkel und die Abschnitte, die sich einzeln oder alle zusammen einklappen lassen); bis zur Auswahl folgt sie der Sprache des Handys.
+Die Einstellungsseite gibt es auf Deutsch und Englisch (Menü **☰** oben links: Sprache, Darstellung hell/dunkel und die Abschnitte, die sich einzeln oder alle zusammen einklappen lassen); bis zur Auswahl folgt sie der Sprache des Handys. Oben steht eine Live-Vorschau des Displays, die beim Scrollen stehen bleibt.
 Die Umschaltung gilt fürs ganze Gerät: Meldungen auf dem Display (z. B. WLAN-Info) und die serielle Konsole wechseln mit (in der Konsole: `/lang de` bzw. `/lang en`).
 
 **BOOT-Taste:**

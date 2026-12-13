@@ -51,9 +51,9 @@ button.sec{background:var(--card2);color:var(--fg);border-color:var(--line)}butt
 .val{flex:none;min-width:2.2em;text-align:right;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk label{margin:0;font-size:16px;color:var(--fg)}
 small{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--mute)}
-#msg,#wmsg{margin-top:8px;min-height:1.4em;color:var(--ok);font-weight:400}#msg.err,#wmsg.err{color:var(--err)}
+#msg,#wmsg{margin-top:8px;color:var(--ok);font-weight:400}#msg:empty,#wmsg:empty{display:none}#msg.err,#wmsg.err{color:var(--err)}
 .tinfo{margin:12px 0 0}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
-.act{margin-top:8px}#info{margin-top:16px}
+.act{margin-top:24px}.act button{margin-top:12px}.act button:first-child{margin-top:0}#info{margin-top:16px}
 footer{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 24px}
 #prog{position:fixed;top:0;left:0;right:0;z-index:50;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;pointer-events:none}
 #menuBtn{width:44px;min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--fg);font-size:22px;font-weight:400;flex:none}
@@ -74,14 +74,20 @@ html.navopen #shade{opacity:1;visibility:visible}
  main{margin-left:calc(280px + max(0px,(100vw - 920px) / 2))}footer{margin-left:280px}main,footer{transition:margin-left .25s}
  .navoff main{margin-left:calc((100vw - 640px) / 2)}.navoff footer{margin-left:0}}
 /* Abschnitte auf- und zuklappen */
-h2.coll{display:flex;align-items:center;gap:10px;min-height:52px;margin:12px 0 4px;border-radius:var(--rad);cursor:pointer;-webkit-user-select:none;user-select:none}
-h2.coll::after{content:'';flex:none;margin:0 6px 4px auto;width:9px;height:9px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
-h2.coll[aria-expanded=false]::after{transform:rotate(-45deg);margin-bottom:0}
+h2.coll{position:relative;display:flex;align-items:center;min-height:52px;margin:12px 0 4px;padding-right:44px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* Pfeile im Kasten (32 px), Einzel- und Doppelpfeil gleich breit und gleich dick */
+h2.coll::before,#allBtn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:32px;height:32px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card)}
+h2.coll::before{content:''}h2.coll:hover::before,#allBtn:hover{background:var(--hov);filter:none}
+h2.coll::after,#allBtn::after{content:'';position:absolute;top:calc(50% - 10px);right:6px;width:20px;height:20px;background:var(--acc);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+h2.coll[aria-expanded=true]::after,#allBtn.open::after{transform:rotate(180deg)}
 h2.coll[aria-expanded=false]+*{display:none}
-#allBtn{display:flex;align-items:center;gap:6px;width:auto;min-height:34px;margin:12px 0 0 auto;padding:0 10px;font-size:13px;font-weight:400;
- border:1px solid var(--line);background:var(--card);color:var(--fg)}
-#allBtn:hover{background:var(--hov);filter:none}
-#allBtn svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.6}
+.allrow{position:relative;height:32px;margin-top:12px}
+#allBtn{min-height:0;margin:0;padding:0}#allBtn::after{top:5px;right:5px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l7 7 7-7M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l7 7 7-7M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Vorschau des Displays: bleibt beim Scrollen oben stehen */
+.pcbbox{position:sticky;top:64px;z-index:6;margin:0 -16px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pcb{display:flex;gap:8px;padding:8px;background:#15161a;border-radius:8px;box-shadow:inset 0 0 0 1px #2a2c33}
+.bezel{flex:1;min-width:0;aspect-ratio:2/1;max-height:min(24vh,190px);padding:6px;background:#050505;border-radius:var(--rad);box-shadow:inset 0 0 0 1px #222}
+#lcd{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;transition:filter .2s}
 </style></head><body>
 <div id="prog"></div>
 <h1><button type="button" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button><span>Textdisplay</span></h1>
@@ -93,7 +99,8 @@ h2.coll[aria-expanded=false]+*{display:none}
 </nav>
 <div id="shade"></div>
 <main>
-<button type="button" class="sec" id="allBtn"></button>
+<div class="pcbbox" id="display"><div class="pcb"><div class="bezel"><canvas id="lcd" width="160" height="80" role="img" aria-label="Display"></canvas></div></div></div>
+<div class="allrow"><button type="button" class="sec" id="allBtn"></button></div>
 <form id="f">
 <h2 id="s_text" data-i="txt">Text</h2>
 <section class="card">
@@ -147,12 +154,6 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 <input type="range" name="fade" id="fade" min="0" max="500" step="10">
 <div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" data-i="flip">Anzeige um 180° drehen</label></div>
 </section>
-<div class="act">
-<button type="submit" data-i="save">Speichern</button>
-<div id="msg"></div>
-<button type="button" class="sec" id="defaults" data-i="defaults">Standardeinstellungen wiederherstellen</button>
-<small data-i="h_defaults">Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
-</div>
 </form>
 
 <h2 id="s_wifi" data-i="wifi">WLAN</h2>
@@ -166,6 +167,12 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 <button type="submit" class="sec" data-i="wsave">WLAN speichern &amp; neu starten</button>
 <div id="wmsg"></div>
 </form>
+<div class="act">
+<button type="submit" form="f" data-i="save">Speichern</button>
+<div id="msg"></div>
+<button type="button" class="sec" id="defaults" data-i="defaults">Standardeinstellungen wiederherstellen</button>
+<small data-i="h_defaults">Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
+</div>
 <small id="info"></small>
 </main>
 <footer>© Christian Holz</footer>
@@ -203,8 +210,8 @@ wide.addEventListener('change',()=>{doc.classList.remove('navopen');navState()})
 // Abschnitte auf-/zuklappen (Klick, Enter, Leertaste) und alle auf einmal
 const hs=[...document.querySelectorAll('main h2')],allBtn=$('allBtn');
 function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);allLbl()}
-function allLbl(){const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');
- allBtn.innerHTML='<svg viewBox="0 0 16 16"><path d="'+(any?'M4 7l4-4 4 4M4 13l4-4 4 4':'M4 3l4 4 4-4M4 9l4 4 4-4')+'"/></svg>'+(any?T('Alle einklappen','Collapse all'):T('Alle aufklappen','Expand all'))}
+function allLbl(){const any=hs.some(h=>h.getAttribute('aria-expanded')==='true'),t=any?T('Alle einklappen','Collapse all'):T('Alle aufklappen','Expand all');
+ allBtn.classList.toggle('open',any);allBtn.title=t;allBtn.setAttribute('aria-label',t)}
 hs.forEach(h=>{h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
  h.addEventListener('click',()=>tog(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(h)}})});
 allBtn.addEventListener('click',()=>{const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');hs.forEach(h=>tog(h,!any))});
@@ -264,7 +271,7 @@ async function send(live){
  const d=new URLSearchParams(new FormData(f));
  d.set('flip',f.flip.checked?1:0);d.set('clock',f.clock.checked?1:0);
  if(live)d.set('live',1);
- const r=await fetch('/api/config',{method:'POST',body:d});
+ const r=await fetch('/api/config',{method:'POST',body:d}).catch(()=>({ok:false}));   // Geraet nicht erreichbar
  if(!live)msgCls('msg',r.ok),document.getElementById('msg').textContent=r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving');
 }
 f.addEventListener('input',()=>{upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
@@ -309,6 +316,19 @@ function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
 let cfgc=null;
 function info(){const c=cfgc;if(!c)return;
  document.getElementById('info').textContent=c.board+' · Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?T(' · Heimnetz-IP: ',' · Home network IP: ')+c.staip:'');}
+// Vorschau: Bild des Displays vom Geraet (/api/screen: Breite, Hoehe, dann Paare Anzahl/Farbe RGB565)
+const lcd=$('lcd'),lx=lcd.getContext('2d'),pcb=$('display');
+if(window.ResizeObserver)new ResizeObserver(()=>doc.style.setProperty('--stick',pcb.offsetHeight+'px')).observe(pcb);
+function scr(){if(document.hidden){setTimeout(scr,1000);return}
+ fetch('/api/screen').then(r=>{if(r.status===404)throw 0;if(!r.ok)throw 1;return r.arrayBuffer()}).then(b=>{
+  const v=new DataView(b),W=v.getUint16(0,true),H=v.getUint16(2,true);if(lcd.width!==W||lcd.height!==H){lcd.width=W;lcd.height=H}
+  const im=lx.createImageData(W,H),d=im.data;let p=0;
+  for(let o=4;o+3<b.byteLength;o+=4){let n=v.getUint16(o,true);const c=v.getUint16(o+2,false),
+   r=(c>>8&248)|(c>>13),g=(c>>3&252)|(c>>9&3),bl=(c<<3&248)|(c>>2&7);
+   for(;n>0&&p<W*H;n--,p++){d[p*4]=r;d[p*4+1]=g;d[p*4+2]=bl;d[p*4+3]=255}}
+  lx.putImageData(im,0,0);
+  lcd.style.transform=cfgc&&f.flip.checked!==cfgc.flip0?'rotate(180deg)':'';lcd.style.filter='brightness('+f.bright.value/100+')';
+  setTimeout(scr,150)}).catch(e=>{if(e!==0)setTimeout(scr,2000)})}
 setLang(lang,true);
-load();spy();
+load();spy();scr();
 </script></body></html>)HTML";

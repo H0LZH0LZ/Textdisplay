@@ -1,5 +1,7 @@
 # Textdisplay
 
+🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
+
 Firmware für das **Waveshare ESP32-S2-LCD-0.96** (ESP32-S2, 0,96″ IPS-LCD 160×80, ST7735S, Standard)
 und alternativ für das **LILYGO T-Display-S3** (ESP32-S3, 1,9″ IPS-LCD 320×170, ST7789).
 Sie zeigt einen frei einstellbaren Text im Stil einer **16-Segment-Anzeige**. Der Text wird dauerhaft
@@ -80,7 +82,7 @@ unverändert. `/help` zeigt alle Befehle.
 | `/gap <n>` | Leerstellen, bevor der Lauftext neu beginnt | 0 – 10 | `3` |
 | `/fade <n>` | Überblendung je Lauftext-Schritt in ms, `0` = aus (höchstens die halbe Schrittdauer) | 0 – 500 | `150` |
 | `/flip <0\|1>` | Anzeige um 180° drehen | 0 / 1 | `1` |
-| `/clock <0\|1>` | Uhrzeit statt Text anzeigen (immer 4 Stellen, z. B. ` 9:05`) | 0 / 1 | `0` |
+| `/clock <0\|1>` | Uhrzeit statt Text anzeigen (mit führender Null, z. B. `09:05`; ab 6 Zeichen mit Sekunden) | 0 / 1 | `0` |
 | `/time` | Uhrzeit und ihre Quelle anzeigen (Internet, manuell, nicht gestellt) | | |
 | `/time <HH:MM[:SS]>` | Uhrzeit von Hand stellen, z. B. `/time 14:30` | | |
 | `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |

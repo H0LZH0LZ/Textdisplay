@@ -51,7 +51,7 @@ time automatic).
 4. Optionally a home network can be entered in the *Wi-Fi* section. The display is then also
    reachable at **http://textdisplay.local** (or its IP address).
 
-The settings page is available in German and English (menu **☰** at the top left: language and light/dark appearance); until you choose, it follows the language of your phone.
+The settings page is available in German and English (menu **☰** at the top left: language, light/dark appearance and the sections, which collapse one by one or all at once); until you choose, it follows the language of your phone.
 The switch applies to the whole device: messages on the display (e.g. Wi-Fi info) and the serial console follow (in the console: `/lang de` or `/lang en`).
 
 **BOOT button:**
@@ -164,7 +164,7 @@ After flashing press **RESET** once (on the T-Display-S3 the button is called **
 - `platformio.ini`: build for both boards (`esp32s2-lcd` and `t-display-s3`)
 - `merge_bin.py`: creates the complete firmware `textdisplay.bin` (per board) during the build
 - `web/`: project page for GitHub Pages (DE/EN, light/dark) with a simulation of the display, installing in the browser via ESP Web Tools with board selection (`manifest.json`, `manifest-s3.json`) and a serial console (Web Serial)
-- `web/demo/` and `tools/gen_demo.py`: demo page (https://h0lzh0lz.github.io/esp32-textdisplay/demo/): the real settings page from `webpage.h` with a simulated display and BOOT/RESET buttons, no device needed. The display is ported from the firmware (same pixels); character set, defaults, value ranges and board data are read from the sources by the script. CI generates it on every push (`python3 tools/gen_demo.py site/demo/index.html`).
+- `web/demo/` and `tools/gen_demo.py`: demo page (https://h0lzh0lz.github.io/esp32-textdisplay/demo/): the real settings page from `webpage.h`, into which the script inserts the simulated display with BOOT/RESET buttons and the board selection (one page, no device needed; building blocks in `web/demo/demo.html`). The display is ported from the firmware (same pixels); character set, defaults, value ranges and board data are read from the sources by the script. CI generates it on every push (`python3 tools/gen_demo.py site/demo/index.html`).
 - `docs/Anleitung-A4.pdf`: guide for printing (2 pages, double-sided) (source: `docs/anleitung-a4/anleitung.html`; English: `docs/Anleitung-A4-EN.pdf` from `anleitung-en.html`;
   open in the browser and print as PDF: A4, margins “None”, background graphics on)
 - `fonts/Raleway-VF.ttf`: source for `font.h` (SIL Open Font License, see `fonts/OFL.txt`)

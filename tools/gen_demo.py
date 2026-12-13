@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Erzeugt die Demo-Seite des Textdisplays: eine einzelne HTML-Datei, die ohne Gerät im Browser läuft.
 
-Die Seite besteht aus
-  - web/demo/demo.html   Rahmen (Kopfleiste, Platine mit Display, Handy-Rahmen), DE/EN
+Grundlage ist die echte Einstellungsseite aus Textdisplay/webpage.h (es gibt nur diese eine Seite).
+Eingesetzt werden
+  - web/demo/demo.html   Bausteine: Vorschau des Displays mit BOOT/RESET, Abschnitt „Board und Tasten“,
+                         Hinweise (DE/EN)
   - web/demo/demo.js     Anzeige wie in der Firmware (Portierung aus Textdisplay.ino und seg16.h)
-                         und Ersatz für die Schnittstellen /api/… des Geräts
-  - der echten Einstellungsseite aus Textdisplay/webpage.h; ihr fetch() wird auf die Ersatzschicht
-    umgeleitet, sonst bleibt sie unverändert.
+                         und Ersatz für die Schnittstellen /api/… des Geräts; fetch() der Seite geht dorthin.
 Zeichensatz, Standardwerte, Wertebereiche, Tasten-Zeiten und Board-Daten liest das Skript aus den
 Firmware-Quellen. So passt die Demo immer zur Firmware.
 
@@ -92,16 +92,38 @@ def board(header):
     return {'w': int(v['LCD_W']), 'h': int(v['LCD_H']), 'charsMax': int(v['CHARS_MAX']), 'name': name.group(1)}
 
 
-def device_page():
-    """Einstellungsseite aus webpage.h; fetch() geht an die Ersatzschicht im übergeordneten Fenster."""
+def parts():
+    """Bausteine aus web/demo/demo.html (jeder beginnt mit <!--@name-->)."""
+    src = read(DEMO, 'demo.html')
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r'<!--@(\w+)-->\n(.*?)(?=<!--@\w+-->|\Z)', src, re.S)}
+
+
+def demo_page(data_js, demo_js):
+    """Die echte Einstellungsseite aus webpage.h mit eingesetzter Vorschau. Ihr fetch() geht an die
+    Ersatzschicht (TD.api), sonst bleibt sie unverändert."""
     m = re.search(r'R"HTML\((.*)\)HTML"', read(FW, 'webpage.h'), re.S)
     if not m:
         fail('INDEX_HTML in webpage.h nicht gefunden')
-    page = m.group(1)
-    hook = '<script>window.fetch=function(u,o){return parent.TD.api(u,o)};</script>'
-    if '<head>' not in page:
-        fail('<head> fehlt in der Einstellungsseite')
-    return page.replace('<head>', '<head>' + hook, 1)
+    page, P = m.group(1), parts()
+    head = (P['head'] + '\n<script>const TD_DATA = ' + data_js + ';</script>\n<script>\n' + demo_js +
+            '\n</script>\n<script>window.fetch = function (u, o) { return TD.api(u, o); };</script>\n')
+    # (Stelle in der Seite, eingesetzter Baustein, vor oder nach der Stelle)
+    spots = [
+        ('<title>Textdisplay</title>', '<title>Textdisplay – Demo</title>', None),
+        ('<span>Textdisplay</span>', P['badge'], 'after'),
+        ('<a href="#s_text"', P['navtop'], 'before'),
+        ('</nav>', P['navend'], 'before'),
+        ('<main>\n', P['top'] + '\n', 'after'),
+        ('<form id="f">', P['board'] + '\n', 'before'),
+        ('<small id="info">', P['wifi'] + '\n', 'before'),
+        ('</head>', head, 'before'),          # zuletzt: das Skript enthält selbst Zeichenfolgen
+    ]
+    for spot, text, where in spots:
+        if page.count(spot) != 1:
+            fail('Stelle %r kommt in der Einstellungsseite nicht genau einmal vor' % spot)
+        new = text if where is None else (text + spot if where == 'before' else spot + text)
+        page = page.replace(spot, new, 1)
+    return page
 
 
 def main():
@@ -114,20 +136,15 @@ def main():
         'maxLen': int(re.search(r'#define\s+MAX_TEXT_LEN\s+(\d+)', ino).group(1)),
         'defines': {k: int(v) for k, v in re.findall(r'#define\s+(\w+_MS)\s+(\d+)', ino)},
         'boards': {'s2': board('st7735.h'), 's3': board('st7789_tdisplay_s3.h')},
-        'page': device_page(),
     }
     js_data = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    shell = read(DEMO, 'demo.html')
-    for mark in ('/*@DATA@*/', '/*@JS@*/'):
-        if shell.count(mark) != 1:
-            fail('Markierung %s fehlt in demo.html' % mark)
-    html = shell.replace('/*@DATA@*/', js_data).replace('/*@JS@*/', read(DEMO, 'demo.js').replace('</script', '<\\/script'))
+    html = demo_page(js_data, read(DEMO, 'demo.js').replace('</script', '<\\/script'))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
         f.write(html)
     print('%s: %d Byte' % (os.path.relpath(out, ROOT), len(html.encode('utf-8'))))
     # Schrift der Einstellungsseite: dieselben WOFF2-Dateien, die das Gerät ausliefert (font.h).
-    # Die Seite im iframe lädt sie relativ (font.woff2), also aus dem Ordner der Demo.
+    # Die Seite lädt sie relativ (font.woff2), also aus dem Ordner der Demo.
     fh = read('Textdisplay/font.h')
     for name, fn in (('FONT_WOFF2', 'font.woff2'), ('FONT_WOFF2_600', 'font-600.woff2')):
         m = re.search(r'\b%s\[(\d+)\] PROGMEM = \{(.*?)\};' % name, fh, re.S)

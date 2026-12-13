@@ -1,7 +1,7 @@
 // Textdisplay – Demo: das Gerät im Browser.
 // Portierung der Anzeige aus Textdisplay.ino und seg16.h (gleiche Rechenwege, gleiche Pixel,
 // Farben in RGB565 wie am LCD) und eine Ersatzschicht für die Schnittstellen /api/… der Firmware.
-// Die Einstellungsseite im Rahmen ist unverändert die Seite aus webpage.h; ihr fetch() landet hier.
+// Die Seite selbst ist die Einstellungsseite aus webpage.h (mit eingesetzter Vorschau); ihr fetch() landet hier.
 // Zeichensatz, Standardwerte, Wertebereiche und Board-Daten setzt tools/gen_demo.py aus den
 // Firmware-Quellen ein (TD_DATA).
 'use strict';
@@ -599,22 +599,8 @@
     el.textContent = msg;
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   }
-  function loadPage() {
-    const fr = $('dev');
-    fr.srcdoc = D.page;
-  }
-  function fitFrame() {
-    const fr = $('dev');
-    try {
-      const d = fr.contentDocument;
-      // Ende des Inhalts messen: scrollHeight ist nie kleiner als der Rahmen und würde nicht mehr schrumpfen
-      if (d && d.body) {
-        const w = d.defaultView, bs = w.getComputedStyle(d.body);
-        const h = d.body.getBoundingClientRect().bottom + w.scrollY + (parseFloat(bs.marginBottom) || 0);
-        fr.style.height = Math.max(400, Math.ceil(h)) + 'px';
-      }
-    } catch (e) {}
-  }
+  // Werte der Einstellungsseite neu holen (wie neu öffnen): load() der Seite aus webpage.h
+  function loadPage() { if (typeof window.load === 'function') window.load(); }
   function setBoard(k, initial) {
     boardKey = k;
     try { localStorage.setItem(SAVE_KEY + 'board', k); } catch (e) {}
@@ -623,7 +609,7 @@
     clampSaved();
     boot(initial);
     if (initial && cfg.ssid) { ntpAt = 0; timeValid = true; timeSource = 'ntp'; }
-    loadPage();
+    if (!initial) loadPage();   // beim Öffnen holt sich die Seite ihre Werte selbst
   }
   function clampSaved() {
     const [lo, hi] = rng('chars');
@@ -633,11 +619,9 @@
   window.TD = { api: api };
   document.addEventListener('DOMContentLoaded', () => {
     cv = $('lcd'); cx2d = cv.getContext('2d');
-    const fr = $('dev');
-    fr.addEventListener('load', () => {
-      fitFrame();
-      try { new fr.contentWindow.ResizeObserver(fitFrame).observe(fr.contentDocument.body); } catch (e) {}
-    });
+    // Höhe des stehenbleibenden Displays: Sprünge und Menü-Markierung der Seite rechnen sie mit ein
+    const pcb = $('display');
+    if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--stick', pcb.offsetHeight + 'px')).observe(pcb);
     document.querySelectorAll('#boardSel button').forEach(b => b.addEventListener('click', () => setBoard(b.dataset.v)));
     const bb = $('bootBtn');
     const up = e => { if (e) e.preventDefault(); bootPress(false); bb.classList.remove('down'); };

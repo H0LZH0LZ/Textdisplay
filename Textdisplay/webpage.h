@@ -8,8 +8,7 @@ static const char INDEX_HTML[] PROGMEM = R"HTML(<!DOCTYPE html>
 <title>Textdisplay</title>
 <script>/* Hell/Dunkel: wie die Demo-/Projektseite, sonst nach Systemeinstellung */
 function thm(t){var d=document.documentElement;t==="light"||t==="dark"?d.setAttribute("data-theme",t):d.removeAttribute("data-theme")}
-try{thm(localStorage.getItem("textdisplay.theme"));if(localStorage.getItem("textdisplay.navoff")==="1")document.documentElement.classList.add("navoff")}catch(e){}
-try{if(window.frameElement)document.documentElement.classList.add("framed")}catch(e){}</script>
+try{thm(localStorage.getItem("textdisplay.theme"));if(localStorage.getItem("textdisplay.navoff")==="1")document.documentElement.classList.add("navoff")}catch(e){}</script>
 <style>
 @font-face{font-family:'Textdisplay Sans';src:url(font.woff2) format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Textdisplay Sans';src:url(font-600.woff2) format('woff2');font-weight:600 900;font-display:swap}
@@ -28,7 +27,7 @@ b,strong{font-weight:600}
 h1{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:64px;margin:0;padding:0 16px 0 10px;
  background:var(--card);border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
 main{max-width:640px;margin:0 auto;padding:8px 16px 16px}
-h2{font-size:18px;font-weight:700;margin:24px 0 8px;scroll-margin-top:72px}
+h2{font-size:18px;font-weight:700;margin:24px 0 8px;scroll-margin-top:calc(72px + var(--stick,0px))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:2px 16px 16px}
 label{display:block;margin:14px 0 6px;font-size:14px;color:var(--mute)}
 input[type=text],input[type=password]{width:100%;min-height:44px;padding:10px 12px;font-size:17px;font-weight:400;
@@ -57,7 +56,6 @@ small{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--mu
 .act{margin-top:8px}#info{margin-top:16px}
 footer{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 24px}
 #prog{position:fixed;top:0;left:0;right:0;z-index:50;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;pointer-events:none}
-html.framed #prog{display:none}
 #menuBtn{width:44px;min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--fg);font-size:22px;font-weight:400;flex:none}
 #menuBtn:hover{background:var(--hov);filter:none}#menuBtn .x{display:none}
 #nav{position:fixed;top:0;bottom:0;left:0;z-index:34;width:min(78vw,280px);padding:76px 12px 24px;background:var(--card);
@@ -71,11 +69,17 @@ html.navopen #shade{opacity:1;visibility:visible}
 #nav h3{margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #nav a{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:var(--rad);color:var(--fg);text-decoration:none}
 #nav a:hover{background:var(--hov)}#nav a.cur{background:var(--hov);color:var(--acc);font-weight:600}
-@media(min-width:1100px){html:not(.framed) #nav{top:64px;width:280px;padding-top:16px;z-index:20;transform:none;visibility:visible}
- html:not(.framed).navoff #nav{transform:translateX(-105%);visibility:hidden}html:not(.framed) #shade{display:none}
- html:not(.framed) main{margin-left:calc(280px + max(0px,(100vw - 920px) / 2))}html:not(.framed) footer{margin-left:280px}
- html:not(.framed) main,html:not(.framed) footer{transition:margin-left .25s}
- html:not(.framed).navoff main{margin-left:calc((100vw - 640px) / 2)}html:not(.framed).navoff footer{margin-left:0}}
+@media(min-width:1100px){#nav{top:64px;width:280px;padding-top:16px;z-index:20;transform:none;visibility:visible}
+ .navoff #nav{transform:translateX(-105%);visibility:hidden}#shade{display:none}
+ main{margin-left:calc(280px + max(0px,(100vw - 920px) / 2))}footer{margin-left:280px}main,footer{transition:margin-left .25s}
+ .navoff main{margin-left:calc((100vw - 640px) / 2)}.navoff footer{margin-left:0}}
+/* Abschnitte auf- und zuklappen */
+h2.coll{display:flex;align-items:center;gap:10px;min-height:52px;margin:12px 0 4px;cursor:pointer;-webkit-user-select:none;user-select:none}
+h2.coll::before{content:'';flex:none;width:8px;height:8px;margin:0 4px 4px 4px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+h2.coll[aria-expanded=false]::before{transform:rotate(-45deg);margin-bottom:0}
+h2.coll[aria-expanded=false]+*{display:none}
+#allBtn{display:flex;align-items:center;gap:8px;width:auto;margin:12px 0 0 auto;padding:0 12px;font-size:14px}
+#allBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 </style></head><body>
 <div id="prog"></div>
 <h1><button type="button" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button><span>Textdisplay</span></h1>
@@ -87,6 +91,7 @@ html.navopen #shade{opacity:1;visibility:visible}
 </nav>
 <div id="shade"></div>
 <main>
+<button type="button" class="sec" id="allBtn"></button>
 <form id="f">
 <h2 id="s_text" data-i="txt">Text</h2>
 <section class="card">
@@ -183,9 +188,8 @@ pw_missing:['Bitte ein Hotspot-Passwort eingeben oder „ohne Passwort“ anhake
 time:['Ungültige Zeit','Invalid time']};
 const LK='textdisplay.lang',$=id=>document.getElementById(id),doc=document.documentElement;
 const langSel=$('langSel'),themeSel=$('themeSel'),nav=$('nav'),menuBtn=$('menuBtn');
-// Menue: schmal als Schublade, ab 1100 px fest links (einklappbar, gespeichert). Eingebettet (Demo) immer Schublade.
-const fe=(()=>{try{return window.frameElement}catch(e){return null}})();
-const wide=matchMedia('(min-width:1100px)'),isWide=()=>wide.matches&&!fe;
+// Menue: schmal als Schublade, ab 1100 px fest links (einklappbar, gespeichert)
+const wide=matchMedia('(min-width:1100px)'),isWide=()=>wide.matches;
 function navState(){const o=isWide()?!doc.classList.contains('navoff'):doc.classList.contains('navopen');
  menuBtn.setAttribute('aria-expanded',o);nav.setAttribute('aria-hidden',!o)}
 function closeNav(back){doc.classList.remove('navopen');navState();if(back)menuBtn.focus()}
@@ -194,24 +198,32 @@ menuBtn.addEventListener('click',()=>{if(isWide()){const off=doc.classList.toggl
 $('shade').addEventListener('click',()=>closeNav(true));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&doc.classList.contains('navopen'))closeNav(true)});
 wide.addEventListener('change',()=>{doc.classList.remove('navopen');navState()});
-// Abschnitt anspringen; eingebettet mit dem Abstand der Demo-Seite (deren Kopfleiste)
+// Abschnitte auf-/zuklappen (Klick, Enter, Leertaste) und alle auf einmal
+const hs=[...document.querySelectorAll('main h2')],allBtn=$('allBtn');
+function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);allLbl()}
+function allLbl(){const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');
+ allBtn.innerHTML='<svg viewBox="0 0 16 16"><path d="'+(any?'M4 10l4-4 4 4':'M4 6l4 4 4-4')+'"/></svg>'+(any?T('Alle einklappen','Collapse all'):T('Alle aufklappen','Expand all'))}
+hs.forEach(h=>{h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
+ h.addEventListener('click',()=>tog(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(h)}})});
+allBtn.addEventListener('click',()=>{const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');hs.forEach(h=>tog(h,!any))});
+if(location.hash){const h=document.getElementById(location.hash.slice(1));if(h&&hs.includes(h))tog(h,true)}
+// Abschnitt anspringen (klappt ihn auf)
 let hold=null;
-nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+nav.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();
  const t=$(a.getAttribute('href').slice(1));
- if(fe)try{t.style.scrollMarginTop=parent.getComputedStyle(fe.closest('.phonecol')||fe).scrollMarginTop}catch(x){}
+ tog(t,true);
  t.scrollIntoView({behavior:'smooth',block:'start'});
  if(!isWide())closeNav(false);hold=a;mark(a);setTimeout(()=>{hold=null;spy()},800)});
-function mark(a){nav.querySelectorAll('a').forEach(x=>x.classList.toggle('cur',x===a))}
+function mark(a){nav.querySelectorAll('a[href^="#"]').forEach(x=>x.classList.toggle('cur',x===a))}
 // Fortschrittsbalken und Menue-Markierung beim Scrollen
-function spy(){let off=0,vh=innerHeight,line=164,end;
- if(fe){const r=fe.getBoundingClientRect();off=r.top;vh=parent.innerHeight;line=180-off;end=r.bottom<=vh+2}
- else{const se=document.scrollingElement,m=se.scrollHeight-se.clientHeight;end=se.scrollTop>=m-2;
-  $('prog').style.transform='scaleX('+(m>0?Math.min(1,se.scrollTop/m):0)+')'}
- if(hold)return;const as=[...nav.querySelectorAll('a')];let cur=as[0];
+function spy(){let line=164,end;
+ const se=document.scrollingElement,m=se.scrollHeight-se.clientHeight;end=se.scrollTop>=m-2;
+ line+=parseFloat(getComputedStyle(doc).getPropertyValue('--stick'))||0;
+ $('prog').style.transform='scaleX('+(m>0?Math.min(1,se.scrollTop/m):0)+')';
+ if(hold)return;const as=[...nav.querySelectorAll('a[href^="#"]')];let cur=as[0];
  as.forEach(a=>{if($(a.getAttribute('href').slice(1)).getBoundingClientRect().top<=line)cur=a});
  if(end)cur=as[as.length-1];mark(cur)}
 addEventListener('scroll',spy,{capture:true,passive:true});addEventListener('resize',spy);
-if(fe)try{parent.addEventListener('scroll',spy,{passive:true});parent.addEventListener('resize',spy)}catch(e){}
 addEventListener('click',()=>setTimeout(spy,350));
 navState();
 function msgCls(id,ok){$(id).classList.toggle('err',!ok)}
@@ -227,7 +239,7 @@ function setLang(l,keep){lang=l==='en'?'en':'de';document.documentElement.lang=l
  document.querySelectorAll('[data-i]').forEach(e=>{if(e._de===undefined)e._de=e.innerHTML;e.innerHTML=lang==='en'?EN[e.dataset.i]:e._de});
  document.querySelectorAll('[data-p]').forEach(e=>{if(e._de===undefined)e._de=e.placeholder;e.placeholder=lang==='en'?EN[e.dataset.p]:e._de});
  langSel.value=lang;const o=themeSel.options;o[0].text=T('Automatisch','Automatic');o[1].text=T('Hell','Light');o[2].text=T('Dunkel','Dark');
- if(typeof f!=='undefined'){rowsVis();tshow();info();}}
+ allLbl();if(typeof f!=='undefined'){rowsVis();tshow();info();}}
 langSel.addEventListener('change',()=>{chosen=true;setLang(langSel.value);devLang()});
 // Darstellung: Automatisch / Hell / Dunkel (gleicher Speicher wie Demo und Projektseite)
 function thmSel(){let t='auto';try{t=localStorage.getItem('textdisplay.theme')||'auto'}catch(e){}themeSel.value=t==='light'||t==='dark'?t:'auto'}

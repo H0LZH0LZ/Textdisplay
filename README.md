@@ -48,7 +48,7 @@ Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
 4. Optional kann im Abschnitt *WLAN* ein Heimnetz eingetragen werden. Das Display ist dann
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
 
-Die Einstellungsseite gibt es auf Deutsch und Englisch (Menü **☰** oben links: Sprache sowie Darstellung hell/dunkel); bis zur Auswahl folgt sie der Sprache des Handys.
+Die Einstellungsseite gibt es auf Deutsch und Englisch (Menü **☰** oben links: Sprache, Darstellung hell/dunkel und die Abschnitte, die sich einzeln oder alle zusammen einklappen lassen); bis zur Auswahl folgt sie der Sprache des Handys.
 Die Umschaltung gilt fürs ganze Gerät: Meldungen auf dem Display (z. B. WLAN-Info) und die serielle Konsole wechseln mit (in der Konsole: `/lang de` bzw. `/lang en`).
 
 **BOOT-Taste:**
@@ -161,7 +161,7 @@ Nach dem Flashen einmal **RESET** drücken (beim T-Display-S3 heißt die Taste *
 - `platformio.ini`: Build für beide Boards (`esp32s2-lcd` und `t-display-s3`)
 - `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin` (je Board)
 - `web/`: Projektseite für GitHub Pages (DE/EN, hell/dunkel) mit Simulation der Anzeige, Installieren im Browser per ESP Web Tools mit Board-Auswahl (`manifest.json`, `manifest-s3.json`) und serieller Konsole (Web Serial)
-- `web/demo/` und `tools/gen_demo.py`: Demo-Seite (https://h0lzh0lz.github.io/esp32-textdisplay/demo/): die echte Einstellungsseite aus `webpage.h` mit simuliertem Display und BOOT/RESET-Tasten, ganz ohne Gerät. Die Anzeige ist aus der Firmware portiert (gleiche Pixel); Zeichensatz, Standardwerte, Wertebereiche und Board-Daten liest das Skript aus den Quellen. CI erzeugt sie bei jedem Push (`python3 tools/gen_demo.py site/demo/index.html`).
+- `web/demo/` und `tools/gen_demo.py`: Demo-Seite (https://h0lzh0lz.github.io/esp32-textdisplay/demo/): die echte Einstellungsseite aus `webpage.h`, in die das Skript das simulierte Display mit BOOT/RESET-Tasten und die Board-Auswahl einsetzt (eine Seite, ganz ohne Gerät; Bausteine in `web/demo/demo.html`). Die Anzeige ist aus der Firmware portiert (gleiche Pixel); Zeichensatz, Standardwerte, Wertebereiche und Board-Daten liest das Skript aus den Quellen. CI erzeugt sie bei jedem Push (`python3 tools/gen_demo.py site/demo/index.html`).
 - `docs/Anleitung-A4.pdf`: Anleitung zum Ausdrucken (2 Seiten, beidseitig) (Quelle: `docs/anleitung-a4/anleitung.html`; englisch: `docs/Anleitung-A4-EN.pdf` aus `anleitung-en.html`;
   im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
 - `fonts/Raleway-VF.ttf`: Quelle für `font.h` (SIL Open Font License, siehe `fonts/OFL.txt`)

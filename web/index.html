@@ -99,11 +99,9 @@ html.navopen #shade { opacity: 1; visibility: visible; }
   margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
 #nav a { display: flex; align-items: center; min-height: 44px; padding: 6px 10px; border-radius: var(--rad);
   text-decoration: none; font-weight: 400; }
-#nav a .num { width: 18px; color: var(--mute); }
 #nav a:hover { background: var(--hov); }
 #nav a.subnav { min-height: 34px; padding-left: 28px; font-size: 14px; color: var(--mute); }
 #nav a.cur { background: var(--hov); color: var(--acc); }
-#nav a.cur .num { color: var(--acc); }
 
 /* ---------- Inhalt ---------- */
 main { max-width: 640px; margin: 0 auto; padding: calc(80px + var(--top)) 16px 24px; }
@@ -166,7 +164,7 @@ a.row { display: flex; align-items: center; gap: 10px; min-height: 76px; padding
 a.row:hover { background: var(--hov); }
 a.row .tx { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 a.row .tt { font-weight: 700; font-size: 15px; }
-small.note { font-size: 12.5px; color: var(--mute); font-weight: 400; }
+small.note { font-size: 12.5px; color: var(--mute); font-weight: 400; background: none; border: 0; padding: 0; margin: 0; }
 a.row .go { color: var(--acc); font-size: 22px; font-weight: 400; }
 
 /* Fließtext */
@@ -283,13 +281,13 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
   <a href="#projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
   <a href="#links"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
 
-  <a href="#kap1"><span class="num">1</span><span data-l="de">Installieren</span><span data-l="en">Install</span></a>
+  <a href="#kap1"><span data-l="de">Installieren</span><span data-l="en">Install</span></a>
   <a class="subnav" data-l="de" href="#kap1-1">Im Browser installieren</a>
   <a class="subnav" data-l="en" href="#kap1-1-en">Install in the browser</a>
   <a class="subnav" data-l="de" href="#kap1-2">Andere Wege</a>
   <a class="subnav" data-l="en" href="#kap1-2-en">Other ways</a>
 
-  <a href="#kap2"><span class="num">2</span><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
+  <a href="#kap2"><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
   <a class="subnav" data-l="de" href="#kap2-1">Mit dem Handy verbinden</a>
   <a class="subnav" data-l="en" href="#kap2-1-en">Connect your phone</a>
   <a class="subnav" data-l="de" href="#kap2-2">Einstellungsseite</a>
@@ -299,7 +297,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
   <a class="subnav" data-l="de" href="#kap2-4">BOOT-Taste</a>
   <a class="subnav" data-l="en" href="#kap2-4-en">BOOT button</a>
 
-  <a href="#kap3"><span class="num">3</span><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></a>
+  <a href="#kap3"><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></a>
   <a class="subnav" data-l="de" href="#kap3-1">Darstellung</a>
   <a class="subnav" data-l="en" href="#kap3-1-en">Appearance</a>
   <a class="subnav" data-l="de" href="#kap3-2">WLAN und Passwort</a>
@@ -307,19 +305,19 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
   <a class="subnav" data-l="de" href="#kap3-3">Welche Zeichen gehen?</a>
   <a class="subnav" data-l="en" href="#kap3-3-en">Supported characters</a>
 
-  <a href="#kap4"><span class="num">4</span><span data-l="de">Serielle Konsole</span><span data-l="en">Serial console</span></a>
+  <a href="#kap4"><span data-l="de">Serielle Konsole</span><span data-l="en">Serial console</span></a>
   <a class="subnav" data-l="de" href="#kap4-1">Im Browser verbinden</a>
   <a class="subnav" data-l="en" href="#kap4-1-en">Connect in the browser</a>
   <a class="subnav" data-l="de" href="#kap4-2">Befehle</a>
   <a class="subnav" data-l="en" href="#kap4-2-en">Commands</a>
 
-  <a href="#kap5"><span class="num">5</span>Hardware</a>
+  <a href="#kap5">Hardware</a>
   <a class="subnav" data-l="de" href="#kap5-1">Waveshare ESP32-S2-LCD-0.96</a>
   <a class="subnav" data-l="en" href="#kap5-1-en">Waveshare ESP32-S2-LCD-0.96</a>
   <a class="subnav" data-l="de" href="#kap5-2">LILYGO T-Display-S3</a>
   <a class="subnav" data-l="en" href="#kap5-2-en">LILYGO T-Display-S3</a>
 
-  <a href="#kap6"><span class="num">6</span><span data-l="de">Hilfe bei Problemen</span><span data-l="en">Troubleshooting</span></a>
+  <a href="#kap6"><span data-l="de">Hilfe bei Problemen</span><span data-l="en">Troubleshooting</span></a>
 
   <a href="#herkunft"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></a>
 </nav>
@@ -368,10 +366,12 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
   <section class="tiles">
     <a class="row" href="#kap1-1"><span class="tx"><span class="tt"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></span>
       <small class="note"><span data-l="de">direkt hier im Browser, Chrome oder Edge</span><span data-l="en">right here in the browser, Chrome or Edge</span></small></span><span class="go" aria-hidden="true">›</span></a>
-    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/releases/tag/latest" target="_blank" rel="noopener"><span class="tx"><span class="tt">Release „latest“</span>
+    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/releases/tag/latest" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Release „latest“</span><span data-l="en">Release “latest”</span></span>
       <small class="note"><span data-l="de">Firmware-Dateien für beide Boards und Arduino-ZIP</span><span data-l="en">firmware files for both boards and Arduino ZIP</span></small></span><span class="go" aria-hidden="true">›</span></a>
-    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/blob/main/docs/Anleitung-A4.pdf" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Kurzanleitung A4</span><span data-l="en">Quick guide A4</span></span>
-      <small class="note"><span data-l="de">PDF zum Ausdrucken, beidseitig</span><span data-l="en">PDF for printing, double-sided (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="row" data-l="de" href="Anleitung-A4.pdf" download="Textdisplay-Kurzanleitung.pdf" type="application/pdf"><span class="tx"><span class="tt">Kurzanleitung A4 (PDF)</span>
+      <small class="note">Download zum Ausdrucken, ein Blatt beidseitig</small></span><span class="go" aria-hidden="true">↓</span></a>
+    <a class="row" data-l="en" href="Anleitung-A4-EN.pdf" download="Textdisplay-Quick-guide.pdf" type="application/pdf"><span class="tx"><span class="tt">Quick guide A4 (PDF)</span>
+      <small class="note">download for printing, one sheet double-sided</small></span><span class="go" aria-hidden="true">↓</span></a>
     <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/blob/main/ANLEITUNG.md" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Anleitung</span><span data-l="en">User guide</span></span>
       <small class="note"><span data-l="de">Schritt für Schritt: Text ändern, Uhrzeit, WLAN</span><span data-l="en">step by step: text, clock, Wi-Fi (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
     <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/blob/main/FLASHEN.md" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Flashen ausführlich</span><span data-l="en">Flashing in detail</span></span>

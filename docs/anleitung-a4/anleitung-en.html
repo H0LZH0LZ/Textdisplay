@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Textdisplay – Quick guide</title>
+<style>
+@page { size: A4; margin: 0; }
+/* Symbole, die in Raleway sehr klein ausfallen, aus Liberation Sans/Arial */
+@font-face { font-family: "Sym"; src: local("Liberation Sans"), local("Arial"); unicode-range: U+003D, U+0040, U+007E, U+00D7, U+2192; }
+@font-face { font-family: "Raleway"; src: url("fonts/Raleway-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Raleway"; src: url("fonts/Raleway-Bold.ttf") format("truetype"); font-weight: 700; }
+* { box-sizing: border-box; }
+body { --accent: #b23a26; --soft: #f6f1ef; margin: 0; font-family: "Sym", "Raleway", Arial, sans-serif; font-variant-numeric: lining-nums; color: #1a1a1a; font-size: 9.4pt; line-height: 1.34; }
+.page { width: 210mm; height: 297mm; padding: 10mm 15mm 9mm; overflow: hidden; }
+h1 { font-size: 17pt; margin: 0; font-weight: bold; color: #1a1a1a; }
+.sub { margin: 1mm 0 0; color: #555; }
+hr { border: 0; border-top: 0.6mm solid var(--accent); margin: 3mm 0 3.5mm; }
+h2 { font-size: 11pt; margin: 0 0 2mm; color: var(--accent); }
+.hero { display: grid; grid-template-columns: 82mm 1fr; gap: 7mm; align-items: center; }
+.hero .board { width: 100%; height: auto; display: block; }
+dl { margin: 0; }
+dt { font-weight: bold; margin-top: 1.8mm; color: var(--accent); }
+dt:first-child { margin-top: 0; }
+dd { margin: .3mm 0 0; }
+.steps { display: grid; grid-template-columns: 0.85fr 1fr 0.9fr 1.4fr; gap: 4mm; margin-top: 4.5mm; }
+.step { display: flex; flex-direction: column; gap: 1.8mm; }
+.step h3 { margin: 0; font-size: 10pt; padding-bottom: 1.2mm; border-bottom: 0.4mm solid var(--accent); display: flex; gap: 1.6mm; align-items: baseline; }
+.step h3 span { display: inline-flex; flex: none; width: 5mm; height: 5mm; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8.5pt; align-items: center; justify-content: center; position: relative; top: -0.3mm; }
+.step p { margin: 0; }
+.frame { background: #f4f5f7; border: 0.3mm solid #d5d8dd; border-radius: 1.5mm; padding: 1.6mm 2mm; font-size: 8.6pt; }
+.frame .t { font-weight: bold; margin-bottom: 1mm; }
+.wifi { display: flex; justify-content: space-between; padding: .7mm 1mm; }
+.wifi.sel { background: #fff; border: 0.3mm solid var(--accent); border-radius: 1mm; font-weight: bold; }
+.mono { font-weight: bold; letter-spacing: .03em; }
+.url { background: #f4f5f7; border: 0.3mm solid #d5d8dd; border-radius: 1.5mm; padding: 1.2mm 2mm; font-size: 10pt; white-space: nowrap; }
+.shot { width: 100%; display: block; border-radius: 1.5mm; border: 0.3mm solid #d5d8dd; }
+.section { margin-top: 4mm; }
+.row2 { display: grid; grid-template-columns: 45mm 1fr; gap: 6mm; align-items: start; }
+ul { margin: 0; padding-left: 4.5mm; }
+li { margin: .6mm 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+td { padding: 1mm 1.5mm 1mm 0; vertical-align: top; border-top: 0.25mm solid #e2d6d2; }
+tr:first-child td { border-top: 0; }
+td.k { font-weight: bold; white-space: nowrap; }
+.box td:nth-child(2), .section > table td:nth-child(2), table.nw td:nth-child(2) { padding-right: 4mm; }
+table.nw td { white-space: nowrap; }
+.foot { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; border-top: 0.4mm solid var(--accent); padding-top: 1.5mm;
+  font-size: 8.2pt; color: #444; display: flex; justify-content: space-between; }
+.page { position: relative; break-after: page; }
+.back { font-size: 9.8pt; line-height: 1.4; }
+.back h2 { font-size: 12pt; }
+.back .section { margin-top: 5mm; }
+.back hr { margin: 3mm 0 5mm; }
+.front { font-size: 10.4pt; line-height: 1.4; }
+.front .sub { font-size: 10.8pt; }
+.front h1 { font-size: 19pt; }
+.front h2 { font-size: 12pt; }
+.front .hero { grid-template-columns: 90mm 1fr; margin-top: 6mm; gap: 7mm; }
+table.keys { font-size: 10.2pt; }
+table.keys td { padding: 1.2mm 2mm 1.2mm 0; border-top: 0; vertical-align: top; }
+table.keys td.k { color: var(--accent); width: 15mm; }
+table.keys td.n { font-weight: bold; width: 9mm; }
+table.keys tr.sep td { border-top: 0.25mm solid #e2d6d2; }
+.hint { color: #666; font-size: 9.6pt; }
+h2.big { font-size: 13pt !important; margin: 12mm 0 0; }
+.front .steps { margin-top: 4mm; gap: 6mm; grid-template-columns: 1fr 1fr 1fr 1.3fr; }
+.front .step h3 { font-size: 11.5pt; }
+.front .step h3 span { width: 5.8mm; height: 5.8mm; font-size: 9.5pt; }
+.front .frame { font-size: 9.6pt; }
+.front .url { font-size: 11pt; }
+.front .section { margin-top: 12mm; }
+.front .cols { gap: 8mm; grid-template-columns: 1fr 1.05fr; }
+table.fix { font-size: 9.8pt; }
+table.fix td.k { width: 34mm; }
+.front .box h2 { margin-bottom: 1.5mm; }
+table.fix td { padding: 1mm 2mm 1mm 0; }
+.more { margin: 11mm 0 0; padding: 2.5mm 4mm; border: 0.4mm solid var(--accent); border-radius: 2mm; text-align: center; }
+.page:last-child { break-after: auto; }
+.row3 { display: grid; grid-template-columns: 52mm 1fr; gap: 6mm; align-items: center; }
+.charsrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.charsrow figure { margin: 0; }
+.charsrow img { width: 100%; display: block; border-radius: 1.2mm; border: 0.6mm solid #222; }
+.charsrow figcaption { font-size: 8.4pt; text-align: center; margin-top: .8mm; }
+.charsrow figcaption b { color: var(--accent); }
+table.set td { padding: .9mm 2mm .9mm 0; }
+table.set { font-size: 9.4pt; }
+table.set td.k { width: 27mm; }
+table.set td.d { color: #555; white-space: nowrap; text-align: right; padding-right: 0; }
+ol { margin: 0; padding-left: 5mm; }
+ol li { margin: .7mm 0; }
+.cmd { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; white-space: nowrap; }
+table.cmds { font-size: 8.4pt; }
+table.cmds td { padding: .4mm 2mm .4mm 0; }
+.note { color: #555; font-size: 8.5pt; margin: 1.5mm 0 0; }
+.box { background: var(--soft); border-radius: 2mm; padding: 2.4mm 4mm; }
+</style></head>
+<body><div class="page front">
+<h1>Textdisplay – Quick guide</h1>
+<p class="sub">Change the text with a phone or computer – no app and no internet needed.</p>
+<hr>
+
+<div class="hero">
+  <svg class="board" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Raleway, Arial, sans-serif">
+  <rect x="25" y="36" width="440" height="168" rx="10" fill="#eef2f7" stroke="#3b4a5e" stroke-width="2"/>
+  <g fill="#fff" stroke="#9aa6b4" stroke-width="1.6"><circle cx="48.0" cy="50" r="4.2"/><circle cx="69.4" cy="50" r="4.2"/><circle cx="90.8" cy="50" r="4.2"/><circle cx="112.2" cy="50" r="4.2"/><circle cx="133.6" cy="50" r="4.2"/><circle cx="155.0" cy="50" r="4.2"/><circle cx="176.4" cy="50" r="4.2"/><circle cx="197.8" cy="50" r="4.2"/><circle cx="219.2" cy="50" r="4.2"/><circle cx="240.6" cy="50" r="4.2"/><circle cx="262.0" cy="50" r="4.2"/><circle cx="283.4" cy="50" r="4.2"/><circle cx="304.8" cy="50" r="4.2"/><circle cx="326.2" cy="50" r="4.2"/><circle cx="347.6" cy="50" r="4.2"/><circle cx="369.0" cy="50" r="4.2"/><circle cx="390.4" cy="50" r="4.2"/><circle cx="411.8" cy="50" r="4.2"/><circle cx="433.2" cy="50" r="4.2"/><circle cx="454.6" cy="50" r="4.2"/><circle cx="48.0" cy="190" r="4.2"/><circle cx="69.4" cy="190" r="4.2"/><circle cx="90.8" cy="190" r="4.2"/><circle cx="112.2" cy="190" r="4.2"/><circle cx="133.6" cy="190" r="4.2"/><circle cx="155.0" cy="190" r="4.2"/><circle cx="176.4" cy="190" r="4.2"/><circle cx="197.8" cy="190" r="4.2"/><circle cx="219.2" cy="190" r="4.2"/><circle cx="240.6" cy="190" r="4.2"/><circle cx="262.0" cy="190" r="4.2"/><circle cx="283.4" cy="190" r="4.2"/><circle cx="304.8" cy="190" r="4.2"/><circle cx="326.2" cy="190" r="4.2"/><circle cx="347.6" cy="190" r="4.2"/><circle cx="369.0" cy="190" r="4.2"/><circle cx="390.4" cy="190" r="4.2"/><circle cx="411.8" cy="190" r="4.2"/><circle cx="433.2" cy="190" r="4.2"/><circle cx="454.6" cy="190" r="4.2"/></g>
+  <rect x="118" y="66" width="234" height="108" rx="3" fill="#111" stroke="#222" stroke-width="2"/>
+  <image href="disp_red.png" x="125" y="70" width="200" height="100" preserveAspectRatio="none"/>
+  <rect x="376" y="78" width="28" height="28" rx="3" fill="#fff" stroke="#222" stroke-width="2"/>
+  <circle cx="390" cy="92" r="7" fill="#ddd" stroke="#222" stroke-width="1.5"/>
+  <rect x="376" y="134" width="28" height="28" rx="3" fill="#fff" stroke="#222" stroke-width="2"/>
+  <circle cx="390" cy="148" r="7" fill="#ddd" stroke="#222" stroke-width="1.5"/>
+  <rect x="428" y="100" width="52" height="40" rx="8" fill="#eee" stroke="#222" stroke-width="2"/>
+  <rect x="440" y="113" width="40" height="14" rx="5" fill="#fff" stroke="#444" stroke-width="1.4"/>
+  <g stroke="#222" stroke-width="1.3" fill="none">
+    <polyline points="390,78 390,20"/>
+    <polyline points="390,162 390,226"/>
+    <polyline points="462,140 462,226"/>
+    <polyline points="235,66 235,20"/>
+  </g>
+  <g font-size="15" fill="#111" text-anchor="middle" font-weight="bold">
+    <text x="390" y="15">BOOT</text>
+    <text x="390" y="243">RESET</text>
+    <text x="466" y="243">USB-C</text>
+    <text x="235" y="15">Display</text>
+  </g>
+</svg>
+  <table class="keys">
+    <tr><td class="k" rowspan="3">BOOT</td><td class="n">1×</td><td>Rotate display by 180°</td></tr>
+    <tr><td class="n">2×</td><td>Show Wi-Fi name and address</td></tr>
+    <tr><td class="n">5 s</td><td>Reset Wi-Fi password<br><span class="hint">Display counts 3 – 2 – 1</span></td></tr>
+    <tr class="sep"><td class="k">RESET</td><td></td><td>Restart, settings are kept</td></tr>
+    <tr class="sep"><td class="k">USB-C</td><td></td><td>Power: charger, power bank, PC</td></tr>
+  </table>
+</div>
+
+<h2 class="big">Your own text in four steps</h2>
+<div class="steps">
+  <div class="step">
+    <h3><span>1</span>Power on</h3>
+    <p>Plug in the USB-C cable. The display shows the saved text.</p>
+    <p class="hint">No text saved yet? Then it shows the Wi-Fi name and address.</p>
+  </div>
+  <div class="step">
+    <h3><span>2</span>Connect</h3>
+    <div class="frame">
+      <div class="t">Settings › Wi-Fi</div>
+      <div class="wifi"><span>Home network</span></div>
+      <div class="wifi sel"><span>Textdisplay</span></div>
+    </div>
+    <p>No password needed. Ignore the “no internet” notice.</p>
+  </div>
+  <div class="step">
+    <h3><span>3</span>Open page</h3>
+    <p>The page usually opens by itself. Otherwise enter in the browser:</p>
+    <div class="url mono">192.168.4.1</div>
+  </div>
+  <div class="step">
+    <h3><span>4</span>Change text</h3>
+    <img class="shot" src="ui_text.png" alt="Text field of the settings page">
+    <p>Type the text, then tap <b>Speichern</b> (save) below.</p>
+    <img class="shot" src="ui_btn.png" alt="Save button">
+  </div>
+</div>
+
+<div class="cols section">
+  <div>
+    <h2>Good to know</h2>
+    <ul>
+      <li>Only upper case is shown. Umlauts are spelled out (ä → AE).</li>
+      <li>Long texts step through character by character.</li>
+      <li>Color, font size, brightness and marquee are set further down the page. The page itself is in German.</li>
+      <li>Afterwards, reconnect your phone to your usual Wi-Fi.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2>If something goes wrong</h2>
+    <table class="fix">
+      <tr><td class="k">No Wi-Fi</td><td>Unplug briefly.</td></tr>
+      <tr><td class="k">Page won’t load</td><td>Turn off mobile data.</td></tr>
+      <tr><td class="k">Upside down</td><td>Press BOOT once.</td></tr>
+      <tr><td class="k">Forgot password</td><td>Hold BOOT 5 s.</td></tr>
+    </table>
+  </div>
+</div>
+
+<p class="more">All settings, home network, password and more help: <b>see back</b></p>
+
+<div class="foot"><span>Wi-Fi: <b>Textdisplay</b></span><span>Password: none (default)</span><span>Address: <b>192.168.4.1</b></span></div>
+</div>
+
+<!-- ============================== Back ============================== -->
+<div class="page back">
+<h1>Textdisplay – Settings and help</h1>
+<hr>
+
+<div class="row3">
+  <div>
+    <h2>Font size</h2>
+    <p style="margin:0"><b>Zeichen auf dem Display</b> (characters on the display) sets how many characters
+      are visible at once. Fewer characters give a larger font; longer texts scroll.</p>
+  </div>
+  <div class="charsrow">
+    <figure><img src="chars3.png" alt="3 characters"><figcaption><b>3</b> – very large</figcaption></figure>
+    <figure><img src="chars4.png" alt="4 characters"><figcaption><b>4</b> – default</figcaption></figure>
+    <figure><img src="chars5.png" alt="5 characters"><figcaption><b>5</b> – more text</figcaption></figure>
+  </div>
+</div>
+
+<div class="section">
+  <h2>All settings on the page</h2>
+  <div class="cols"><table class="set"><tr><td class="k">Characters</td><td>3, 4 or 5 characters</td><td class="d">4</td></tr><tr><td class="k">Lit color</td><td>lit segments</td><td class="d">red</td></tr><tr><td class="k">Unlit</td><td>brightness, 0 = off</td><td class="d">6 %</td></tr><tr><td class="k">Background</td><td>free area</td><td class="d">black</td></tr><tr><td class="k">Char. width</td><td>narrow to wide</td><td class="d">66</td></tr><tr><td class="k">Stroke width</td><td>thin to bold</td><td class="d">9</td></tr></table><table class="set"><tr><td class="k">Slant</td><td>0 = upright</td><td class="d">8</td></tr><tr><td class="k">Brightness</td><td>backlight</td><td class="d">80 %</td></tr><tr><td class="k">Speed</td><td>characters per second</td><td class="d">3</td></tr><tr><td class="k">Gap</td><td>blanks before restart</td><td class="d">3</td></tr><tr><td class="k">Crossfade</td><td>smooth steps, 0 = off</td><td class="d">150 ms</td></tr><tr><td class="k">Rotate</td><td>display by 180°</td><td class="d">on</td></tr></table></div>
+  <p class="note">Default values on the right. Changes show immediately and are kept after <b>Speichern</b> (save).
+    <b>Standardeinstellungen wiederherstellen</b> (restore defaults) resets all values; text and Wi-Fi are kept.</p>
+</div>
+
+<div class="section">
+  <h2>Time instead of text</h2>
+  <p style="margin:0">Tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. Without internet the time is taken
+    from the phone when the page opens and keeps running; with a home network the display gets it from the internet.</p>
+</div>
+
+<div class="cols section">
+  <div>
+    <h2>Home network (optional)</h2>
+    <ol>
+      <li>Open the settings page (front).</li>
+      <li>Under <b>WLAN</b> enter name and password of your home network.</li>
+      <li>Tap <b>WLAN speichern &amp; neu starten</b> (save and restart).</li>
+      <li>Phone back to home Wi-Fi, open <span class="mono">textdisplay.local</span>.</li>
+    </ol>
+    <p class="note">If the address does not work (common on Android): press BOOT twice, the display
+      shows the home network IP. The own hotspot stays available as well.</p>
+  </div>
+  <div>
+    <h2>Hotspot password</h2>
+    <ul>
+      <li><b>Set:</b> under WLAN untick “Hotspot ohne Passwort”, enter a password (min. 8 characters),
+        save, reconnect with the password.</li>
+      <li><b>Remove:</b> tick “Hotspot ohne Passwort”, save.</li>
+      <li><b>Forgotten:</b> hold BOOT for 5 s until 3 – 2 – 1 has run.</li>
+    </ul>
+    <p class="note">The hotspot name can be changed there as well.</p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Which characters work?</h2>
+  <p style="margin:0">Letters (always upper case), digits and most punctuation. Umlauts are spelled out
+    (ä → AE, ö → OE, ü → UE, ß → SS), accents are dropped (é → E). Emojis and : ; @ ~ are removed.
+    At most 200 characters, kept without power.</p>
+</div>
+
+<div class="section box">
+  <h2>Troubleshooting</h2>
+  <table class="nw">
+    <tr><td class="k">Wi-Fi not visible</td><td>Unplug briefly.</td>
+        <td class="k">Display dark</td><td>Check cable/charger.</td></tr>
+    <tr><td class="k">Page won’t load</td><td>Mobile data off, <span class="mono">192.168.4.1</span></td>
+        <td class="k">Characters missing</td><td>not displayable (see above).</td></tr>
+    <tr><td class="k">Upside down</td><td>Press BOOT once.</td>
+        <td class="k">Forgot password</td><td>Hold BOOT for 5 s.</td></tr>
+    <tr><td class="k">Clock shows ----</td><td>Open page, take over time.</td>
+        <td class="k">Clock wrong</td><td>Tap “Uhrzeit vom Handy übernehmen”.</td></tr>
+  </table>
+</div>
+
+<div class="foot"><span>Textdisplay · back</span><span>Home network: <b>textdisplay.local</b></span><span>Hotspot: <b>192.168.4.1</b></span></div>
+</div>
+</body></html>

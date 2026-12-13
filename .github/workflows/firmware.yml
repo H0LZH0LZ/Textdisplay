@@ -48,6 +48,7 @@ jobs:
           zip -r dist/Textdisplay-Arduino.zip Textdisplay
           cp web/index.html site/
           cp dist/textdisplay.bin dist/textdisplay-t-display-s3.bin site/
+          cp docs/Anleitung-A4.pdf docs/Anleitung-A4-EN.pdf site/
           for m in manifest.json manifest-s3.json; do
             sed "s/\"version\": \"dev\"/\"version\": \"$VERSION\"/" web/$m > site/$m
           done

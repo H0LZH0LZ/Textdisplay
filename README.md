@@ -141,7 +141,7 @@ Nach dem Flashen einmal **RESET** drücken (beim T-Display-S3 heißt die Taste *
 - `Textdisplay/webpage.h`: Weboberfläche
 - `platformio.ini`: Build für beide Boards (`esp32s2-lcd` und `t-display-s3`)
 - `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin` (je Board)
-- `web/`: Flash-Webseite (ESP Web Tools) mit Board-Auswahl (`manifest.json`, `manifest-s3.json`)
+- `web/`: Projektseite für GitHub Pages (DE/EN, hell/dunkel) mit Simulation der Anzeige, Installieren im Browser per ESP Web Tools mit Board-Auswahl (`manifest.json`, `manifest-s3.json`) und serieller Konsole (Web Serial)
 - `docs/Anleitung-A4.pdf`: Anleitung zum Ausdrucken (2 Seiten, beidseitig) (Quelle: `docs/anleitung-a4/anleitung.html`,
   im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
 - `docs/anleitung-a4/fonts/`: Schrift Raleway für die Anleitung (SIL Open Font License, siehe `OFL.txt`)

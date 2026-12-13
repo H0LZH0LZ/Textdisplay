@@ -2,83 +2,1213 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Textdisplay – Firmware installieren</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Textdisplay</title>
+<meta name="description" content="Textdisplay: Firmware für ESP32-S2- und ESP32-S3-Boards mit kleinem LCD. Zeigt Text oder Uhrzeit im Stil einer 16-Segment-Anzeige.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%235f6368'/%3E%3Cpath fill='%23fff' d='M7 6h18l-2 3H9zM14.5 10h3v6.5h-3zM14.5 17.5h3V26h-3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script>
+// Kopf-Skript: Darstellung, Sprache und Menüzustand vor dem ersten Zeichnen setzen
+var KEY = 'textdisplay.';
+(function () {
+  try {
+    var d = document.documentElement;
+    var t = localStorage.getItem(KEY + 'theme');
+    if (t === 'light' || t === 'dark') { d.setAttribute('data-theme', t); d.style.colorScheme = t; }
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var l = (q === 'de' || q === 'en') ? q : localStorage.getItem(KEY + 'lang');
+    if (l !== 'de' && l !== 'en') l = /^de/i.test(navigator.language || '') ? 'de' : 'en';
+    d.lang = l;
+    if (localStorage.getItem(KEY + 'navoff') === '1') d.classList.add('navoff');
+  } catch (e) {}
+})();
+</script>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 <style>
-  body { font-family: system-ui, sans-serif; background: #16181d; color: #e8e8e8; margin: 0; padding: 24px; }
-  main { max-width: 620px; margin: auto; }
-  h1 { font-size: 1.6em; }
-  ol li { margin: .5em 0; line-height: 1.45; }
-  .box { background: #23262e; border-radius: 10px; padding: 16px 20px; margin: 20px 0; }
-  esp-web-install-button button[slot="activate"] { font-size: 1.15em; padding: 12px 22px; border: 0;
-    border-radius: 8px; background: #ff5a36; color: #fff; cursor: pointer; }
-  .warn { color: #ffb36b; }
-  code { background: #0e0f12; padding: 1px 5px; border-radius: 4px; }
-  small { color: #999; }
-  .boards label { display: block; padding: 10px 12px; margin: 6px 0; border-radius: 8px; background: #2c3039; cursor: pointer; }
-  .boards input { margin-right: 8px; }
-  .boards small { display: block; margin-left: 26px; }
+/* ---------- Farben ---------- */
+:root {
+  color-scheme: light dark;
+  --rad: 4px;
+  --bg: #f2f2f5; --card: #fff; --card2: #f2f2f5; --fg: #000; --mute: #38383d; --line: #e3e3e8; --hov: #e9e9ee;
+  --acc: #5f6368; --accfg: #fff;
+  --ok: #1e7e34; --okbg: #e6f4ea; --warn: #c2410c; --warnbg: #fff1e8; --err: #c62828; --errbg: #fdecec;
+  --sans: 'Raleway', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --top: env(safe-area-inset-top, 0px);
+  --left: env(safe-area-inset-left, 0px);
+}
+:root[data-theme="dark"] {
+  --bg: #000; --card: #1c1c1e; --card2: #000; --fg: #fff; --mute: #d0d0d6; --line: #2c2c2e; --hov: #2c2c2e;
+  --acc: #a1a1aa; --accfg: #0b0b0d;
+  --ok: #30d158; --okbg: #0d2a16; --warn: #ff9f0a; --warnbg: #2e1f05; --err: #ff6b6b; --errbg: #331414;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000; --card: #1c1c1e; --card2: #000; --fg: #fff; --mute: #d0d0d6; --line: #2c2c2e; --hov: #2c2c2e;
+    --acc: #a1a1aa; --accfg: #0b0b0d;
+    --ok: #30d158; --okbg: #0d2a16; --warn: #ff9f0a; --warnbg: #2e1f05; --err: #ff6b6b; --errbg: #331414;
+  }
+}
+html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !important; }
+
+/* ---------- Grundlagen ---------- */
+* { box-sizing: border-box; }
+html { background: var(--card); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+  font: 300 16px/1.45 var(--sans); letter-spacing: .01em; font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+b, strong { font-weight: 600; }
+a { color: inherit; }
+code, kbd, pre, .mono { font-family: var(--mono); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+
+/* ---------- Fortschritt und Menüknopf ---------- */
+#prog { position: fixed; top: var(--top); left: 0; right: 0; height: 3px; background: var(--acc);
+  transform: scaleX(0); transform-origin: 0 0; z-index: 36; pointer-events: none; }
+#menuBtn { position: fixed; top: calc(10px + var(--top)); left: calc(10px + var(--left)); z-index: 40;
+  width: 44px; height: 44px; border: 0; border-radius: var(--rad); background: transparent; cursor: pointer;
+  font-size: 22px; line-height: 44px; padding: 0; }
+#menuBtn:hover, #navClose:hover { background: var(--hov); }
+#menuBtn .x { display: none; }
+
+/* ---------- Seitenmenü ---------- */
+#nav { position: fixed; left: 0; bottom: 0; z-index: 34; width: min(78vw, 280px); background: var(--card);
+  border-right: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain;
+  top: 0; padding: calc(64px + var(--top)) 12px 24px calc(12px + var(--left));
+  transform: translateX(-105%); visibility: hidden; transition: transform .25s, visibility .25s; }
+html.navopen #nav { transform: none; visibility: visible; }
+html.navopen #menuBtn .m { display: none; }
+html.navopen #menuBtn .x { display: inline; }
+#navClose { position: absolute; top: calc(10px + var(--top)); right: 8px; width: 44px; height: 44px; border: 0;
+  background: transparent; border-radius: var(--rad); font-size: 22px; cursor: pointer; }
+#shade { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 33; opacity: 0; visibility: hidden;
+  transition: opacity .25s, visibility .25s; }
+html.navopen #shade { opacity: 1; visibility: visible; }
+.navopt { display: block; margin: 0 0 12px; font-size: 13px; color: var(--mute); font-weight: 400; }
+.navopt select { display: block; width: 100%; margin-top: 4px; font-size: 16px; min-height: 44px; padding: 0 10px;
+  background: var(--card2); border: 1px solid var(--line); border-radius: var(--rad); color: var(--fg); }
+#nav h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 600;
+  margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+#nav a { display: flex; align-items: center; min-height: 44px; padding: 6px 10px; border-radius: var(--rad);
+  text-decoration: none; font-weight: 400; }
+#nav a .num { width: 18px; color: var(--mute); }
+#nav a:hover { background: var(--hov); }
+#nav a.subnav { min-height: 34px; padding-left: 28px; font-size: 14px; color: var(--mute); }
+#nav a.cur { background: var(--hov); color: var(--acc); }
+#nav a.cur .num { color: var(--acc); }
+
+/* ---------- Inhalt ---------- */
+main { max-width: 640px; margin: 0 auto; padding: calc(80px + var(--top)) 16px 24px; }
+@media (min-width: 1000px) { main { max-width: 760px; } }
+main > h1 { position: fixed; top: var(--top); left: 0; right: 0; z-index: 30; height: 64px; margin: 0;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px 0 calc(68px + var(--left));
+  background: var(--card); border-bottom: 1px solid var(--line); font-weight: 600; font-size: clamp(13px, 4.4vw, 17px);
+  white-space: nowrap; }
+main > h1::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%;
+  height: calc(var(--top) + 50vh); background: var(--card); }
+main > h1 .t { overflow: hidden; text-overflow: ellipsis; }
+.ver { background: var(--acc); color: var(--accfg); font-size: 12px; font-weight: 600; padding: 2px 7px;
+  border-radius: var(--rad); letter-spacing: .02em; }
+
+/* Gruppen */
+.grp > h2 { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; font-size: 18px; font-weight: 700;
+  scroll-margin-top: calc(64px + var(--top)); }
+.grp > h2 .num { color: var(--mute); font-weight: 600; min-width: 1em; }
+.grp > section { background: var(--card); border: 1px solid var(--line); border-radius: var(--rad);
+  margin-bottom: 20px; padding: 6px 16px; }
+.grp.closed > section { display: none; }
+h2.coll { cursor: pointer; user-select: none; border-radius: var(--rad); }
+h2.coll .arr { margin-left: auto; width: 20px; height: 20px; color: var(--acc); transition: transform .2s; flex: none; }
+.grp.closed h2.coll .arr { transform: rotate(-90deg); }
+#allBtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px;
+  border: 1px solid var(--line); background: var(--card); border-radius: var(--rad); font-size: 13px; font-weight: 400;
+  cursor: pointer; }
+#allBtn:hover { background: var(--hov); }
+#allBtn svg { width: 16px; height: 16px; color: var(--acc); }
+@media (max-width: 359px) { #allBtn .lbl { display: none; } #allBtn { width: 34px; justify-content: center; padding: 0; } }
+.hl { background: var(--hov) !important; transition: background .3s; border-radius: var(--rad); }
+
+/* Einstieg */
+.intro .hero { padding: 20px 0 16px; border-top: 4px solid var(--acc); margin: 10px 0 0; }
+.hero .ht { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.hero p { margin: 0; font-size: 14px; color: var(--mute); }
+.sim { margin: 4px 0 14px; }
+.screen { background: #000; border-radius: var(--rad); padding: 10px; border: 1px solid var(--line); max-width: 560px; margin: 0 auto; }
+.screen canvas { display: block; width: 100%; height: auto; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px auto 0; align-items: flex-end; max-width: 560px; }
+.ctrl .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute); font-weight: 400; }
+.ctrl .f.grow { flex: 1 1 220px; }
+.ctrl input[type=text] { min-height: 44px; font-size: 16px; padding: 0 10px; background: var(--card2);
+  border: 1px solid var(--line); border-radius: var(--rad); color: var(--fg); width: 100%; text-transform: uppercase; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: var(--card2); }
+.seg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: transparent; cursor: pointer;
+  font-size: 14px; font-weight: 400; color: var(--fg); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--hov); }
+.seg button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.facts li { background: var(--card2); border-radius: var(--rad); padding: 8px 10px; font-size: 13px; color: var(--mute); }
+.facts li b { display: block; color: var(--fg); font-size: 14px; }
+
+/* Kacheln */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.grp > section.tiles { background: none; border: 0; padding: 0; }
+a.row { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 10px 12px 10px 14px; text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: var(--rad); }
+a.row:hover { background: var(--hov); }
+a.row .tx { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+a.row .tt { font-weight: 700; font-size: 15px; }
+small.note { font-size: 12.5px; color: var(--mute); font-weight: 400; }
+a.row .go { color: var(--acc); font-size: 22px; font-weight: 400; }
+
+/* Fließtext */
+.doc { font-size: 15px; line-height: 1.5; padding-bottom: 12px; }
+.doc h3 { font-size: 16px; font-weight: 700; margin: 34px 0 10px; padding-left: 10px; border-left: 3px solid var(--acc);
+  scroll-margin-top: calc(120px + var(--top)); }
+.doc > h3:first-child, .doc > h3:nth-child(2), .doc > div > h3:first-child { margin-top: 16px; }
+.doc p { margin: 8px 0; }
+.doc ul, .doc ol { padding-left: 22px; margin: 8px 0; }
+.doc li { margin: 4px 0; }
+.tw { overflow-x: auto; margin: 10px 0; }
+.tw table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tw th, .tw td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.tw th { background: var(--card2); font-weight: 600; }
+.doc code { background: var(--card2); border-radius: var(--rad); padding: 1px 5px; font-size: .9em; white-space: nowrap; }
+.doc pre { background: var(--card2); border-radius: var(--rad); padding: 10px 12px; overflow-x: auto; font-size: 13.5px; }
+.doc pre code { padding: 0; white-space: pre; }
+.doc code.wrap { white-space: normal; word-spacing: .15em; }
+kbd { display: inline-block; font-size: .85em; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: var(--rad); background: var(--card2); font-weight: 600; }
+.note, .warn, .ok, .err { background: var(--card2); border-left: 3px solid var(--acc); border-radius: var(--rad);
+  padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+.warn { border-left-color: var(--warn); background: var(--warnbg); }
+.ok { border-left-color: var(--ok); background: var(--okbg); }
+.err { border-left-color: var(--err); background: var(--errbg); }
+.step { display: flex; gap: 12px; margin: 10px 0; align-items: flex-start; }
+.step b.n { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: var(--acc);
+  color: var(--accfg); border-radius: var(--rad); font-size: 13px; font-weight: 700; margin-top: 1px; }
+.step > div { flex: 1; min-width: 0; }
+.step ~ .note, .step ~ .warn, .step ~ figure, .ind { margin-left: 38px; }
+.doc figure { margin: 12px 0; }
+.doc figcaption { font-size: 12.5px; color: var(--mute); text-align: center; margin-top: 6px; }
+
+/* Installieren und Konsole */
+.boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.boards label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; min-height: 44px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--rad); background: var(--card2); }
+.boards label:has(input:checked) { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.boards input { margin: 4px 0 0; width: 18px; height: 18px; accent-color: var(--acc); flex: none; }
+.boards small { display: block; font-size: 12.5px; color: var(--mute); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0;
+  border-radius: var(--rad); background: var(--acc); color: var(--accfg); font-weight: 600; font-size: 15px; cursor: pointer; }
+.btn.sec { background: var(--card2); color: var(--fg); border: 1px solid var(--line); font-weight: 400; }
+.btn.sec:hover { background: var(--hov); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+esp-web-install-button { display: block; margin: 12px 0; }
+/* Hinweise erst zeigen, wenn ESP Web Tools geladen ist und entschieden hat */
+esp-web-install-button:not(:defined) [slot="unsupported"], esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
+.instv { font-size: 12.5px; color: var(--mute); }
+.con { border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; margin: 10px 0; }
+.con .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; background: var(--card2);
+  border-bottom: 1px solid var(--line); }
+.con .st { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--mute); }
+.con .st i { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); display: inline-block; }
+.con .st.on i { background: var(--ok); }
+.con .st.on { color: var(--ok); }
+.con .st.bad i { background: var(--err); }
+.con .st.bad { color: var(--err); }
+#conOut { margin: 0; height: 240px; overflow: auto; padding: 10px; font: 13px/1.4 var(--mono); white-space: pre-wrap;
+  word-break: break-word; background: var(--card); border-radius: 0; }
+.con form { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--line); background: var(--card2); }
+.con input { flex: 1; min-width: 0; min-height: 44px; font: 15px var(--mono); padding: 0 10px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--rad); }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick .btn { min-height: 36px; padding: 0 10px; font-size: 13px; font-family: var(--mono); }
+
+/* Fußzeile */
+footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; padding: 8px 16px 28px; }
+
+/* ---------- Breite Fenster: Menü fest links ---------- */
+@media (min-width: 1100px) {
+  #nav { top: calc(64px + var(--top)); width: 280px; padding-top: 16px; z-index: 20;
+    transform: none; visibility: visible; transition: transform .25s, visibility .25s; }
+  html.navoff #nav { transform: translateX(-105%); visibility: hidden; }
+  #navClose, #shade { display: none; }
+  main { max-width: none; margin-left: 280px; padding-left: 40px; padding-right: 40px; transition: margin-left .25s; }
+  main > *:not(h1) { max-width: 900px; margin-left: auto; margin-right: auto; }
+  footer.copy { margin-left: 280px; transition: margin-left .25s; }
+  html.navoff main, html.navoff footer.copy { margin-left: 0; }
+}
+
+/* ---------- Schmale Fenster ---------- */
+@media (max-width: 599px) {
+  main { padding-left: 12px; padding-right: 12px; }
+  .grp > section { padding: 6px 12px; }
+  .tw table, .tw tbody, .tw tr, .tw td { display: block; width: 100%; }
+  .tw thead { display: none; }
+  .tw tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .tw td { border: 0; padding: 2px 0; }
+  .tw td:first-child { font-weight: 600; }
+  .tw td[data-th]::before { content: attr(data-th); display: block; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--mute); font-weight: 600; }
+  .doc pre, .doc pre code { white-space: pre-wrap; word-break: break-word; }
+  .step ~ .note, .step ~ .warn, .step ~ figure, .ind { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 </style>
 </head>
-<body><main>
-<h1>Textdisplay – Firmware installieren</h1>
-<p>Das Installieren läuft direkt hier im Browser, du brauchst keine weitere Software.</p>
+<body>
+<div id="prog" aria-hidden="true"></div>
+<button id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button>
 
-<div class="box boards">
-<b>1. Board auswählen</b>
-<label><input type="radio" name="board" value="s2" checked>Waveshare ESP32-S2-LCD-0.96
-  <small>Standard. Kleines Display 0,96″ (160 × 80)</small></label>
-<label><input type="radio" name="board" value="s3">LILYGO T-Display-S3
-  <small>Display 1,9″ (320 × 170), ESP32-S3</small></label>
+<nav id="nav" aria-hidden="true" aria-label="Menü / Menu">
+  <button id="navClose" type="button" aria-label="Menü schließen / Close menu">✕</button>
+  <label class="navopt">Sprache / Language
+    <select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select>
+  </label>
+  <label class="navopt">Darstellung / Appearance
+    <select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
+  </label>
+  <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+  <a href="#projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
+  <a href="#links"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
+
+  <a href="#kap1"><span class="num">1</span><span data-l="de">Installieren</span><span data-l="en">Install</span></a>
+  <a class="subnav" data-l="de" href="#kap1-1">Im Browser installieren</a>
+  <a class="subnav" data-l="en" href="#kap1-1-en">Install in the browser</a>
+  <a class="subnav" data-l="de" href="#kap1-2">Andere Wege</a>
+  <a class="subnav" data-l="en" href="#kap1-2-en">Other ways</a>
+
+  <a href="#kap2"><span class="num">2</span><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
+  <a class="subnav" data-l="de" href="#kap2-1">Mit dem Handy verbinden</a>
+  <a class="subnav" data-l="en" href="#kap2-1-en">Connect your phone</a>
+  <a class="subnav" data-l="de" href="#kap2-2">Einstellungsseite</a>
+  <a class="subnav" data-l="en" href="#kap2-2-en">Settings page</a>
+  <a class="subnav" data-l="de" href="#kap2-3">Uhrzeit</a>
+  <a class="subnav" data-l="en" href="#kap2-3-en">Clock</a>
+  <a class="subnav" data-l="de" href="#kap2-4">BOOT-Taste</a>
+  <a class="subnav" data-l="en" href="#kap2-4-en">BOOT button</a>
+
+  <a href="#kap3"><span class="num">3</span><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></a>
+  <a class="subnav" data-l="de" href="#kap3-1">Darstellung</a>
+  <a class="subnav" data-l="en" href="#kap3-1-en">Appearance</a>
+  <a class="subnav" data-l="de" href="#kap3-2">WLAN und Passwort</a>
+  <a class="subnav" data-l="en" href="#kap3-2-en">Wi-Fi and password</a>
+  <a class="subnav" data-l="de" href="#kap3-3">Welche Zeichen gehen?</a>
+  <a class="subnav" data-l="en" href="#kap3-3-en">Supported characters</a>
+
+  <a href="#kap4"><span class="num">4</span><span data-l="de">Serielle Konsole</span><span data-l="en">Serial console</span></a>
+  <a class="subnav" data-l="de" href="#kap4-1">Im Browser verbinden</a>
+  <a class="subnav" data-l="en" href="#kap4-1-en">Connect in the browser</a>
+  <a class="subnav" data-l="de" href="#kap4-2">Befehle</a>
+  <a class="subnav" data-l="en" href="#kap4-2-en">Commands</a>
+
+  <a href="#kap5"><span class="num">5</span>Hardware</a>
+  <a class="subnav" data-l="de" href="#kap5-1">Waveshare ESP32-S2-LCD-0.96</a>
+  <a class="subnav" data-l="en" href="#kap5-1-en">Waveshare ESP32-S2-LCD-0.96</a>
+  <a class="subnav" data-l="de" href="#kap5-2">LILYGO T-Display-S3</a>
+  <a class="subnav" data-l="en" href="#kap5-2-en">LILYGO T-Display-S3</a>
+
+  <a href="#kap6"><span class="num">6</span><span data-l="de">Hilfe bei Problemen</span><span data-l="en">Troubleshooting</span></a>
+
+  <a href="#herkunft"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></a>
+</nav>
+
+<main>
+<h1><span class="t">Textdisplay</span><span class="ver">v1.0</span></h1>
+
+<!-- ============ Projekt ============ -->
+<div class="grp" id="projekt">
+  <h2><span data-l="de">Projekt</span><span data-l="en">Project</span>
+    <button id="allBtn" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path id="allIco" d="M4 3l4 4 4-4M4 9l4 4 4-4"/></svg><span class="lbl"></span></button>
+  </h2>
+  <section class="intro">
+    <div class="hero">
+      <p class="ht" data-l="de">Text oder Uhrzeit als 16-Segment-Anzeige</p>
+      <p class="ht" data-l="en">Text or time as a 16-segment display</p>
+      <p data-l="de">Firmware für kleine ESP32-Boards mit LCD. Den Text stellst du mit dem Handy ein, ohne App und ohne Internet.
+        Lange Texte laufen Zeichen für Zeichen durch wie bei einer echten Segmentanzeige. Auf Wunsch zeigt das Display stattdessen die Uhrzeit.</p>
+      <p data-l="en">Firmware for small ESP32 boards with an LCD. You set the text from your phone, without an app and without internet.
+        Long texts step through character by character like on a real segment display. Optionally the display shows the time instead.</p>
+    </div>
+    <div class="sim">
+      <div class="screen"><canvas id="simCv" width="640" height="320" role="img"></canvas></div>
+      <div class="ctrl">
+        <label class="f grow"><span data-l="de">Text ausprobieren</span><span data-l="en">Try a text</span>
+          <input id="simTxt" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+        <div class="f"><span data-l="de">Anzeige</span><span data-l="en">Mode</span>
+          <div class="seg" id="simMode"><button type="button" data-v="text" aria-pressed="true">Text</button><button type="button" data-v="clock" aria-pressed="false"><span data-l="de">Uhrzeit</span><span data-l="en">Clock</span></button></div></div>
+        <div class="f"><span data-l="de">Zeichen</span><span data-l="en">Characters</span>
+          <div class="seg" id="simChars"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button></div></div>
+        <div class="f">Board
+          <div class="seg" id="simBoard"><button type="button" data-v="s2" aria-pressed="true">S2</button><button type="button" data-v="s3" aria-pressed="false">S3</button></div></div>
+      </div>
+    </div>
+    <ul class="facts">
+      <li><b>2 Boards</b><span data-l="de">Waveshare ESP32-S2 (Standard) und LILYGO T-Display-S3</span><span data-l="en">Waveshare ESP32-S2 (default) and LILYGO T-Display-S3</span></li>
+      <li><b><span data-l="de">Ohne App</span><span data-l="en">No app</span></b><span data-l="de">eigener WLAN-Hotspot mit Einstellungsseite</span><span data-l="en">own Wi-Fi hotspot with settings page</span></li>
+      <li><b><span data-l="de">Uhrzeit</span><span data-l="en">Clock</span></b><span data-l="de">per Internet (NTP) oder vom Handy übernommen</span><span data-l="en">via internet (NTP) or taken from your phone</span></li>
+    </ul>
+  </section>
 </div>
 
-<div class="box">
-<b>2. Board in den Download-Modus bringen</b>
-<ol>
-  <li>Board per USB-C-Kabel mit dem Computer verbinden.</li>
-  <li>Die Taste <b>BOOT</b> gedrückt halten.</li>
-  <li>Kurz die Taste <b><span class="rst">RESET</span></b> drücken.</li>
-  <li><b>BOOT</b> loslassen. Das Display bleibt jetzt dunkel, das ist richtig.</li>
-</ol>
-<small class="s3only" hidden>Hinweis: Wenn kein Anschluss erscheint, das USB-Kabel bei gedrückter
-  BOOT-Taste neu einstecken.</small>
+<!-- ============ Links & Dokumente ============ -->
+<div class="grp" id="links">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section class="tiles">
+    <a class="row" href="#kap1-1"><span class="tx"><span class="tt"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></span>
+      <small class="note"><span data-l="de">direkt hier im Browser, Chrome oder Edge</span><span data-l="en">right here in the browser, Chrome or Edge</span></small></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/releases/tag/latest" target="_blank" rel="noopener"><span class="tx"><span class="tt">Release „latest“</span>
+      <small class="note"><span data-l="de">Firmware-Dateien für beide Boards und Arduino-ZIP</span><span data-l="en">firmware files for both boards and Arduino ZIP</span></small></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/blob/main/docs/Anleitung-A4.pdf" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Kurzanleitung A4</span><span data-l="en">Quick guide A4</span></span>
+      <small class="note"><span data-l="de">PDF zum Ausdrucken, beidseitig</span><span data-l="en">PDF for printing, double-sided (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/blob/main/ANLEITUNG.md" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Anleitung</span><span data-l="en">User guide</span></span>
+      <small class="note"><span data-l="de">Schritt für Schritt: Text ändern, Uhrzeit, WLAN</span><span data-l="en">step by step: text, clock, Wi-Fi (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay/blob/main/FLASHEN.md" target="_blank" rel="noopener"><span class="tx"><span class="tt"><span data-l="de">Flashen ausführlich</span><span data-l="en">Flashing in detail</span></span>
+      <small class="note"><span data-l="de">Browser, Arduino IDE, PlatformIO</span><span data-l="en">browser, Arduino IDE, PlatformIO (German)</span></small></span><span class="go" aria-hidden="true">›</span></a>
+    <a class="row" href="https://github.com/H0LZH0LZ/Textdisplay" target="_blank" rel="noopener"><span class="tx"><span class="tt">Repository</span>
+      <small class="note"><span data-l="de">Quellcode auf GitHub</span><span data-l="en">source code on GitHub</span></small></span><span class="go" aria-hidden="true">›</span></a>
+  </section>
 </div>
 
-<p>
-<esp-web-install-button id="inst" manifest="manifest.json">
-  <button slot="activate">Firmware installieren</button>
-  <span slot="unsupported" class="warn">Dein Browser unterstützt das leider nicht. Bitte
-    <b>Chrome</b> oder <b>Edge</b> auf einem Computer verwenden (nicht Firefox/Safari, nicht am Handy).</span>
-  <span slot="not-allowed" class="warn">Das geht nur über eine sichere Verbindung (https).</span>
-</esp-web-install-button>
-</p>
+<!-- ============ 1 Installieren ============ -->
+<div class="grp" id="kap1">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Installieren</span><span data-l="en">Install</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <h3 id="kap1-1" data-l="de">1.1 Im Browser installieren</h3>
+    <h3 id="kap1-1-en" data-l="en">1.1 Install in the browser</h3>
+    <p data-l="de">Das Installieren läuft direkt hier, ohne weitere Software. Nötig ist <b>Chrome</b> oder <b>Edge</b> auf einem Computer.</p>
+    <p data-l="en">Installation runs right here, no other software needed. You need <b>Chrome</b> or <b>Edge</b> on a computer.</p>
 
-<ol>
-  <li>Auf <b>Firmware installieren</b> klicken und im Fenster den Anschluss auswählen
-    (meist „ESP32-S2“, „ESP32-S3“, „USB JTAG/serial debug unit“ bzw. „COM…“).</li>
-  <li><b>Install</b> bestätigen. Das Installieren dauert etwa eine Minute.</li>
-  <li>Wenn „Installation complete“ erscheint: einmal <b><span class="rst">RESET</span></b> drücken.
-    Danach erscheint die Anzeige auf dem Display.</li>
-</ol>
+    <div class="step"><b class="n">1</b><div><b data-l="de">Board auswählen</b><b data-l="en">Choose your board</b>
+      <div class="boards" role="radiogroup">
+        <label><input type="radio" name="board" value="s2" checked><span>Waveshare ESP32-S2-LCD-0.96
+          <small><span data-l="de">Standard · 0,96″, 160 × 80</span><span data-l="en">default · 0.96″, 160 × 80</span></small></span></label>
+        <label><input type="radio" name="board" value="s3"><span>LILYGO T-Display-S3
+          <small><span data-l="de">1,9″, 320 × 170 · ESP32-S3</span><span data-l="en">1.9″, 320 × 170 · ESP32-S3</span></small></span></label>
+      </div></div></div>
+    <div class="step"><b class="n">2</b><div>
+      <span data-l="de">Board per USB-C anschließen und in den <b>Download-Modus</b> bringen: <kbd>BOOT</kbd> gedrückt halten, kurz <kbd class="rst">RESET</kbd> drücken, <kbd>BOOT</kbd> loslassen. Das Display bleibt dunkel, das ist richtig.</span>
+      <span data-l="en">Connect the board via USB-C and put it into <b>download mode</b>: hold <kbd>BOOT</kbd>, briefly press <kbd class="rst">RESET</kbd>, release <kbd>BOOT</kbd>. The display stays dark, that is expected.</span>
+    </div></div>
+    <div class="step"><b class="n">3</b><div>
+      <span data-l="de">Auf <b>Firmware installieren</b> klicken, den Anschluss wählen (z. B. „ESP32-S2“, „ESP32-S3“, „USB JTAG/serial debug unit“ oder „COM…“) und <b>Install</b> bestätigen. Das dauert etwa eine Minute.</span>
+      <span data-l="en">Click <b>Install firmware</b>, choose the port (e.g. “ESP32-S2”, “ESP32-S3”, “USB JTAG/serial debug unit” or “COM…”) and confirm <b>Install</b>. It takes about a minute.</span>
+      <esp-web-install-button id="inst" manifest="manifest.json">
+        <button slot="activate" class="btn" type="button"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></button>
+        <div slot="unsupported" class="warn"><span data-l="de">Dein Browser kann das leider nicht. Bitte <b>Chrome</b> oder <b>Edge</b> auf einem Computer verwenden (nicht Firefox oder Safari, nicht am Handy).</span><span data-l="en">Your browser does not support this. Please use <b>Chrome</b> or <b>Edge</b> on a computer (not Firefox or Safari, not on a phone).</span></div>
+        <div slot="not-allowed" class="warn"><span data-l="de">Das geht nur über eine sichere Verbindung (https).</span><span data-l="en">This only works over a secure connection (https).</span></div>
+      </esp-web-install-button>
+      <div class="instv" id="instVer"></div>
+    </div></div>
+    <div class="step"><b class="n">4</b><div>
+      <span data-l="de">Nach „Installation complete“ einmal <kbd class="rst">RESET</kbd> drücken. Danach erscheint die Anzeige.</span>
+      <span data-l="en">After “Installation complete”, press <kbd class="rst">RESET</kbd> once. The display then starts.</span>
+    </div></div>
+    <div class="note" data-l="de">Bei der ersten Installation werden alle bisherigen Daten auf dem Board gelöscht. Spätere Updates fragen, ob die Einstellungen erhalten bleiben sollen.</div>
+    <div class="note" data-l="en">The first installation erases all data on the board. Later updates ask whether to keep the settings.</div>
 
-<p><small>Bei der ersten Installation werden alle bisherigen Daten auf dem Board gelöscht.
-Wie man danach den Text ändert, steht in der Anleitung im Repository (<code>ANLEITUNG.md</code>).</small></p>
-<p><small id="ver"></small></p>
+    <h3 id="kap1-2" data-l="de">1.2 Andere Wege</h3>
+    <h3 id="kap1-2-en" data-l="en">1.2 Other ways</h3>
+    <div data-l="de">
+      <p><b>Espressif Web-Flasher:</b> aus dem Release „latest“ die Datei für dein Board laden und mit
+        <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">esptool-js</a> an Adresse <code>0x0</code> schreiben.</p>
+      <p><b>Arduino IDE:</b> <code>Textdisplay-Arduino.zip</code> entpacken, <code>Textdisplay/Textdisplay.ino</code> öffnen.
+        Board <b>ESP32S2 Dev Module</b> bzw. <b>LilyGo T-Display-S3</b>, <i>USB CDC On Boot</i>: <b>Enabled</b>.
+        Zusätzliche Bibliotheken sind nicht nötig; der Display-Treiber wird am Chip erkannt.</p>
+      <p><b>PlatformIO:</b></p>
+    </div>
+    <div data-l="en">
+      <p><b>Espressif web flasher:</b> download the file for your board from the “latest” release and write it with
+        <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">esptool-js</a> to address <code>0x0</code>.</p>
+      <p><b>Arduino IDE:</b> unzip <code>Textdisplay-Arduino.zip</code>, open <code>Textdisplay/Textdisplay.ino</code>.
+        Board <b>ESP32S2 Dev Module</b> or <b>LilyGo T-Display-S3</b>, <i>USB CDC On Boot</i>: <b>Enabled</b>.
+        No extra libraries are needed; the display driver is chosen by chip.</p>
+      <p><b>PlatformIO:</b></p>
+    </div>
+    <pre><code># Waveshare ESP32-S2-LCD-0.96
+pio run -e esp32s2-lcd -t upload
+# LILYGO T-Display-S3
+pio run -e t-display-s3 -t upload</code></pre>
+    <div class="tw"><table>
+      <thead><tr><th>Board</th><th data-l="de">Datei im Release</th><th data-l="en">File in the release</th><th data-l="de">Adresse</th><th data-l="en">Address</th></tr></thead>
+      <tbody>
+        <tr><td>Waveshare ESP32-S2-LCD-0.96</td><td data-th="Datei / File"><code>textdisplay.bin</code></td><td data-th="Adresse / Address"><code>0x0</code></td></tr>
+        <tr><td>LILYGO T-Display-S3</td><td data-th="Datei / File"><code>textdisplay-t-display-s3.bin</code></td><td data-th="Adresse / Address"><code>0x0</code></td></tr>
+      </tbody></table></div>
+  </div></section>
+</div>
+
+<!-- ============ 2 Bedienung ============ -->
+<div class="grp" id="kap2">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">2</span><span data-l="de">Bedienung</span><span data-l="en">Operation</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <div data-l="de">
+      <h3 id="kap2-1">2.1 Mit dem Handy verbinden</h3>
+      <div class="step"><b class="n">1</b><div>Display mit USB-Strom versorgen (Netzteil, Powerbank oder Computer). Ohne gespeicherten Text zeigt es WLAN-Namen und Adresse.</div></div>
+      <div class="step"><b class="n">2</b><div>Am Handy das WLAN <b>Textdisplay</b> wählen. In der Standardeinstellung ist kein Passwort nötig. Meldet das Handy „kein Internet“: trotzdem verbunden bleiben.</div></div>
+      <div class="step"><b class="n">3</b><div>Die Einstellungsseite öffnet sich meist von selbst. Sonst im Browser <b class="mono">http://192.168.4.1</b> eingeben.</div></div>
+      <div class="step"><b class="n">4</b><div>Oben den Text eintippen und <b>Speichern</b> antippen. Der Text bleibt auch ohne Strom gespeichert.</div></div>
+
+      <h3 id="kap2-2">2.2 Einstellungsseite</h3>
+      <p>Schieberegler und Farben wirken sofort auf dem Display, <b>Speichern</b> übernimmt sie dauerhaft.
+        <b>Standardeinstellungen wiederherstellen</b> setzt die Darstellung zurück, Text und WLAN bleiben erhalten.
+        Ist ein Heimnetz eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.</p>
+
+      <h3 id="kap2-3">2.3 Uhrzeit</h3>
+      <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
+        Minuten mit blinkendem Doppelpunkt; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.</p>
+      <ul>
+        <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
+        <li><b>Ohne Internet:</b> Beim Öffnen der Einstellungsseite wird die Uhrzeit vom Handy übernommen, jederzeit auch mit
+          <b>Uhrzeit vom Handy übernehmen</b>. Danach zählt das Display selbst weiter. Nach dem Ausstecken neu übernehmen.</li>
+        <li><b>Vom Computer:</b> in der <a href="#kap4-1">seriellen Konsole</a> mit <b>Uhrzeit vom Computer stellen</b>.</li>
+      </ul>
+      <div class="note">Zeitzone Deutschland, Sommer- und Winterzeit stellen sich selbst um. Im Uhrmodus zeigt das Display immer 4 Stellen.</div>
+
+      <h3 id="kap2-4">2.4 BOOT-Taste</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Drücken</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td>1×</td><td data-th="Wirkung">Anzeige um 180° drehen (bleibt gespeichert)</td></tr>
+          <tr><td>2× schnell</td><td data-th="Wirkung">WLAN-Name, ggf. Passwort und Adressen als Lauftext; erneut 2× blendet sie aus</td></tr>
+          <tr><td>5 s halten</td><td data-th="Wirkung">Hotspot-Passwort löschen (Hotspot wieder offen); das Display zählt 3 – 2 – 1, früheres Loslassen bricht ab</td></tr>
+        </tbody></table></div>
+      <p><kbd>RESET</kbd> (beim T-Display-S3 <kbd>RST</kbd>) startet neu, alle Einstellungen bleiben erhalten.</p>
+    </div>
+    <div data-l="en">
+      <h3 id="kap2-1-en">2.1 Connect your phone</h3>
+      <div class="step"><b class="n">1</b><div>Power the display via USB (charger, power bank or computer). Without a saved text it shows the Wi-Fi name and address.</div></div>
+      <div class="step"><b class="n">2</b><div>On your phone, join the Wi-Fi <b>Textdisplay</b>. By default no password is needed. If the phone reports “no internet”, stay connected anyway.</div></div>
+      <div class="step"><b class="n">3</b><div>The settings page usually opens by itself. Otherwise enter <b class="mono">http://192.168.4.1</b> in the browser.</div></div>
+      <div class="step"><b class="n">4</b><div>Type the text at the top and tap <b>Speichern</b> (save). The text is kept without power.</div></div>
+
+      <h3 id="kap2-2-en">2.2 Settings page</h3>
+      <p>Sliders and colors take effect immediately, <b>Speichern</b> (save) stores them permanently.
+        <b>Standardeinstellungen wiederherstellen</b> (restore defaults) resets the appearance; text and Wi-Fi are kept.
+        With a home network configured, the page is also reachable at <b class="mono">http://textdisplay.local</b>.
+        The settings page itself is in German.</p>
+
+      <h3 id="kap2-3-en">2.3 Clock</h3>
+      <p>In the <b>Uhrzeit</b> (time) section tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. The display shows hours and
+        minutes with a blinking colon; until the clock is set it shows <code>--:--</code>.</p>
+      <ul>
+        <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
+        <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
+          <b>Uhrzeit vom Handy übernehmen</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
+        <li><b>From a computer:</b> in the <a href="#kap4-1">serial console</a> with <b>Set time from computer</b>.</li>
+      </ul>
+      <div class="note">Time zone Germany, daylight saving time switches automatically. Clock mode always uses 4 digits.</div>
+
+      <h3 id="kap2-4-en">2.4 BOOT button</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Press</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>1×</td><td data-th="Effect">rotate the display by 180° (saved)</td></tr>
+          <tr><td>2× quickly</td><td data-th="Effect">scroll Wi-Fi name, password if set, and addresses; 2× again hides it</td></tr>
+          <tr><td>hold 5 s</td><td data-th="Effect">clear the hotspot password (hotspot open again); the display counts 3 – 2 – 1, releasing earlier cancels</td></tr>
+        </tbody></table></div>
+      <p><kbd>RESET</kbd> (<kbd>RST</kbd> on the T-Display-S3) restarts; all settings are kept.</p>
+    </div>
+  </div></section>
+</div>
+
+<!-- ============ 3 Einstellungen ============ -->
+<div class="grp" id="kap3">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Einstellungen</span><span data-l="en">Settings</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <div data-l="de">
+      <h3 id="kap3-1">3.1 Darstellung</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Bereich</th><th>Standard</th></tr></thead>
+        <tbody>
+          <tr><td>Zeichen</td><td data-th="Bedeutung">so viele Zeichen passen aufs Display (Schriftgröße)</td><td data-th="Bereich">3 – 5</td><td data-th="Standard">4</td></tr>
+          <tr><td>Leuchtfarbe</td><td data-th="Bedeutung">Farbe der leuchtenden Segmente</td><td data-th="Bereich">frei</td><td data-th="Standard">rot</td></tr>
+          <tr><td>Unbeleuchtet</td><td data-th="Bedeutung">Helligkeit der nicht leuchtenden Segmente in % der Leuchtfarbe, 0 = aus</td><td data-th="Bereich">0 – 30 %</td><td data-th="Standard">6 %</td></tr>
+          <tr><td>Hintergrund</td><td data-th="Bedeutung">Farbe der freien Fläche</td><td data-th="Bereich">frei</td><td data-th="Standard">schwarz</td></tr>
+          <tr><td>Zeichenbreite</td><td data-th="Bedeutung">in % der Höhe</td><td data-th="Bereich">30 – 90</td><td data-th="Standard">66</td></tr>
+          <tr><td>Strichstärke</td><td data-th="Bedeutung">in % der Höhe</td><td data-th="Bereich">5 – 20</td><td data-th="Standard">9</td></tr>
+          <tr><td>Schrägstellung</td><td data-th="Bedeutung">0 = senkrecht</td><td data-th="Bereich">0 – 30 %</td><td data-th="Standard">8 %</td></tr>
+          <tr><td>Helligkeit</td><td data-th="Bedeutung">Hintergrundbeleuchtung</td><td data-th="Bereich">5 – 100 %</td><td data-th="Standard">80 %</td></tr>
+          <tr><td>Geschwindigkeit</td><td data-th="Bedeutung">Lauftext in Zeichen pro Sekunde</td><td data-th="Bereich">1 – 10</td><td data-th="Standard">3</td></tr>
+          <tr><td>Leerstellen</td><td data-th="Bedeutung">Lücke, bevor der Lauftext neu beginnt</td><td data-th="Bereich">0 – 10</td><td data-th="Standard">3</td></tr>
+          <tr><td>Überblendung</td><td data-th="Bedeutung">weicher Übergang je Schritt, 0 = aus</td><td data-th="Bereich">0 – 500 ms</td><td data-th="Standard">150 ms</td></tr>
+          <tr><td>Drehen</td><td data-th="Bedeutung">Anzeige um 180°</td><td data-th="Bereich">an / aus</td><td data-th="Standard">an</td></tr>
+          <tr><td>Uhrzeit</td><td data-th="Bedeutung">Uhrzeit statt Text anzeigen</td><td data-th="Bereich">an / aus</td><td data-th="Standard">aus</td></tr>
+        </tbody></table></div>
+
+      <h3 id="kap3-2">3.2 WLAN und Passwort</h3>
+      <ul>
+        <li><b>Hotspot:</b> Name <b>Textdisplay</b>, in der Standardeinstellung ohne Passwort. Zum Festlegen unter <b>WLAN</b> den Haken
+          „Hotspot ohne Passwort“ entfernen, ein Passwort mit mindestens 8 Zeichen eingeben und <b>WLAN speichern &amp; neu starten</b>.</li>
+        <li><b>Heimnetz (optional):</b> Name und Passwort eintragen. Das Display bleibt zusätzlich über seinen Hotspot erreichbar
+          und holt sich die Uhrzeit aus dem Internet.</li>
+        <li><b>Passwort vergessen:</b> BOOT-Taste 2× drücken (zeigt es an) oder 5 s halten (löscht es).</li>
+      </ul>
+      <div class="warn">Ohne Passwort kann sich jeder in der Nähe mit dem Display verbinden und den Text ändern.</div>
+
+      <h3 id="kap3-3">3.3 Welche Zeichen gehen?</h3>
+      <p>Buchstaben (immer groß), Ziffern, Leerzeichen und <code class="wrap">! " # $ % &amp; ' ( ) * + , - . / &lt; = &gt; ? [ \ ] ^ _ { | }</code>.
+        Umlaute werden ausgeschrieben (Ä → AE, ß → SS, € → EUR), Akzente entfallen (É → E). Emojis und <code>: ; @ ~</code> werden weggelassen.
+        Höchstens 200 Zeichen.</p>
+    </div>
+    <div data-l="en">
+      <h3 id="kap3-1-en">3.1 Appearance</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Setting</th><th>Meaning</th><th>Range</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td>Characters</td><td data-th="Meaning">how many characters fit on the display (font size)</td><td data-th="Range">3 – 5</td><td data-th="Default">4</td></tr>
+          <tr><td>Lit color</td><td data-th="Meaning">color of lit segments</td><td data-th="Range">any</td><td data-th="Default">red</td></tr>
+          <tr><td>Unlit</td><td data-th="Meaning">brightness of unlit segments in % of the lit color, 0 = off</td><td data-th="Range">0 – 30 %</td><td data-th="Default">6 %</td></tr>
+          <tr><td>Background</td><td data-th="Meaning">color of the free area</td><td data-th="Range">any</td><td data-th="Default">black</td></tr>
+          <tr><td>Character width</td><td data-th="Meaning">in % of height</td><td data-th="Range">30 – 90</td><td data-th="Default">66</td></tr>
+          <tr><td>Stroke width</td><td data-th="Meaning">in % of height</td><td data-th="Range">5 – 20</td><td data-th="Default">9</td></tr>
+          <tr><td>Slant</td><td data-th="Meaning">0 = upright</td><td data-th="Range">0 – 30 %</td><td data-th="Default">8 %</td></tr>
+          <tr><td>Brightness</td><td data-th="Meaning">backlight</td><td data-th="Range">5 – 100 %</td><td data-th="Default">80 %</td></tr>
+          <tr><td>Speed</td><td data-th="Meaning">marquee in characters per second</td><td data-th="Range">1 – 10</td><td data-th="Default">3</td></tr>
+          <tr><td>Gap</td><td data-th="Meaning">blank slots before the marquee restarts</td><td data-th="Range">0 – 10</td><td data-th="Default">3</td></tr>
+          <tr><td>Crossfade</td><td data-th="Meaning">smooth transition per step, 0 = off</td><td data-th="Range">0 – 500 ms</td><td data-th="Default">150 ms</td></tr>
+          <tr><td>Rotate</td><td data-th="Meaning">display rotated by 180°</td><td data-th="Range">on / off</td><td data-th="Default">on</td></tr>
+          <tr><td>Clock</td><td data-th="Meaning">show time instead of text</td><td data-th="Range">on / off</td><td data-th="Default">off</td></tr>
+        </tbody></table></div>
+
+      <h3 id="kap3-2-en">3.2 Wi-Fi and password</h3>
+      <ul>
+        <li><b>Hotspot:</b> name <b>Textdisplay</b>, open by default. To set a password, untick
+          “Hotspot ohne Passwort” under <b>WLAN</b>, enter at least 8 characters and tap <b>WLAN speichern &amp; neu starten</b>.</li>
+        <li><b>Home network (optional):</b> enter name and password. The display stays reachable via its hotspot as well
+          and fetches the time from the internet.</li>
+        <li><b>Forgot the password:</b> press BOOT 2× (shows it) or hold it for 5 s (clears it).</li>
+      </ul>
+      <div class="warn">Without a password anyone nearby can connect to the display and change the text.</div>
+
+      <h3 id="kap3-3-en">3.3 Supported characters</h3>
+      <p>Letters (always upper case), digits, space and <code class="wrap">! " # $ % &amp; ' ( ) * + , - . / &lt; = &gt; ? [ \ ] ^ _ { | }</code>.
+        Umlauts are spelled out (Ä → AE, ß → SS, € → EUR), accents are dropped (É → E). Emojis and <code>: ; @ ~</code> are removed.
+        At most 200 characters.</p>
+    </div>
+  </div></section>
+</div>
+
+<!-- ============ 4 Serielle Konsole ============ -->
+<div class="grp" id="kap4">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">4</span><span data-l="de">Serielle Konsole</span><span data-l="en">Serial console</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <h3 id="kap4-1" data-l="de">4.1 Im Browser verbinden</h3>
+    <h3 id="kap4-1-en" data-l="en">4.1 Connect in the browser</h3>
+    <p data-l="de">Board per USB anschließen (normal, nicht im Download-Modus) und auf <b>Verbinden</b> klicken. Text ohne <code>/</code> wird sofort angezeigt und gespeichert, Befehle beginnen mit <code>/</code>. Chrome oder Edge auf einem Computer, 115200 Baud.</p>
+    <p data-l="en">Connect the board via USB (normally, not in download mode) and click <b>Connect</b>. Text without <code>/</code> is shown and saved immediately, commands start with <code>/</code>. Chrome or Edge on a computer, 115200 baud.</p>
+    <div class="err" id="conNo" hidden><span data-l="de">Dieser Browser unterstützt keine serielle Verbindung (Web Serial). Bitte Chrome oder Edge auf einem Computer verwenden.</span><span data-l="en">This browser does not support serial connections (Web Serial). Please use Chrome or Edge on a computer.</span></div>
+    <div class="con">
+      <div class="bar">
+        <button class="btn" type="button" id="conBtn"><span data-l="de">Verbinden</span><span data-l="en">Connect</span></button>
+        <button class="btn sec" type="button" id="conTime"><span data-l="de">Uhrzeit vom Computer stellen</span><span data-l="en">Set time from computer</span></button>
+        <button class="btn sec" type="button" id="conClr"><span data-l="de">Leeren</span><span data-l="en">Clear</span></button>
+        <span class="st" id="conSt" role="status"><i></i><span></span></span>
+      </div>
+      <pre id="conOut" aria-live="polite"></pre>
+      <form id="conForm" autocomplete="off">
+        <input id="conIn" type="text" spellcheck="false" aria-label="Eingabe / Input" placeholder="/help">
+        <button class="btn" type="submit"><span data-l="de">Senden</span><span data-l="en">Send</span></button>
+      </form>
+    </div>
+    <div class="quick" aria-label="Schnellbefehle / Quick commands">
+      <button class="btn sec" type="button" data-cmd="/help">/help</button>
+      <button class="btn sec" type="button" data-cmd="/info">/info</button>
+      <button class="btn sec" type="button" data-cmd="/time">/time</button>
+      <button class="btn sec" type="button" data-cmd="/clock 1">/clock 1</button>
+      <button class="btn sec" type="button" data-cmd="/clock 0">/clock 0</button>
+    </div>
+    <div class="note" data-l="de">Die Konsole und der Installieren-Knopf können den Anschluss nicht gleichzeitig nutzen. Vor dem Installieren hier trennen.</div>
+    <div class="note" data-l="en">The console and the install button cannot use the port at the same time. Disconnect here before installing.</div>
+
+    <h3 id="kap4-2" data-l="de">4.2 Befehle</h3>
+    <h3 id="kap4-2-en" data-l="en">4.2 Commands</h3>
+    <div class="tw"><table>
+      <thead><tr><th data-l="de">Eingabe</th><th data-l="en">Input</th><th data-l="de">Wirkung</th><th data-l="en">Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>Hallo</code></td><td data-th="Wirkung / Effect"><span data-l="de">Text setzen (alles ohne / am Anfang), max. 200 Zeichen</span><span data-l="en">set text (anything not starting with /), max. 200 characters</span></td></tr>
+        <tr><td><code>/text &lt;Text&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Text, der selbst mit / beginnt; allein: Text löschen</span><span data-l="en">text that itself starts with /; alone: clear text</span></td></tr>
+        <tr><td><code>/color &lt;RRGGBB&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Leuchtfarbe, z. B. <code>/color 2060FF</code></span><span data-l="en">lit color, e.g. <code>/color 2060FF</code></span></td></tr>
+        <tr><td><code>/background &lt;RRGGBB&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Hintergrundfarbe</span><span data-l="en">background color</span></td></tr>
+        <tr><td><code>/ghost &lt;0–30&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Helligkeit unbeleuchteter Segmente in %</span><span data-l="en">brightness of unlit segments in %</span></td></tr>
+        <tr><td><code>/chars &lt;3|4|5&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Zeichen auf dem Display</span><span data-l="en">characters on the display</span></td></tr>
+        <tr><td><code>/width</code> · <code>/thickness</code> · <code>/slant</code></td><td data-th="Wirkung / Effect"><span data-l="de">Zeichenbreite 30–90, Strichstärke 5–20, Schrägstellung 0–30 (in %)</span><span data-l="en">character width 30–90, stroke 5–20, slant 0–30 (in %)</span></td></tr>
+        <tr><td><code>/brightness &lt;5–100&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Helligkeit in %</span><span data-l="en">brightness in %</span></td></tr>
+        <tr><td><code>/speed</code> · <code>/gap</code> · <code>/fade</code></td><td data-th="Wirkung / Effect"><span data-l="de">Lauftext: 1–10 Zeichen/s, 0–10 Leerstellen, 0–500 ms Überblendung</span><span data-l="en">marquee: 1–10 chars/s, 0–10 blank slots, 0–500 ms crossfade</span></td></tr>
+        <tr><td><code>/flip &lt;0|1&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Anzeige um 180° drehen</span><span data-l="en">rotate display by 180°</span></td></tr>
+        <tr><td><code>/clock &lt;0|1&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Uhrzeit statt Text anzeigen</span><span data-l="en">show time instead of text</span></td></tr>
+        <tr><td><code>/time [HH:MM[:SS]]</code></td><td data-th="Wirkung / Effect"><span data-l="de">Uhrzeit anzeigen bzw. von Hand stellen</span><span data-l="en">show the time or set it by hand</span></td></tr>
+        <tr><td><code>/wifi &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">mit Heimnetz verbinden; allein: Heimnetz entfernen</span><span data-l="en">join a home network; alone: remove it</span></td></tr>
+        <tr><td><code>/hotspot &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">eigenen Hotspot einstellen, ohne PW offen (sonst min. 8 Zeichen)</span><span data-l="en">configure own hotspot, open without PW (else min. 8 characters)</span></td></tr>
+        <tr><td><code>/info</code></td><td data-th="Wirkung / Effect"><span data-l="de">Einstellungen, Board, Uhrzeit und Netzwerk anzeigen</span><span data-l="en">show settings, board, time and network</span></td></tr>
+        <tr><td><code>/defaults</code></td><td data-th="Wirkung / Effect"><span data-l="de">Darstellung auf Standard, Text und WLAN bleiben</span><span data-l="en">reset appearance, text and Wi-Fi are kept</span></td></tr>
+        <tr><td><code>/reset</code></td><td data-th="Wirkung / Effect"><span data-l="de">Werkseinstellungen (alles), danach Neustart</span><span data-l="en">factory reset (everything), then restart</span></td></tr>
+        <tr><td><code>/restart</code> · <code>/help</code></td><td data-th="Wirkung / Effect"><span data-l="de">neu starten · alle Befehle anzeigen</span><span data-l="en">restart · list all commands</span></td></tr>
+      </tbody></table></div>
+  </div></section>
+</div>
+
+<!-- ============ 5 Hardware ============ -->
+<div class="grp" id="kap5">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">5</span>Hardware<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <h3 id="kap5-1" data-l="de">5.1 Waveshare ESP32-S2-LCD-0.96</h3>
+    <h3 id="kap5-1-en" data-l="en">5.1 Waveshare ESP32-S2-LCD-0.96</h3>
+    <p data-l="de">ESP32-S2, 4 MB Flash, 0,96″-IPS-LCD 160 × 80 mit ST7735S über SPI. Standard-Board dieses Projekts.</p>
+    <p data-l="en">ESP32-S2, 4 MB flash, 0.96″ IPS LCD 160 × 80 with ST7735S via SPI. Default board of this project.</p>
+    <div class="tw"><table>
+      <thead><tr><th data-l="de">Signal</th><th data-l="en">Signal</th><th>GPIO</th></tr></thead>
+      <tbody>
+        <tr><td>LCD SCK / MOSI</td><td data-th="GPIO">10 / 11</td></tr>
+        <tr><td>LCD CS / DC / RST</td><td data-th="GPIO">9 / 18 / 21</td></tr>
+        <tr><td><span data-l="de">Hintergrundbeleuchtung</span><span data-l="en">Backlight</span></td><td data-th="GPIO">45</td></tr>
+        <tr><td><span data-l="de">BOOT-Taste</span><span data-l="en">BOOT button</span></td><td data-th="GPIO">0</td></tr>
+      </tbody></table></div>
+
+    <h3 id="kap5-2" data-l="de">5.2 LILYGO T-Display-S3</h3>
+    <h3 id="kap5-2-en" data-l="en">5.2 LILYGO T-Display-S3</h3>
+    <p data-l="de">ESP32-S3, 16 MB Flash, 1,9″-IPS-LCD 320 × 170 mit ST7789 über einen 8-Bit-Parallelbus. Die Schrift wird entsprechend größer gezeichnet.</p>
+    <p data-l="en">ESP32-S3, 16 MB flash, 1.9″ IPS LCD 320 × 170 with ST7789 via an 8-bit parallel bus. The characters are drawn larger accordingly.</p>
+    <div class="tw"><table>
+      <thead><tr><th data-l="de">Signal</th><th data-l="en">Signal</th><th>GPIO</th></tr></thead>
+      <tbody>
+        <tr><td>LCD D0 – D7</td><td data-th="GPIO">39, 40, 41, 42, 45, 46, 47, 48</td></tr>
+        <tr><td>LCD WR / RD</td><td data-th="GPIO">8 / 9</td></tr>
+        <tr><td>LCD CS / DC / RST</td><td data-th="GPIO">6 / 7 / 5</td></tr>
+        <tr><td><span data-l="de">Hintergrundbeleuchtung</span><span data-l="en">Backlight</span></td><td data-th="GPIO">38</td></tr>
+        <tr><td><span data-l="de">LCD-Versorgung</span><span data-l="en">LCD power</span></td><td data-th="GPIO">15</td></tr>
+        <tr><td><span data-l="de">BOOT-Taste</span><span data-l="en">BOOT button</span></td><td data-th="GPIO"><span data-l="de">0 (Taste an GPIO 14 unbenutzt)</span><span data-l="en">0 (button on GPIO 14 unused)</span></td></tr>
+      </tbody></table></div>
+  </div></section>
+</div>
+
+<!-- ============ 6 Hilfe ============ -->
+<div class="grp" id="kap6">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">6</span><span data-l="de">Hilfe bei Problemen</span><span data-l="en">Troubleshooting</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <div class="tw" data-l="de"><table>
+      <thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+      <tbody>
+        <tr><td>WLAN „Textdisplay“ fehlt</td><td data-th="Lösung">Strom kurz trennen, 10 Sekunden warten.</td></tr>
+        <tr><td>Seite lädt nicht</td><td data-th="Lösung">Mit „Textdisplay“ verbunden bleiben, mobile Daten kurz aus, <b class="mono">192.168.4.1</b> aufrufen.</td></tr>
+        <tr><td>Schrift steht kopf</td><td data-th="Lösung">BOOT-Taste 1× drücken.</td></tr>
+        <tr><td>Passwort vergessen</td><td data-th="Lösung">BOOT-Taste 5 s halten.</td></tr>
+        <tr><td>Uhr zeigt <code>--:--</code> oder falsche Zeit</td><td data-th="Lösung">Einstellungsseite öffnen und <b>Uhrzeit vom Handy übernehmen</b> tippen.</td></tr>
+        <tr><td>Installieren findet keinen Anschluss</td><td data-th="Lösung">Download-Modus erneut herstellen, anderes USB-Kabel (mit Datenleitungen) probieren, Konsole trennen.</td></tr>
+        <tr><td>Zeichen fehlen</td><td data-th="Lösung">nicht darstellbar, siehe <a href="#kap3-3">3.3</a>.</td></tr>
+      </tbody></table></div>
+    <div class="tw" data-l="en"><table>
+      <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td>Wi-Fi “Textdisplay” missing</td><td data-th="Solution">Unplug briefly, wait 10 seconds.</td></tr>
+        <tr><td>Page does not load</td><td data-th="Solution">Stay connected to “Textdisplay”, turn off mobile data briefly, open <b class="mono">192.168.4.1</b>.</td></tr>
+        <tr><td>Text upside down</td><td data-th="Solution">Press BOOT once.</td></tr>
+        <tr><td>Password forgotten</td><td data-th="Solution">Hold BOOT for 5 s.</td></tr>
+        <tr><td>Clock shows <code>--:--</code> or wrong time</td><td data-th="Solution">Open the settings page and tap <b>Uhrzeit vom Handy übernehmen</b>.</td></tr>
+        <tr><td>Installer finds no port</td><td data-th="Solution">Enter download mode again, try another USB cable (with data lines), disconnect the console.</td></tr>
+        <tr><td>Characters missing</td><td data-th="Solution">not displayable, see <a href="#kap3-3">3.3</a>.</td></tr>
+      </tbody></table></div>
+  </div></section>
+</div>
+
+<!-- ============ Herkunft und Lizenzen ============ -->
+<div class="grp" id="herkunft">
+  <h2 class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span><svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></h2>
+  <section><div class="doc">
+    <p data-l="de"><b>Idee und Vorbilder:</b> alphanumerische 16-Segment-Anzeigen (LED und VFD), wie sie aus Geräten und Anzeigetafeln bekannt sind.
+      Zeichensatz, Renderer und Display-Treiber sind für dieses Projekt neu geschrieben. Die Gestaltung dieser Seite lehnt sich an das Designsystem Siemens iX an, ohne es einzubinden.</p>
+    <p data-l="en"><b>Idea and models:</b> alphanumeric 16-segment displays (LED and VFD) as known from devices and signs.
+      Character set, renderer and display drivers were written for this project. The design of this page follows the Siemens iX design system without including it.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Name</th><th data-l="de">Verwendung</th><th data-l="en">Use</th><th data-l="de">Lizenz</th><th data-l="en">License</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/espressif/arduino-esp32" target="_blank" rel="noopener">Arduino-ESP32</a></td><td data-th="Verwendung / Use"><span data-l="de">Grundlage der Firmware (WLAN, Webserver, Einstellungen)</span><span data-l="en">firmware base (Wi-Fi, web server, settings)</span></td><td data-th="Lizenz / License">LGPL-2.1</td></tr>
+        <tr><td><a href="https://github.com/espressif/esp-idf" target="_blank" rel="noopener">ESP-IDF</a> (esp_lcd, SNTP)</td><td data-th="Verwendung / Use"><span data-l="de">Display-Bus des T-Display-S3, Zeitabgleich</span><span data-l="en">display bus of the T-Display-S3, time sync</span></td><td data-th="Lizenz / License">Apache-2.0</td></tr>
+        <tr><td><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a></td><td data-th="Verwendung / Use"><span data-l="de">Installieren im Browser (nutzt esptool-js), geladen von unpkg.com</span><span data-l="en">installing in the browser (uses esptool-js), loaded from unpkg.com</span></td><td data-th="Lizenz / License">Apache-2.0</td></tr>
+        <tr><td><a href="https://fonts.google.com/specimen/Raleway" target="_blank" rel="noopener">Raleway</a></td><td data-th="Verwendung / Use"><span data-l="de">Schrift dieser Seite und der A4-Anleitung</span><span data-l="en">font of this page and the A4 guide</span></td><td data-th="Lizenz / License">SIL OFL 1.1</td></tr>
+        <tr><td><a href="https://github.com/siemens/ix" target="_blank" rel="noopener">Siemens iX</a></td><td data-th="Verwendung / Use"><span data-l="de">nur Designvorlage, nicht eingebunden</span><span data-l="en">design reference only, not included</span></td><td data-th="Lizenz / License">MIT</td></tr>
+      </tbody></table></div>
+    <p data-l="de"><b>Board-Daten:</b> Pinbelegungen und Display-Einstellungen nach den Schaltplänen und Beispielen der Hersteller
+      <a href="https://www.waveshare.com/wiki/ESP32-S2-LCD-0.96" target="_blank" rel="noopener">Waveshare</a> und
+      <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO</a>; übernommen wurden nur Daten, kein Code.</p>
+    <p data-l="en"><b>Board data:</b> pin assignments and display settings according to the schematics and examples of
+      <a href="https://www.waveshare.com/wiki/ESP32-S2-LCD-0.96" target="_blank" rel="noopener">Waveshare</a> and
+      <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO</a>; only data was taken, no code.</p>
+  </div></section>
+</div>
+</main>
+
+<div id="shade"></div>
+<footer class="copy">© Christian Holz</footer>
+
 <script>
-const MANIFEST = { s2: 'manifest.json', s3: 'manifest-s3.json' };
-function pick(b) {
-  const m = MANIFEST[b] || MANIFEST.s2;
-  document.getElementById('inst').setAttribute('manifest', m);
-  document.querySelector('.s3only').hidden = b !== 's3';
-  document.querySelectorAll('.rst').forEach(e => e.textContent = b === 's3' ? 'RST' : 'RESET');
-  fetch(m).then(r => r.json()).then(j => {
-    document.getElementById('ver').textContent = 'Firmware-Version: ' + j.version;
-  }).catch(() => {});
-}
-document.querySelectorAll('input[name=board]').forEach(r =>
-  r.addEventListener('change', () => r.checked && pick(r.value)));
-pick(document.querySelector('input[name=board]:checked').value);
+(function () {
+  'use strict';
+  var doc = document.documentElement;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var lang = function () { return doc.lang === 'en' ? 'en' : 'de'; };
+  var T = function (de, en) { return lang() === 'en' ? en : de; };
+  var store = function (k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} };
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ================= Menü ================= */
+  var nav = $('#nav'), menuBtn = $('#menuBtn'), shade = $('#shade'), navClose = $('#navClose');
+  var wide = window.matchMedia('(min-width: 1100px)');
+  function navState() {
+    var open = wide.matches ? !doc.classList.contains('navoff') : doc.classList.contains('navopen');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    nav.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  function openDrawer() { doc.classList.add('navopen'); navState(); setTimeout(function () { navClose.focus(); }, 50); }
+  function closeDrawer(back) { doc.classList.remove('navopen'); navState(); if (back) menuBtn.focus(); }
+  menuBtn.addEventListener('click', function () {
+    if (wide.matches) {
+      var off = doc.classList.toggle('navoff');
+      store('navoff', off ? '1' : '0');
+      navState();
+    } else if (doc.classList.contains('navopen')) closeDrawer(false);
+    else openDrawer();
+  });
+  navClose.addEventListener('click', function () { closeDrawer(true); });
+  shade.addEventListener('click', function () { closeDrawer(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && doc.classList.contains('navopen')) closeDrawer(true);
+  });
+  (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(function () {
+    doc.classList.remove('navopen'); navState();
+  });
+  navState();
+
+  /* ================= Auf-/Zuklappen und Sprünge ================= */
+  var groups = $$('.grp').filter(function (g) { return $('h2.coll', g); });
+  var allBtn = $('#allBtn');
+  function setOpen(g, open) {
+    g.classList.toggle('closed', !open);
+    $('h2.coll', g).setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function allOpen() { return groups.every(function (g) { return !g.classList.contains('closed'); }); }
+  function updAll() {
+    var o = allOpen();
+    var txt = o ? T('Alle einklappen', 'Collapse all') : T('Alle aufklappen', 'Expand all');
+    $('.lbl', allBtn).textContent = txt;
+    allBtn.title = txt;
+    allBtn.setAttribute('aria-label', txt);
+    $('#allIco').setAttribute('d', o ? 'M4 7l4-4 4 4M4 13l4-4 4 4' : 'M4 3l4 4 4-4M4 9l4 4 4-4');
+  }
+  groups.forEach(function (g) {
+    var h = $('h2.coll', g);
+    function tog() { setOpen(g, g.classList.contains('closed')); updAll(); spy(); }
+    h.addEventListener('click', tog);
+    h.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); }
+    });
+  });
+  allBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var o = !allOpen();
+    groups.forEach(function (g) { setOpen(g, o); });
+    updAll(); spy();
+  });
+
+  // Ziel eines Ankers je Sprache (#kap1-1 → #kap1-1-en)
+  function target(id) {
+    if (!id) return null;
+    if (lang() === 'en' && !/-en$/.test(id)) { var en = document.getElementById(id + '-en'); if (en) return en; }
+    if (lang() === 'de' && /-en$/.test(id)) { var de = document.getElementById(id.slice(0, -3)); if (de) return de; }
+    return document.getElementById(id);
+  }
+  function jumpTo(el, smooth) {
+    var g = el.closest('.grp');
+    var wasClosed = g && g.classList.contains('closed');
+    if (g && $('h2.coll', g)) { setOpen(g, true); updAll(); }
+    var beh = (smooth && !reduced.matches) ? 'smooth' : 'auto';
+    if (wasClosed && el.tagName !== 'H2' && !el.classList.contains('grp')) {
+      el.scrollIntoView({ block: 'center', behavior: beh });
+      el.classList.add('hl');
+      setTimeout(function () { el.classList.remove('hl'); }, 1600);
+    } else {
+      el.scrollIntoView({ block: 'start', behavior: beh });
+    }
+  }
+  var lockUntil = 0, lockLink = null;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (a) {
+      var el = target(a.getAttribute('href').slice(1));
+      if (el) {
+        e.preventDefault();
+        var h = el.classList.contains('grp') ? $('h2', el) : el;
+        jumpTo(h, true);
+        try { history.replaceState(null, '', '#' + el.id); } catch (x) {}
+        if (nav.contains(a)) { lockLink = a; lockUntil = Date.now() + 800; }
+        if (!wide.matches && nav.contains(a)) closeDrawer(false);
+      }
+    }
+    setTimeout(spy, 350);
+  });
+  // #hash beim Laden
+  if (location.hash.length > 1) {
+    var h0 = target(decodeURIComponent(location.hash.slice(1)));
+    if (h0) setTimeout(function () { jumpTo(h0.classList.contains('grp') ? $('h2', h0) : h0, false); }, 60);
+  }
+
+  /* ================= Bildlauf: Fortschritt und Menü ================= */
+  var prog = $('#prog'), header = $('main > h1');
+  var navLinks = $$('#nav a[href^="#"]');
+  function scroller() {
+    var b = document.body;
+    var oy = getComputedStyle(b).overflowY;
+    if (b.scrollHeight > b.clientHeight + 1 && (oy === 'auto' || oy === 'scroll')) return b;
+    return document.scrollingElement || doc;
+  }
+  function spy() {
+    var s = scroller();
+    var max = s.scrollHeight - s.clientHeight;
+    var p = max > 0 ? Math.min(1, s.scrollTop / max) : 0;
+    prog.style.transform = 'scaleX(' + p + ')';
+    var line = header.getBoundingClientRect().bottom + 100;
+    var cur = null, lastVis = null;
+    navLinks.forEach(function (a) {
+      if (!a.offsetParent) return;
+      var el = target(a.getAttribute('href').slice(1));
+      if (!el) return;
+      var h = el.classList.contains('grp') ? $('h2', el) : el;
+      if (!h.offsetParent) return;
+      lastVis = a;
+      if (h.getBoundingClientRect().top <= line) cur = a;
+    });
+    if (max > 0 && s.scrollTop >= max - 2) cur = lastVis;
+    if (Date.now() < lockUntil && lockLink && lockLink.offsetParent) cur = lockLink;
+    navLinks.forEach(function (a) { a.classList.toggle('cur', a === cur); });
+  }
+  window.addEventListener('scroll', function (e) {
+    if (e.target && e.target.nodeType === 1 && nav.contains(e.target)) return;
+    spy();
+  }, { capture: true, passive: true });
+  window.addEventListener('resize', spy);
+
+  /* ================= Sprache und Darstellung ================= */
+  var langSel = $('#langSel'), themeSel = $('#themeSel');
+  var langHooks = [];
+  function applyLang() {
+    langSel.value = lang();
+    var o = themeSel.options;
+    o[0].text = T('Automatisch', 'Automatic'); o[1].text = T('Hell', 'Light'); o[2].text = T('Dunkel', 'Dark');
+    updAll();
+    langHooks.forEach(function (f) { f(); });
+    spy();
+  }
+  langSel.addEventListener('change', function () {
+    doc.lang = langSel.value === 'en' ? 'en' : 'de';
+    store('lang', doc.lang);
+    applyLang();
+  });
+  var themeHooks = [];
+  try { var ts = localStorage.getItem(KEY + 'theme'); themeSel.value = (ts === 'light' || ts === 'dark') ? ts : 'auto'; } catch (e) {}
+  themeSel.addEventListener('change', function () {
+    var v = themeSel.value;
+    if (v === 'light' || v === 'dark') { doc.setAttribute('data-theme', v); doc.style.colorScheme = v; }
+    else { doc.removeAttribute('data-theme'); doc.style.colorScheme = ''; }
+    store('theme', v);
+    themeHooks.forEach(function (f) { f(); });
+  });
+
+  /* ================= Sonderfunktion: Installieren im Browser ================= */
+  var MANIFEST = { s2: 'manifest.json', s3: 'manifest-s3.json' };
+  var inst = $('#inst'), instVer = $('#instVer'), fwVer = '';
+  function showVer() { instVer.textContent = fwVer ? T('Firmware-Version: ', 'Firmware version: ') + fwVer : ''; }
+  function pickBoard(b) {
+    var m = MANIFEST[b] || MANIFEST.s2;
+    inst.setAttribute('manifest', m);
+    $$('.rst').forEach(function (k) { k.textContent = b === 's3' ? 'RST' : 'RESET'; });
+    fwVer = '';
+    showVer();
+    if (location.protocol.indexOf('http') === 0) {
+      fetch(m, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.version) { fwVer = j.version; showVer(); } }).catch(function () {});
+    }
+  }
+  $$('input[name=board]').forEach(function (r) {
+    r.addEventListener('change', function () { if (r.checked) pickBoard(r.value); });
+  });
+  pickBoard(($('input[name=board]:checked') || {}).value || 's2');
+  langHooks.push(showVer);
+
+  // Tabellen-Beschriftungen für schmale Fenster je Sprache (data-th="Deutsch / English")
+  var thCells = $$('td[data-th]').map(function (td) { return [td, td.getAttribute('data-th').split(' / ')]; });
+  function thLang() {
+    thCells.forEach(function (c) { if (c[1].length === 2) c[0].setAttribute('data-th', c[1][lang() === 'en' ? 1 : 0]); });
+  }
+  thLang();
+  langHooks.push(thLang);
+
+  /* ================= Sonderfunktion: serielle Konsole (Web Serial) ================= */
+  var conBtn = $('#conBtn'), conOut = $('#conOut'), conSt = $('#conSt'), conIn = $('#conIn');
+  var port = null, reader = null, writer = null, conState = 'off', closing = false;
+  function setSt(s) {
+    conState = s;
+    conSt.className = 'st' + (s === 'on' ? ' on' : s === 'bad' ? ' bad' : '');
+    $('span', conSt).textContent = s === 'on' ? T('verbunden', 'connected') : s === 'bad' ? T('Verbindung getrennt', 'connection lost') : T('nicht verbunden', 'not connected');
+    $$('[data-l]', conBtn).forEach(function (sp) { sp.textContent = s === 'on' ? (sp.dataset.l === 'de' ? 'Trennen' : 'Disconnect') : (sp.dataset.l === 'de' ? 'Verbinden' : 'Connect'); });
+  }
+  function out(t) {
+    var atEnd = conOut.scrollTop + conOut.clientHeight >= conOut.scrollHeight - 4;
+    conOut.textContent += t;
+    if (conOut.textContent.length > 60000) conOut.textContent = conOut.textContent.slice(-40000);
+    if (atEnd) conOut.scrollTop = conOut.scrollHeight;
+  }
+  async function readLoop() {
+    var dec = new TextDecoder();
+    while (port && port.readable && !closing) {
+      reader = port.readable.getReader();
+      try {
+        for (;;) {
+          var r = await reader.read();
+          if (r.done) break;
+          out(dec.decode(r.value, { stream: true }).replace(/\r\n?/g, '\n'));
+        }
+      } catch (e) {
+        if (!closing) { setSt('bad'); break; }
+      } finally { try { reader.releaseLock(); } catch (e) {} reader = null; }
+    }
+  }
+  async function connect() {
+    try {
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      // Normaler Terminalzustand (DTR an, RTS aus): löst keinen Reset bzw. Download-Modus aus
+      try { await port.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {}
+      writer = port.writable.getWriter();
+      closing = false;
+      setSt('on');
+      out(T('— verbunden —\n', '— connected —\n'));
+      readLoop();
+    } catch (e) {
+      port = null;
+      if (e && e.name !== 'NotFoundError') { out(T('Fehler: ', 'Error: ') + (e.message || e) + '\n'); setSt('bad'); }
+    }
+  }
+  async function disconnect() {
+    closing = true;
+    try { if (reader) await reader.cancel(); } catch (e) {}
+    try { if (writer) { writer.releaseLock(); writer = null; } } catch (e) {}
+    try { if (port) await port.close(); } catch (e) {}
+    port = null;
+    setSt('off');
+    out(T('— getrennt —\n', '— disconnected —\n'));
+  }
+  async function send(line) {
+    if (conState !== 'on' || !writer) { out(T('Nicht verbunden.\n', 'Not connected.\n')); return; }
+    out('> ' + line + '\n');
+    try { await writer.write(new TextEncoder().encode(line + '\n')); }
+    catch (e) { setSt('bad'); }
+  }
+  if ('serial' in navigator) {
+    conBtn.addEventListener('click', function () { conState === 'on' ? disconnect() : connect(); });
+    navigator.serial.addEventListener('disconnect', function (e) {
+      if (port && e.target === port) { port = null; writer = null; setSt('bad'); }
+    });
+  } else {
+    $('#conNo').hidden = false;
+    $$('#kap4 .con button, #kap4 .quick button, #conIn').forEach(function (b) { b.disabled = true; });
+  }
+  $('#conForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = conIn.value;
+    if (!v.trim()) return;
+    send(v); conIn.value = '';
+  });
+  $$('.quick [data-cmd]').forEach(function (b) { b.addEventListener('click', function () { send(b.dataset.cmd); }); });
+  $('#conTime').addEventListener('click', function () {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    send('/time ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()));
+  });
+  $('#conClr').addEventListener('click', function () { conOut.textContent = ''; });
+  setSt('off');
+  langHooks.push(function () { setSt(conState); });
+
+  /* ================= Inhalte: 16-Segment-Simulation ================= */
+  // Segmentbits wie in der Firmware (seg16.h)
+  var A1 = 1, A2 = 2, B = 4, C = 8, D2 = 16, D1 = 32, E = 64, F = 128, G1 = 256, G2 = 512,
+      H = 1024, I = 2048, J = 4096, K = 8192, L = 16384, M = 32768, DP = 65536;
+  var FONT = {
+    ' ': 0, '!': I | DP, '"': F | I, '#': B | C | D1 | D2 | G1 | G2 | I | L,
+    '$': A1 | A2 | F | G1 | G2 | C | D1 | D2 | I | L, '%': A1 | F | I | G1 | J | M | G2 | L | C | D2,
+    '&': A1 | H | I | G1 | E | D1 | D2 | K, "'": J, '(': J | K, ')': H | M, '*': G1 | G2 | H | I | J | K | L | M,
+    '+': G1 | G2 | I | L, ',': M, '-': G1 | G2, '.': DP, '/': J | M,
+    '0': A1 | A2 | B | C | D1 | D2 | E | F | J | M, '1': B | C | J, '2': A1 | A2 | B | G1 | G2 | E | D1 | D2,
+    '3': A1 | A2 | B | G2 | C | D1 | D2, '4': F | G1 | G2 | B | C, '5': A1 | A2 | F | G1 | G2 | C | D1 | D2,
+    '6': A1 | A2 | F | E | D1 | D2 | C | G1 | G2, '7': A1 | A2 | B | C, '8': A1 | A2 | B | C | D1 | D2 | E | F | G1 | G2,
+    '9': A1 | A2 | B | C | D1 | D2 | F | G1 | G2, '<': J | K, '=': G1 | G2 | D1 | D2, '>': H | M,
+    '?': A1 | A2 | B | G2 | L | DP, 'A': A1 | A2 | B | C | E | F | G1 | G2, 'B': A1 | A2 | B | C | D1 | D2 | G2 | I | L,
+    'C': A1 | A2 | F | E | D1 | D2, 'D': A1 | A2 | B | C | D1 | D2 | I | L, 'E': A1 | A2 | F | E | D1 | D2 | G1,
+    'F': A1 | A2 | F | E | G1, 'G': A1 | A2 | F | E | D1 | D2 | C | G2, 'H': F | E | B | C | G1 | G2,
+    'I': A1 | A2 | I | L | D1 | D2, 'J': B | C | D1 | D2 | E, 'K': F | E | G1 | J | K, 'L': F | E | D1 | D2,
+    'M': F | E | H | J | B | C, 'N': F | E | H | K | B | C, 'O': A1 | A2 | B | C | D1 | D2 | E | F,
+    'P': A1 | A2 | B | F | E | G1 | G2, 'Q': A1 | A2 | B | C | D1 | D2 | E | F | K, 'R': A1 | A2 | B | F | E | G1 | G2 | K,
+    'S': A1 | A2 | F | G1 | G2 | C | D1 | D2, 'T': A1 | A2 | I | L, 'U': F | E | D1 | D2 | C | B, 'V': F | E | M | J,
+    'W': F | E | M | K | C | B, 'X': H | J | K | M, 'Y': H | J | L, 'Z': A1 | A2 | J | M | D1 | D2,
+    '[': A2 | I | L | D2, '\\': H | K, ']': A1 | I | L | D1, '^': M | K, '_': D1 | D2, '`': H,
+    '{': A2 | I | L | D2 | G1, '|': I | L, '}': A1 | I | L | D1 | G2
+  };
+  // Text wie in der Firmware umwandeln: Großbuchstaben, Umlaute ausschreiben, Nicht-Darstellbares entfernen
+  function toDisplay(s) {
+    s = s.replace(/Ä/g, 'AE').replace(/ä/g, 'ae').replace(/Ö/g, 'OE').replace(/ö/g, 'oe').replace(/Ü/g, 'UE')
+         .replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/€/g, 'EUR').replace(/[\t\n\r ]/g, ' ');
+    s = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+    var o = '';
+    for (var i = 0; i < s.length; i++) { var c = s[i]; if (FONT[c] !== undefined && (c === ' ' || FONT[c])) o += c; }
+    return o.replace(/ {2,}/g, ' ').trim();
+  }
+
+  var cv = $('#simCv'), ctx = cv.getContext('2d');
+  var BOARDS = { s2: [160, 80], s3: [320, 170] };
+  var sim = { text: '', mode: 'text', chars: 4, board: 's2', pos: 0, last: 0, geo: null };
+  var ON = [255, 48, 16], BG = [0, 0, 0], GHOST = 0.06, SPEED = 3, GAP = 3, FADE = 0.15;
+
+  // größte Zeichenhöhe, bei der genau n Zeichen aufs Display passen (wie applyConfig)
+  function textWidth(g, n) {
+    var sp = Math.max(g.t * 1.6, 4), adv = Math.round(g.w + sp), r = Math.min(g.t * 0.55, sp * 0.45);
+    return (n - 1) * adv + Math.max(g.w + g.h * g.slant, g.w + sp * 0.5 + r);
+  }
+  function fit() {
+    var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], clock = sim.mode === 'clock';
+    var n = clock ? 4 : sim.chars, g = null;
+    for (var h = Hh - 8; h >= 12; h--) {
+      g = { h: h, w: h * 0.66, t: Math.max(2, h * 0.09), slant: 0.08 };
+      if (textWidth(g, n) + (clock ? g.w * 0.3 : 0) <= W - 2) break;
+    }
+    g.sp = Math.max(g.t * 1.6, 4); g.adv = Math.round(g.w + g.sp);
+    g.segs = buildSegs(g);
+    sim.geo = g;
+  }
+  // Segmente als Polygone (ohne Schräge), wie defineSegments() in seg16.h
+  function buildSegs(gm) {
+    var w = gm.w, h = gm.h, t = gm.t, ht = t / 2, sp = gm.sp, g = Math.max(0.6, t * 0.15);
+    var Lx = ht, Rx = w - ht, Cx = w / 2, Ty = ht, By = h - ht, My = h / 2, s = {};
+    function hexH(xa, xb, y) { return { p: [[xa, y], [xa + ht, y - ht], [xb - ht, y - ht], [xb, y], [xb - ht, y + ht], [xa + ht, y + ht]] }; }
+    function hexV(x, ya, yb) { return { p: [[x, ya], [x + ht, ya + ht], [x + ht, yb - ht], [x, yb], [x - ht, yb - ht], [x - ht, ya + ht]] }; }
+    function diag(x1, y1, x2, y2, hw) {
+      var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); dx /= len; dy /= len;
+      var nx = -dy * hw, ny = dx * hw, ex = dx * hw * 2, ey = dy * hw * 2;
+      return { p: [[x1 - ex + nx, y1 - ey + ny], [x2 + ex + nx, y2 + ey + ny], [x2 + ex - nx, y2 + ey - ny], [x1 - ex - nx, y1 - ey - ny]],
+               clip: [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)] };
+    }
+    s[A1] = hexH(Lx + g, Cx - g, Ty); s[A2] = hexH(Cx + g, Rx - g, Ty);
+    s[B] = hexV(Rx, Ty + g, My - g); s[C] = hexV(Rx, My + g, By - g);
+    s[D2] = hexH(Cx + g, Rx - g, By); s[D1] = hexH(Lx + g, Cx - g, By);
+    s[E] = hexV(Lx, My + g, By - g); s[F] = hexV(Lx, Ty + g, My - g);
+    s[G1] = hexH(Lx + g, Cx - g, My); s[G2] = hexH(Cx + g, Rx - g, My);
+    s[I] = hexV(Cx, Ty + g, My - g); s[L] = hexV(Cx, My + g, By - g);
+    var hw = ht * 0.8, xl1 = Lx + ht + g, xl2 = Cx - ht - g, xr1 = Cx + ht + g, xr2 = Rx - ht - g;
+    var yt1 = Ty + ht + g, yt2 = My - ht - g, yb1 = My + ht + g, yb2 = By - ht - g;
+    s[H] = diag(xl1, yt1, xl2, yt2, hw); s[J] = diag(xr2, yt1, xr1, yt2, hw);
+    s[K] = diag(xr1, yb1, xr2, yb2, hw); s[M] = diag(xl2, yb1, xl1, yb2, hw);
+    var r = Math.min(ht * 1.1, sp * 0.45), dpx = w + sp * 0.5, p = [];
+    for (var i = 0; i < 8; i++) { var a = (i + 0.5) * Math.PI / 4; p.push([dpx + Math.cos(a) * r, h - r + Math.sin(a) * r]); }
+    s[DP] = { p: p };
+    return s;
+  }
+  function col(lv) { // lv 0 = unbeleuchtet, 1 = leuchtend
+    var k = GHOST + (1 - GHOST) * lv;
+    return 'rgb(' + Math.round(BG[0] + (ON[0] - BG[0]) * k) + ',' + Math.round(BG[1] + (ON[1] - BG[1]) * k) + ',' + Math.round(BG[2] + (ON[2] - BG[2]) * k) + ')';
+  }
+  // Ein Zeichen zeichnen; x0/y0 in Display-Pixeln, Überblendung von Muster a nach b (mix 0..1)
+  function drawChar(x0, y0, a, b, mix) {
+    var g = sim.geo;
+    ctx.save();
+    ctx.transform(1, 0, -g.slant, 1, x0 + g.h * g.slant, y0);   // Schräge wie in der Firmware
+    for (var k in g.segs) {
+      var bit = +k, sg = g.segs[k];
+      var lv = ((a & bit) ? 1 - mix : 0) + ((b & bit) ? mix : 0);
+      ctx.fillStyle = col(lv);
+      if (sg.clip) { ctx.save(); ctx.beginPath(); ctx.rect(sg.clip[0], sg.clip[1], sg.clip[2], sg.clip[3]); ctx.clip(); }
+      ctx.beginPath();
+      sg.p.forEach(function (q, i) { i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+      ctx.closePath(); ctx.fill();
+      if (sg.clip) ctx.restore();
+    }
+    ctx.restore();
+  }
+  function shown() { return sim.text || 'WLAN TEXTDISPLAY IP 192.168.4.1'; }
+  function frame(ts) {
+    var dt = sim.last ? Math.min(0.1, (ts - sim.last) / 1000) : 0; sim.last = ts;
+    var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = sim.geo;
+    var sc = cv.width / W;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = 'rgb(' + BG.join(',') + ')'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(sc, 0, 0, sc, 0, 0);
+    var y0 = (Hh - Math.ceil(g.h)) / 2, i;
+    if (sim.mode === 'clock') {
+      var d = new Date(), hh = d.getHours(), mm = d.getMinutes();
+      var s = (hh < 10 ? ' ' + hh : '' + hh) + (mm < 10 ? '0' : '') + mm, extra = Math.round(g.w * 0.3);
+      var x0 = (W - Math.ceil(textWidth(g, 4)) - extra) / 2;
+      for (i = 0; i < 4; i++) drawChar(x0 + i * g.adv + (i >= 2 ? extra : 0), y0, 0, FONT[s[i]], 1);
+      var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45), cx0 = x0 + g.adv + (g.w + g.adv + extra) / 2;
+      ctx.fillStyle = col(on ? 1 : 0);
+      [0.32, 0.68].forEach(function (fy) {
+        ctx.beginPath(); ctx.arc(cx0 + (g.h - g.h * fy) * g.slant, y0 + g.h * fy, r, 0, 2 * Math.PI); ctx.fill();
+      });
+    } else {
+      var t = shown(), n = t.length, ch = sim.chars;
+      if (n <= ch) {
+        var x = (W - Math.ceil(textWidth(g, n))) / 2;
+        for (i = 0; i < n; i++) drawChar(x + i * g.adv, y0, 0, FONT[t[i]], 1);
+      } else {
+        // Lauftext: feste Plätze, zeichenweise weiter, mit Lücke und Überblendung
+        var Ln = n + GAP, per = 1 / SPEED, tot = Ln * per;
+        sim.pos = (sim.pos + dt) % tot;
+        var st = Math.min(Ln - 1, Math.floor(sim.pos / per));
+        var fade = reduced.matches ? 0 : Math.min(FADE, per / 2);
+        var f = fade > 0 ? Math.min(1, (sim.pos - st * per) / fade) : 1, mix = f * f * (3 - 2 * f);
+        var at = function (k) { k = ((k % Ln) + Ln) % Ln; return k < n ? FONT[t[k]] : 0; };
+        var xs = (W - Math.ceil(textWidth(g, ch))) / 2;
+        for (i = 0; i < ch; i++) drawChar(xs + i * g.adv, y0, at(st + i - 1), at(st + i), mix);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  function resizeCv() {
+    var b = BOARDS[sim.board], w = Math.max(160, Math.round(cv.clientWidth * (window.devicePixelRatio || 1)));
+    if (!cv.clientWidth) w = 640;
+    cv.width = w; cv.height = Math.round(w * b[1] / b[0]);
+  }
+  function label() {
+    cv.setAttribute('aria-label', sim.mode === 'clock'
+      ? T('Simulation der Anzeige: Uhrzeit', 'Display simulation: clock')
+      : T('Simulation der Anzeige: ', 'Display simulation: ') + shown());
+  }
+  function segGroup(id, key, conv) {
+    $$('#' + id + ' button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#' + id + ' button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        sim[key] = conv ? conv(b.dataset.v) : b.dataset.v;
+        sim.pos = 0; fit(); resizeCv(); label();
+      });
+    });
+  }
+  segGroup('simMode', 'mode'); segGroup('simChars', 'chars', Number); segGroup('simBoard', 'board');
+  $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; label(); });
+  langHooks.push(label);
+  window.addEventListener('resize', resizeCv);
+  fit(); resizeCv(); label();
+  requestAnimationFrame(frame);
+
+  /* ================= Start ================= */
+  applyLang();
+})();
 </script>
-</main></body>
+</body>
 </html>

@@ -12,11 +12,10 @@ main{max-width:520px;margin:auto}
 h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid #b23a26}
 h2{font-size:1.05em;margin:1.6em 0 .6em;color:#b23a26}
 label{display:block;margin:.7em 0 .25em;font-size:.92em;color:#555}
-input[type=text],input[type=password],textarea{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
- border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a;font-family:inherit}
-input[type=text]:focus,input[type=password]:focus,textarea:focus{outline:2px solid #b23a26;outline-offset:-1px}
-textarea{resize:none;line-height:1.35}
-#text{text-transform:uppercase}
+input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
+ border-radius:8px;border:1px solid #c9ccd1;background:#fff;color:#1a1a1a}
+input[type=text]:focus,input[type=password]:focus{outline:2px solid #b23a26;outline-offset:-1px}
+#text,#text2{text-transform:uppercase}
 input[type=range]{width:100%;accent-color:#b23a26}
 input[type=checkbox]{accent-color:#b23a26;width:18px;height:18px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}
@@ -35,10 +34,12 @@ small{color:#777}
 </style></head><body><main>
 <h1>Textdisplay</h1>
 <form id="f">
-<label for="text">Angezeigter Text</label>
-<textarea id="text" name="text" maxlength="200" rows="2" placeholder="z. B. Hallo Welt"></textarea>
-<small>Zu lange Texte laufen automatisch als Lauftext durch. Bei zwei Zeilen beginnt <b>Enter</b> die zweite Zeile,
-sonst wird an Wortgrenzen umbrochen; noch längere Texte blättern seitenweise.</small>
+<label for="text" id="l_text">Angezeigter Text</label>
+<input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt">
+<div id="row2"><label for="text2">Zeile 2</label>
+<input type="text" id="text2" name="text2" maxlength="200"></div>
+<small>Zu lange Texte laufen automatisch als Lauftext durch, bei zwei Zeilen jede Zeile für sich.
+Zwei Zeilen stellst du unten bei <b>Aussehen → Zeilen</b> ein.</small>
 
 <h2>Uhrzeit</h2>
 <div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" style="margin:0">Uhrzeit statt Text anzeigen</label></div>
@@ -99,6 +100,9 @@ const f=document.getElementById('f'),w=document.getElementById('w');
 const ranges=['ghost','width','thick','slant','bright','speed','gap','fade'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
 function upd(){ranges.forEach(k=>document.getElementById('v_'+k).textContent=f[k].value)}
+// zweite Textzeile nur bei zweizeiliger Anzeige zeigen
+function rowsVis(){const two=f.rows.value==='2';document.getElementById('row2').style.display=two?'':'none';
+ document.getElementById('l_text').textContent=two?'Zeile 1':'Angezeigter Text';}
 let timer=null;
 function pwVis(){document.getElementById('appw').style.display=w.apopen.checked?'none':''}
 w.apopen.addEventListener('change',pwVis);
@@ -109,7 +113,7 @@ async function send(live){
  const r=await fetch('/api/config',{method:'POST',body:d});
  if(!live)document.getElementById('msg').textContent=r.ok?'Gespeichert ✓':'Fehler beim Speichern';
 }
-f.addEventListener('input',()=>{upd();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
+f.addEventListener('input',()=>{upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
 f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});
@@ -131,7 +135,7 @@ async function tsync(){const r=await fetch('/api/time',{method:'POST',body:new U
 document.getElementById('tsync').addEventListener('click',tsync);
 setInterval(tshow,1000);
 function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
- f.text.value=c.text;f.rows.value=c.rows;
+ f.text.value=c.text;f.text2.value=c.text2||'';f.rows.value=c.rows;rowsVis();
  // nur so viele Zeichen anbieten, wie das Board kann (kleines Display: 5, T-Display-S3: 8)
  for(let n=3;n<=8;n++){const on=n<=(c.charsmax||5);document.getElementById('c'+n).disabled=!on;
   document.querySelector('label[for=c'+n+']').style.display=on?'':'none';}

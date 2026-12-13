@@ -56,9 +56,8 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Farben:** Leuchtfarbe und Hintergrund
 - **Unbeleuchtete Segmente:** Sie haben immer die Leuchtfarbe, nur sehr dunkel. Einstellbar ist
   ihre Helligkeit (0 = ganz ausblenden).
-- **Zeilen:** eine oder zwei Zeilen, beide gleich groß. Bei zwei Zeilen beginnt **Enter** im Textfeld die
-  zweite Zeile; ohne Enter wird der Text an Wortgrenzen umbrochen. Ist er länger als zwei Zeilen, blättert er
-  seitenweise.
+- **Zeilen:** eine oder zwei Zeilen, beide gleich groß. Bei zwei Zeilen hat jede Zeile ein eigenes
+  Textfeld (**Zeile 1**, **Zeile 2**); eine zu lange Zeile läuft für sich als Lauftext durch.
 - **Zeichen je Zeile (Schriftgröße):** 3, 4 oder 5 Zeichen, beim LILYGO T-Display-S3 bis 8
 - **Schriftform:** Breite, Strichstärke, Schrägstellung
 - **Helligkeit**

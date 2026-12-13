@@ -342,8 +342,10 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
     <div class="sim">
       <div class="screen"><canvas id="simCv" width="640" height="320" role="img"></canvas></div>
       <div class="ctrl">
-        <label class="f grow"><span data-l="de">Text ausprobieren</span><span data-l="en">Try a text</span>
+        <label class="f grow"><span id="simL1"><span data-l="de">Text ausprobieren</span><span data-l="en">Try a text</span></span><span id="simL1b" hidden><span data-l="de">Zeile 1</span><span data-l="en">Row 1</span></span>
           <input id="simTxt" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+        <label class="f grow" id="simRow2" hidden><span data-l="de">Zeile 2</span><span data-l="en">Row 2</span>
+          <input id="simTxt2" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
         <div class="f"><span data-l="de">Anzeige</span><span data-l="en">Mode</span>
           <div class="seg" id="simMode"><button type="button" data-v="text" aria-pressed="true">Text</button><button type="button" data-v="clock" aria-pressed="false"><span data-l="de">Uhrzeit</span><span data-l="en">Clock</span></button></div></div>
         <div class="f"><span data-l="de">Zeichen</span><span data-l="en">Characters</span>
@@ -536,7 +538,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="tw"><table>
         <thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Bereich</th><th>Standard</th></tr></thead>
         <tbody>
-          <tr><td>Zeilen</td><td data-th="Bedeutung">eine oder zwei Zeilen, beide gleich groß; bei zwei Zeilen beginnt <kbd>Enter</kbd> im Text die zweite Zeile, sonst wird an Wortgrenzen umbrochen, längere Texte blättern seitenweise</td><td data-th="Bereich">1 – 2</td><td data-th="Standard">1</td></tr>
+          <tr><td>Zeilen</td><td data-th="Bedeutung">eine oder zwei Zeilen, beide gleich groß; bei zwei Zeilen hat jede Zeile ein eigenes Textfeld (Zeile 1, Zeile 2), eine zu lange Zeile läuft für sich als Lauftext</td><td data-th="Bereich">1 – 2</td><td data-th="Standard">1</td></tr>
           <tr><td>Zeichen je Zeile</td><td data-th="Bedeutung">bestimmt die Schriftgröße</td><td data-th="Bereich">3 – 5, T-Display-S3: 3 – 8</td><td data-th="Standard">4</td></tr>
           <tr><td>Leuchtfarbe</td><td data-th="Bedeutung">Farbe der leuchtenden Segmente</td><td data-th="Bereich">frei</td><td data-th="Standard">rot</td></tr>
           <tr><td>Unbeleuchtet</td><td data-th="Bedeutung">Helligkeit der nicht leuchtenden Segmente in % der Leuchtfarbe, 0 = aus</td><td data-th="Bereich">0 – 30 %</td><td data-th="Standard">6 %</td></tr>
@@ -572,7 +574,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="tw"><table>
         <thead><tr><th>Setting</th><th>Meaning</th><th>Range</th><th>Default</th></tr></thead>
         <tbody>
-          <tr><td>Rows</td><td data-th="Meaning">one or two rows, both the same size; with two rows <kbd>Enter</kbd> in the text starts the second row, otherwise text wraps at word boundaries, longer texts page through</td><td data-th="Range">1 – 2</td><td data-th="Default">1</td></tr>
+          <tr><td>Rows</td><td data-th="Meaning">one or two rows, both the same size; with two rows each row has its own text field (Row 1, Row 2), a row that is too long scrolls on its own</td><td data-th="Range">1 – 2</td><td data-th="Default">1</td></tr>
           <tr><td>Characters per row</td><td data-th="Meaning">sets the font size</td><td data-th="Range">3 – 5, T-Display-S3: 3 – 8</td><td data-th="Default">4</td></tr>
           <tr><td>Lit color</td><td data-th="Meaning">color of lit segments</td><td data-th="Range">any</td><td data-th="Default">red</td></tr>
           <tr><td>Unlit</td><td data-th="Meaning">brightness of unlit segments in % of the lit color, 0 = off</td><td data-th="Range">0 – 30 %</td><td data-th="Default">6 %</td></tr>
@@ -645,6 +647,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <tbody>
         <tr><td><code>Hallo</code></td><td data-th="Wirkung / Effect"><span data-l="de">Text setzen (alles ohne / am Anfang), max. 200 Zeichen</span><span data-l="en">set text (anything not starting with /), max. 200 characters</span></td></tr>
         <tr><td><code>/text &lt;Text&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Text, der selbst mit / beginnt; allein: Text löschen</span><span data-l="en">text that itself starts with /; alone: clear text</span></td></tr>
+        <tr><td><code>/text2 &lt;Text&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Text der unteren Zeile (bei <code>/rows 2</code>); allein: löschen</span><span data-l="en">text of the lower row (with <code>/rows 2</code>); alone: clear it</span></td></tr>
         <tr><td><code>/color &lt;RRGGBB&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Leuchtfarbe, z. B. <code>/color 2060FF</code></span><span data-l="en">lit color, e.g. <code>/color 2060FF</code></span></td></tr>
         <tr><td><code>/background &lt;RRGGBB&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Hintergrundfarbe</span><span data-l="en">background color</span></td></tr>
         <tr><td><code>/ghost &lt;0–30&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Helligkeit unbeleuchteter Segmente in %</span><span data-l="en">brightness of unlit segments in %</span></td></tr>
@@ -1082,7 +1085,7 @@ pio run -e t-display-s3 -t upload</code></pre>
 
   var cv = $('#simCv'), ctx = cv.getContext('2d');
   var BOARDS = { s2: [160, 80], s3: [320, 170] };
-  var sim = { text: '', mode: 'text', chars: 4, rows: 1, board: 's2', pos: 0, last: 0, geo: null, lines: [] };
+  var sim = { text: '', mode: 'text', chars: 4, rows: 1, board: 's2', pos: 0, last: 0, geo: null, text2: '' };
   var CHARS_MAX = { s2: 5, s3: 8 };
   var ON = [255, 48, 16], BG = [0, 0, 0], GHOST = 0.06, SPEED = 3, GAP = 3, FADE = 0.15;
 
@@ -1097,18 +1100,6 @@ pio run -e t-display-s3 -t upload</code></pre>
     var g = sim.geo, Hh = BOARDS[sim.board][1], ch = Math.ceil(g.h), block = sim.rows * ch + (sim.rows - 1) * g.gap;
     return Math.floor((Hh - block) / 2) + r * (ch + g.gap);
   }
-  // zweizeilig: an Wortgrenzen umbrechen, zu lange Wörter teilen (wie layoutRows())
-  function layout() {
-    var n = sim.chars, out = [], line = '';
-    if (sim.rows < 2 || !sim.text) { sim.lines = []; return; }
-    sim.text.split(' ').forEach(function (w) {
-      while (w.length > n) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, n)); w = w.slice(n); }
-      if (!w) return;
-      if (!line) line = w; else if (line.length + 1 + w.length <= n) line += ' ' + w; else { out.push(line); line = w; }
-    });
-    if (line) out.push(line);
-    sim.lines = out.slice(0, 24);
-  }
   function fit() {
     var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], clock = sim.mode === 'clock';
     var n = clock ? 4 : sim.chars, g = null, R = sim.rows;
@@ -1119,7 +1110,6 @@ pio run -e t-display-s3 -t upload</code></pre>
     }
     g.sp = Math.max(g.t * 1.6, 4); g.adv = Math.round(g.w + g.sp);
     g.gap = R > 1 ? gapFor(g.h) : 0;
-    layout();
     g.segs = buildSegs(g);
     sim.geo = g;
   }
@@ -1171,7 +1161,10 @@ pio run -e t-display-s3 -t upload</code></pre>
     }
     ctx.restore();
   }
-  function shown() { return sim.text || 'WLAN TEXTDISPLAY IP 192.168.4.1'; }
+  function shown() {
+    if (sim.rows > 1 && (sim.text || sim.text2)) return sim.text + ' / ' + sim.text2;
+    return sim.text || 'WLAN TEXTDISPLAY IP 192.168.4.1';
+  }
   function ease(f) { f = Math.max(0, Math.min(1, f)); return f * f * (3 - 2 * f); }
   // eine Zeile: passt sie, zentriert; sonst Lauftext mit Lücke und Überblendung (wie drawRow())
   function drawRow(t, y) {
@@ -1188,22 +1181,6 @@ pio run -e t-display-s3 -t upload</code></pre>
     var at = function (k) { k = ((k % Ln) + Ln) % Ln; return k < n ? FONT[t[k]] : 0; };
     var xs = (W - Math.ceil(textWidth(g, ch))) / 2;
     for (i = 0; i < ch; i++) drawChar(xs + i * g.adv, y, at(st + i - 1), at(st + i), mix);
-  }
-  // mehr als zwei Zeilen: Seiten zu je zwei Zeilen, überblendet (wie drawPages())
-  function drawPages() {
-    var W = BOARDS[sim.board][0], g = sim.geo, n = sim.chars, L = sim.lines;
-    var pages = Math.ceil(L.length / 2), dur = Math.max(2, 2 * n / SPEED), pos = sim.pos % (pages * dur);
-    var page = Math.min(pages - 1, Math.floor(pos / dur)), prev = (page + pages - 1) % pages;
-    var fade = reduced.matches ? 0 : Math.min(FADE * 2, dur * 0.25);
-    var mix = fade > 0 ? ease((pos - page * dur) / fade) : 1;
-    var x0 = (W - Math.ceil(textWidth(g, n))) / 2;
-    function slot(pg, r, p) {
-      var s = L[pg * 2 + r]; if (!s) return 0;
-      var k = p - Math.floor((n - s.length) / 2);
-      return k >= 0 && k < s.length ? FONT[s[k]] : 0;
-    }
-    for (var r = 0; r < 2; r++)
-      for (var p = 0; p < n; p++) drawChar(x0 + p * g.adv, rowY(r), slot(prev, r, p), slot(page, r, p), mix);
   }
   function frame(ts) {
     var dt = sim.last ? Math.min(0.1, (ts - sim.last) / 1000) : 0; sim.last = ts;
@@ -1229,9 +1206,8 @@ pio run -e t-display-s3 -t upload</code></pre>
       [0.32, 0.68].forEach(function (fy) {
         ctx.beginPath(); ctx.arc(cx0 + (g.h - g.h * fy) * g.slant, y0 + g.h * fy, r, 0, 2 * Math.PI); ctx.fill();
       });
-    } else if (sim.rows > 1 && sim.text) {
-      if (sim.lines.length > 2) drawPages();
-      else { drawRow(sim.lines[0] || '', rowY(0)); drawRow(sim.lines[1] || '', rowY(1)); }
+    } else if (sim.rows > 1 && (sim.text || sim.text2)) {
+      drawRow(sim.text, rowY(0)); drawRow(sim.text2, rowY(1));   // jede Zeile mit eigenem Text
     } else {
       drawRow(shown(), (Hh - Math.ceil(g.h)) / 2);    // Hinweis ohne Text: immer einzeilig
     }
@@ -1253,6 +1229,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         $$('#' + id + ' button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
         sim[key] = conv ? conv(b.dataset.v) : b.dataset.v;
         if (key === 'board') syncChars();
+        if (key === 'rows') rowsVis();
         sim.pos = 0; fit(); resizeCv(); label();
       });
     });
@@ -1267,7 +1244,13 @@ pio run -e t-display-s3 -t upload</code></pre>
     });
   }
   segGroup('simMode', 'mode'); segGroup('simChars', 'chars', Number); segGroup('simRows', 'rows', Number); segGroup('simBoard', 'board');
-  $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; layout(); label(); });
+  // zweite Zeile: eigenes Textfeld, nur bei 2 Zeilen sichtbar (wie die Einstellungsseite)
+  function rowsVis() {
+    var two = sim.rows > 1;
+    $('#simRow2').hidden = !two; $('#simL1').hidden = two; $('#simL1b').hidden = !two;
+  }
+  $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; label(); });
+  $('#simTxt2').addEventListener('input', function (e) { sim.text2 = toDisplay(e.target.value); sim.pos = 0; label(); });
   langHooks.push(label);
   window.addEventListener('resize', resizeCv);
   fit(); resizeCv(); label();

@@ -9,9 +9,9 @@ einstellbaren Leerstellen (Standard 3) folgt wieder der Textanfang. Jeder Schrit
 WLAN-Namen und die Adresse der Einstellungsseite an.
 
 Wahlweise ist die Anzeige **zweizeilig** (beide Zeilen gleich groß, gleich viele Zeichen je Zeile).
-Der Text wird dann an Wortgrenzen umbrochen oder mit einem Zeilenumbruch (Enter) in der Weboberfläche
-selbst aufgeteilt; ist er länger als zwei Zeilen, blättert er seitenweise. Das T-Display-S3 schafft bis zu
-8 Zeichen je Zeile.
+Jede Zeile bekommt dann ihren eigenen Text (Weboberfläche: Felder „Zeile 1“ und „Zeile 2“, Konsole:
+`/text2` für die untere Zeile); ist eine Zeile zu lang, läuft sie für sich als Lauftext durch. Das
+T-Display-S3 schafft bis zu 8 Zeichen je Zeile.
 
 Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten, blinkender Doppelpunkt; zweizeilig darunter das Datum)
 anzeigen. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein Heimnetz eingetragen
@@ -63,11 +63,12 @@ unverändert. `/help` zeigt alle Befehle.
 |---|---|---|---|
 | `Hallo Welt` | Text setzen (alles ohne `/` am Anfang) | max. 200 Zeichen | – |
 | `/text <Text>` | Text setzen, der selbst mit `/` beginnt; `/text` allein löscht den Text | max. 200 Zeichen | – |
+| `/text2 <Text>` | Text der unteren Zeile (bei `/rows 2`); `/text2` allein löscht ihn | max. 200 Zeichen | – |
 | `/color <RRGGBB>` | Leuchtfarbe, z. B. `/color 2060FF` | Hex-Farbe | `FF3010` |
 | `/background <RRGGBB>` | Hintergrundfarbe | Hex-Farbe | `000000` |
 | `/ghost <n>` | Helligkeit der unbeleuchteten Segmente in % der Leuchtfarbe (Farbe folgt immer der Leuchtfarbe), `0` = ausgeblendet | 0 – 30 | `6` |
 | `/chars <n>` | Zeichen je Zeile (bestimmt die Schriftgröße) | 3 – 5, T-Display-S3: 3 – 8 | `4` |
-| `/rows <1\|2>` | ein- oder zweizeilig, beide Zeilen gleich groß; mit Uhrzeit steht darunter das Datum | 1 / 2 | `1` |
+| `/rows <1\|2>` | ein- oder zweizeilig, beide Zeilen gleich groß, jede mit eigenem Text; mit Uhrzeit steht darunter das Datum | 1 / 2 | `1` |
 | `/width <n>` | Zeichenbreite in % der Höhe | 30 – 90 | `66` |
 | `/thickness <n>` | Strichstärke in % der Höhe | 5 – 20 | `9` |
 | `/slant <n>` | Schrägstellung in % | 0 – 30 | `8` |

@@ -36,7 +36,8 @@
 #define CHARS_MAX_STR STR(CHARS_MAX)
 
 struct Config {
-  String text = DEFAULT_TEXT;
+  String text = DEFAULT_TEXT;  // Text (zweizeilig: obere Zeile)
+  String text2;                // zweizeilig: Text der unteren Zeile
   uint32_t on = 0xFF3010;      // Leuchtfarbe
   uint32_t bg = 0x000000;      // Hintergrund
   int ghost = 6;               // Helligkeit unbeleuchteter Segmente in % der Leuchtfarbe (0 = aus)
@@ -68,9 +69,7 @@ static String overlayText;     // temporaerer Text (z.B. WLAN-Info)
 static uint32_t overlayUntil = 0;
 static int countdownSec = 0;    // >0: Countdown-Ziffer anzeigen (BOOT-Taste lang gedrueckt)
 static double scrollPos = 0;   // Laufzeit des aktuellen Inhalts in Sekunden
-static String rowText[2];      // zweizeilig: Text je Zeile (ohne Seitenwechsel)
-static String pageLines[24];   // zweizeilig, zu lang: umbrochene Zeilen, je 2 bilden eine Seite
-static int pageLineCount = 0;  // 0 = keine Seiten, sonst Anzahl der Zeilen
+static String rowText[2];      // zweizeilig: umgewandelter Text je Zeile
 static int rowGapPx = 0;       // Abstand zwischen den beiden Zeilen
 static uint32_t lastFrame = 0;
 // Herkunft der Uhrzeit: keine, per NTP aus dem Internet oder vom Handy/Browser uebernommen
@@ -84,6 +83,7 @@ static uint32_t restartAt = 0;
 static void loadConfig() {
   prefs.begin("textdisplay", true);
   cfg.text   = prefs.getString("text", cfg.text);
+  cfg.text2  = prefs.getString("text2", cfg.text2);
   cfg.on     = prefs.getUInt("on", cfg.on);
   cfg.bg     = prefs.getUInt("bg", cfg.bg);
   cfg.ghost  = prefs.getInt("ghostp", cfg.ghost);
@@ -108,6 +108,7 @@ static void loadConfig() {
 static void saveConfig() {
   prefs.begin("textdisplay", false);
   prefs.putString("text", cfg.text);
+  prefs.putString("text2", cfg.text2);
   prefs.putUInt("on", cfg.on);
   prefs.putUInt("bg", cfg.bg);
   prefs.putInt("ghostp", cfg.ghost);
@@ -161,11 +162,7 @@ static uint32_t ghostColor() {
 
 static void clampConfig() {
   cfg.text = upperText(cfg.text);
-  // Zeilenumbruch: nur einer zaehlt (Beginn der zweiten Zeile), weitere werden zu Leerzeichen
-  cfg.text.replace("\r", "");
-  int nl = cfg.text.indexOf('\n');
-  for (int i = nl + 1; nl >= 0 && i < (int)cfg.text.length(); i++)
-    if (cfg.text[i] == '\n') cfg.text.setCharAt(i, ' ');
+  cfg.text2 = upperText(cfg.text2);
   cfg.chars  = constrain(cfg.chars, 3, CHARS_MAX);
   cfg.rows   = constrain(cfg.rows, 1, 2);
   cfg.width  = constrain(cfg.width, 30, 90);
@@ -178,6 +175,7 @@ static void clampConfig() {
   cfg.ghost  = constrain(cfg.ghost, 0, 30);
   cfg.on &= 0xFFFFFF; cfg.bg &= 0xFFFFFF;
   if (cfg.text.length() > MAX_TEXT_LEN) cfg.text = cfg.text.substring(0, MAX_TEXT_LEN);
+  if (cfg.text2.length() > MAX_TEXT_LEN) cfg.text2 = cfg.text2.substring(0, MAX_TEXT_LEN);
 }
 
 // Anzahl der Zeichenplaetze: im Uhrzeit-Modus immer 4 (HH:MM), sonst wie eingestellt
@@ -195,45 +193,14 @@ static int rowY(int r) {
   return (LCD_H - block) / 2 + r * (seg.cellH + rowGapPx);
 }
 
-// Zweizeiliger Text: Zeilenumbruch aus der Eingabe uebernehmen oder an Wortgrenzen
-// umbrechen. Passt der Text nicht in zwei Zeilen, wird er in Seiten zu je zwei Zeilen geteilt.
+// Zweizeilig: jede Zeile hat ihren eigenen Text
 static void layoutRows() {
-  rowText[0] = rowText[1] = "";
-  pageLineCount = 0;
-  if (cfg.rows < 2) return;
-  int nl = cfg.text.indexOf('\n');
-  if (nl >= 0) {                                   // Umbruch von Hand: jede Zeile fuer sich
-    rowText[0] = toDisplayText(cfg.text.substring(0, nl));
-    rowText[1] = toDisplayText(cfg.text.substring(nl + 1));
-    return;
-  }
-  String t = toDisplayText(cfg.text);
-  int n = cfg.chars, cnt = 0;
-  String line;
-  int i = 0;
-  while (i <= (int)t.length() && cnt < 24) {
-    int sp = t.indexOf(' ', i);
-    if (sp < 0) sp = t.length();
-    String word = t.substring(i, sp);
-    i = sp + 1;
-    while ((int)word.length() > n && cnt < 24) {   // zu langes Wort hart teilen
-      if (line.length()) { pageLines[cnt++] = line; line = ""; }
-      if (cnt < 24) pageLines[cnt++] = word.substring(0, n);
-      word = word.substring(n);
-    }
-    if (!word.length()) continue;
-    if (!line.length()) line = word;
-    else if ((int)(line.length() + 1 + word.length()) <= n) line += " " + word;
-    else { pageLines[cnt++] = line; line = word; }
-  }
-  if (line.length() && cnt < 24) pageLines[cnt++] = line;
-  if (cnt <= 2) {
-    rowText[0] = cnt > 0 ? pageLines[0] : "";
-    rowText[1] = cnt > 1 ? pageLines[1] : "";
-  } else {
-    pageLineCount = cnt;
-  }
+  rowText[0] = toDisplayText(cfg.text);
+  rowText[1] = cfg.rows > 1 ? toDisplayText(cfg.text2) : String();
 }
+
+// true, wenn nichts zum Anzeigen da ist (dann erscheint der WLAN-Hinweis)
+static bool noText() { return rowText[0].isEmpty() && rowText[1].isEmpty(); }
 
 // Uebernimmt die aktuellen Einstellungen in Renderer und Display.
 static void applyConfig(bool geometryChanged) {
@@ -256,12 +223,9 @@ static void applyConfig(bool geometryChanged) {
   lcd.setOrientation(cfg.flip);
   lcd.setBacklight((uint8_t)(cfg.bright * 255 / 100));
   String r0 = rowText[0], r1 = rowText[1];
-  int pc = pageLineCount;
   layoutRows();
-  String t = toDisplayText(cfg.text);
-  if (t != shownText || r0 != rowText[0] || r1 != rowText[1] || pc != pageLineCount || geometryChanged) {
-    shownText = t; scrollPos = 0;
-  }
+  shownText = rowText[0];
+  if (r0 != rowText[0] || r1 != rowText[1] || geometryChanged) scrollPos = 0;
 }
 
 static uint32_t parseColor(String s) {
@@ -344,43 +308,17 @@ static void drawRow(const String &txt, int y0) {
                      charAt(start + p - 1), charAt(start + p), mix);
 }
 
-// Zweizeilig, Text laenger als zwei Zeilen: Seiten zu je zwei Zeilen nacheinander zeigen,
-// beim Wechsel ueberblendet. Anzeigedauer je Seite: so lange, wie der Lauftext fuer
-// zwei Zeilen braucht, mindestens 2 Sekunden.
-static void drawPages() {
-  int n = slots();
-  int pages = (pageLineCount + 1) / 2;
-  double dur = max(2.0, 2.0 * n / cfg.speed);
-  double pos = fmod(scrollPos, pages * dur);
-  int page = min(pages - 1, (int)(pos / dur));
-  int prev = (page + pages - 1) % pages;
-  float fade = min(cfg.fade / 1000.0f * 2.0f, (float)dur * 0.25f);
-  int mix = fade > 0 ? fadeMix((float)(pos - page * dur) / fade) : 16;
-  int x0 = (LCD_W - seg.textWidth(n)) / 2;
-  auto slot = [&](int pg, int r, int p) -> uint32_t {      // Zeichen p der Zeile r auf Seite pg, zentriert
-    int li = pg * 2 + r;
-    if (li >= pageLineCount) return 0;
-    const String &s = pageLines[li];
-    int idx = p - (n - (int)s.length()) / 2;
-    return (idx >= 0 && idx < (int)s.length()) ? segPattern(s[idx]) : 0;
-  };
-  for (int r = 0; r < 2; r++)
-    for (int p = 0; p < n; p++)
-      seg.drawCharFade(fb, LCD_W, LCD_H, x0 + p * seg.advance, rowY(r),
-                       pages > 1 ? slot(prev, r, p) : slot(page, r, p), slot(page, r, p), pages > 1 ? mix : 16);
-}
-
 static void renderFrame(float dt) {
   // Ohne gespeicherten Text: WLAN-Name und Adresse als Einrichtungshinweis zeigen
   static String hint;
   static uint32_t hintAt = 0;
-  if (shownText.isEmpty() && (hint.isEmpty() || millis() - hintAt > 5000)) {
+  if (noText() && (hint.isEmpty() || millis() - hintAt > 5000)) {
     String h = toDisplayText(networkInfo());
     if (h != hint) { hint = h; scrollPos = 0; }
     hintAt = millis();
   }
   const String &txt = (overlayUntil && millis() < overlayUntil) ? overlayText
-                    : (shownText.isEmpty() ? hint : shownText);
+                    : (noText() ? hint : shownText);
   if (overlayUntil && millis() >= overlayUntil) { overlayUntil = 0; scrollPos = 0; }
 
   uint16_t bg = seg.background();
@@ -400,10 +338,9 @@ static void renderFrame(float dt) {
   }
 
   scrollPos += dt;
-  bool special = overlayUntil || shownText.isEmpty();       // Info/Hinweis: immer einzeilig, mittig
+  bool special = overlayUntil || noText();                  // Info/Hinweis: immer einzeilig, mittig
   if (cfg.rows > 1 && !special) {
-    if (pageLineCount > 0) drawPages();
-    else for (int r = 0; r < 2; r++) drawRow(rowText[r], rowY(r));
+    for (int r = 0; r < 2; r++) drawRow(rowText[r], rowY(r));  // jede Zeile fuer sich, ggf. Lauftext
   } else {
     drawRow(txt, (LCD_H - seg.cellH) / 2);
   }
@@ -439,7 +376,7 @@ static String jsonEscape(const String &s) {
 
 static void handleGetConfig() {
   String j = "{";
-  j += "\"text\":\"" + jsonEscape(cfg.text) + "\",";
+  j += "\"text\":\"" + jsonEscape(cfg.text) + "\",\"text2\":\"" + jsonEscape(cfg.text2) + "\",";
   j += "\"on\":" + String(cfg.on) + ",\"bg\":" + String(cfg.bg) + ",";
   j += "\"ghost\":" + String(cfg.ghost) + ",";
   j += "\"chars\":" + String(cfg.chars) + ",\"charsmax\":" + String(CHARS_MAX) + ",\"rows\":" + String(cfg.rows) + ",";
@@ -462,6 +399,7 @@ static void handlePostConfig() {
   int oc = cfg.chars, orw = cfg.rows, ow = cfg.width, ot = cfg.thick, os = cfg.slant;
   bool ock = cfg.clock;
   if (server.hasArg("text"))   cfg.text = server.arg("text");
+  if (server.hasArg("text2"))  cfg.text2 = server.arg("text2");
   if (server.hasArg("on"))     cfg.on = parseColor(server.arg("on"));
   if (server.hasArg("bg"))     cfg.bg = parseColor(server.arg("bg"));
   if (server.hasArg("ghost"))  cfg.ghost = server.arg("ghost").toInt();
@@ -486,7 +424,7 @@ static void handlePostConfig() {
 // Darstellung auf Standardwerte zuruecksetzen; Text und WLAN bleiben erhalten.
 static void resetLookToDefaults() {
   Config d;
-  d.text = cfg.text;
+  d.text = cfg.text; d.text2 = cfg.text2;
   d.ssid = cfg.ssid; d.pass = cfg.pass;
   d.apSsid = cfg.apSsid; d.apPass = cfg.apPass;
   d.clock = cfg.clock;
@@ -588,7 +526,8 @@ static void printHelp() {
   Serial.println(F(
     "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
     "Befehle beginnen mit / :\n"
-    "  /text <Text>          Text setzen, der selbst mit / beginnt\n"
+    "  /text <Text>          Text setzen, der selbst mit / beginnt (zweizeilig: obere Zeile)\n"
+    "  /text2 <Text>         Text der unteren Zeile (bei /rows 2)\n"
     "  /color <RRGGBB>       Leuchtfarbe (z.B. /color 2060FF)\n"
     "  /background <RRGGBB>  Hintergrundfarbe\n"
     "  /ghost <0-30>         Helligkeit unbeleuchteter Segmente in % (0 = aus)\n"
@@ -625,6 +564,7 @@ static void printTime() {
 static void printInfo() {
   Serial.printf("Board: %s\n", BOARD_NAME);
   Serial.printf("Anzeige: %s, Text: %s\n", cfg.clock ? "Uhrzeit" : "Text", cfg.text.c_str());
+  if (cfg.rows > 1) Serial.printf("Text Zeile 2: %s\n", cfg.text2.c_str());
   printTime();
   Serial.printf("Farbe %06X, Hintergrund %06X, unbeleuchtet %d%%\n", (unsigned)cfg.on, (unsigned)cfg.bg, cfg.ghost);
   Serial.printf("Zeilen %d, Zeichen je Zeile %d (max. %d), Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
@@ -651,11 +591,12 @@ static bool isColor(String s) {
   return true;
 }
 
-static void setText(const String &t) {
-  cfg.text = t;
+static void setText(const String &t, int row = 1) {
+  (row == 2 ? cfg.text2 : cfg.text) = t;
   applyConfig(false);
   saveConfig();
-  Serial.printf("Text gespeichert: %s\n", cfg.text.c_str());
+  Serial.printf("Text%s gespeichert: %s\n", row == 2 ? " Zeile 2" : "", (row == 2 ? cfg.text2 : cfg.text).c_str());
+  if (row == 2 && cfg.rows < 2) Serial.println("Hinweis: Zeile 2 erscheint erst mit /rows 2");
 }
 
 // Zeilen, die mit "/" beginnen, sind Befehle (z.B. "/brightness 50").
@@ -675,6 +616,7 @@ static void handleCommand(String line) {
   bool geo = false;
 
   if (cmd == "text") { setText(arg); return; }
+  if (cmd == "text2") { setText(arg, 2); return; }
   else if (cmd == "color" && col) cfg.on = parseColor(arg);
   else if (cmd == "background" && col) cfg.bg = parseColor(arg);
   else if (cmd == "ghost" && num) cfg.ghost = arg.toInt();

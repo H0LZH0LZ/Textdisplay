@@ -12,58 +12,77 @@ try{thm(localStorage.getItem("textdisplay.theme"));addEventListener("storage",fu
 <style>
 @font-face{font-family:'Textdisplay Sans';src:url(font.woff2) format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Textdisplay Sans';src:url(font-600.woff2) format('woff2');font-weight:600 900;font-display:swap}
-:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--fg:#1a1a1a;--ac:#b23a26;--acfg:#fff;--mu:#555;--mu2:#666;--bd:#c9ccd1;--sec:#e3e5e9;--ok:#2a7a2a}
+/* Gestaltung wie Projektseite und Demo (Siemens-iX-Stil): Farben nur ueber Variablen, 4 px Radius, flache Karten */
+:root{color-scheme:light dark;--rad:4px;--bg:#f2f2f5;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#e3e3e8;--hov:#e9e9ee;--acc:#b23a26;--accfg:#fff;--ok:#1e7e34;--err:#c62828}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fg:#f2f2f4;--ac:#f0604a;--acfg:#0b0b0d;--mu:#b8b8be;--mu2:#a0a0a6;--bd:#3a3a3c;--sec:#2c2c2e;--ok:#5ccf6e}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--fg:#f2f2f4;--ac:#f0604a;--acfg:#0b0b0d;--mu:#b8b8be;--mu2:#a0a0a6;--bd:#3a3a3c;--sec:#2c2c2e;--ok:#5ccf6e}}
-body{font-family:'Textdisplay Sans',system-ui,sans-serif;font-weight:300;letter-spacing:.01em;font-variant-numeric:lining-nums;background:var(--bg);color:var(--fg);margin:0;padding:16px}
-input,button{font-family:inherit;letter-spacing:inherit}
-h1,h2,b,strong,button{font-weight:600}
-main{max-width:520px;margin:auto}
-h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid var(--ac)}
-h2{font-size:1.05em;margin:1.6em 0 .6em;color:var(--ac)}
-label{display:block;margin:.7em 0 .25em;font-size:.92em;color:var(--mu)}
-input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px;font-size:1.1em;
- border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
-input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--ac);outline-offset:-1px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;--acc:#f0604a;--accfg:#0b0b0d;--ok:#30d158;--err:#ff6b6b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;--acc:#f0604a;--accfg:#0b0b0d;--ok:#30d158;--err:#ff6b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:300 16px/1.45 'Textdisplay Sans',system-ui,sans-serif;letter-spacing:.01em;
+ font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+input,button{font-family:inherit;letter-spacing:inherit;color:inherit}
+b,strong{font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+h1{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:64px;margin:0;padding:0 16px;
+ background:var(--card);border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+main{max-width:640px;margin:0 auto;padding:8px 16px 16px}
+h2{font-size:18px;font-weight:700;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:2px 16px 16px}
+label{display:block;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=password]{width:100%;min-height:44px;padding:10px 12px;font-size:17px;font-weight:400;
+ border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2)}
+input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--acc);outline-offset:-1px}
 #text,#text2{text-transform:uppercase}
-input[type=range]{width:100%;accent-color:var(--ac)}
-input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}
-input[type=color]{width:100%;height:40px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:3px}
-button{margin-top:16px;width:100%;padding:12px;font-size:1.1em;border:0;border-radius:8px;
- background:var(--ac);color:var(--acfg);cursor:pointer}
-button.sec{background:var(--sec);color:var(--fg)}
-.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card)}
-.seg input{display:none}.seg label{flex:1;margin:0;padding:10px 0;text-align:center;font-size:1.05em;color:var(--fg);cursor:pointer}
-.seg label+input+label{border-left:1px solid var(--bd)}.seg input:checked+label{background:var(--ac);color:var(--acfg)}
-.val{float:right;color:var(--fg);font-weight:600}
-.chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
-#msg,#wmsg{margin-top:10px;min-height:1.2em;color:var(--ok)}
-small{color:var(--mu2)}
-h1{display:flex;align-items:center;gap:10px}
-.lang{margin-left:auto;display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card);font-size:.55em}
-.lang button{margin:0;width:auto;min-width:44px;min-height:36px;padding:0 10px;border-radius:0;background:transparent;color:var(--fg);font-weight:600}
-.lang button+button{border-left:1px solid var(--bd)}.lang button[aria-pressed=true]{background:var(--ac);color:var(--acfg)}
-.tinfo{margin:.6em 0 0;font-size:1.05em}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
-</style></head><body><main>
-<h1>Textdisplay<span class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></span></h1>
+button{display:block;width:100%;min-height:44px;margin-top:16px;padding:10px 16px;font-size:16px;font-weight:600;
+ border:1px solid transparent;border-radius:var(--rad);background:var(--acc);color:var(--accfg);cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button.sec{background:var(--card2);color:var(--fg);border-color:var(--line)}button.sec:hover{background:var(--hov);filter:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;background:var(--card2)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;font-size:16px;color:var(--fg);cursor:pointer}
+.seg label+input+label{border-left:1px solid var(--line)}.seg input:checked+label{background:var(--acc);color:var(--accfg);font-weight:600}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-2px}
+.val{float:right;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk label{margin:0;font-size:16px;color:var(--fg)}
+small{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--mute)}
+#msg,#wmsg{margin-top:8px;min-height:1.4em;color:var(--ok);font-weight:400}#msg.err,#wmsg.err{color:var(--err)}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+.lang button{margin:0;width:auto;min-width:44px;min-height:44px;padding:0 10px;font-size:14px;border:0;border-radius:0;background:transparent;color:var(--fg)}
+.lang button:hover{background:var(--hov);filter:none}
+.lang button+button{border-left:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--acc);color:var(--accfg)}
+.tinfo{margin:12px 0 0}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
+.act{margin-top:8px}#info{margin-top:16px}
+footer{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 24px}
+</style></head><body>
+<h1><span>Textdisplay</span><span class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></span></h1>
+<main>
 <form id="f">
+<h2 data-i="txt">Text</h2>
+<section class="card">
 <label for="text" id="l_text">Angezeigter Text</label>
 <input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt" data-p="ex">
 <div id="row2"><label for="text2" data-i="row2">Zeile 2</label>
 <input type="text" id="text2" name="text2" maxlength="200"></div>
 <small data-i="h_text">Zu lange Texte laufen automatisch als Lauftext durch, bei zwei Zeilen jede Zeile für sich.
 Zwei Zeilen stellst du unten bei <b>Aussehen → Zeilen</b> ein.</small>
+</section>
 
 <h2 data-i="clock">Uhrzeit</h2>
-<div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" style="margin:0" data-i="clockon">Uhrzeit statt Text anzeigen</label></div>
+<section class="card">
+<div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" data-i="clockon">Uhrzeit statt Text anzeigen</label></div>
 <p id="tinfo" class="tinfo"></p>
 <button type="button" class="sec" id="tsync" data-i="tsync">Uhrzeit vom Handy übernehmen</button>
 <small data-i="h_time">Mit eingetragenem Heimnetz (unten) holt sich das Display die Uhrzeit automatisch aus dem Internet.
 Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach selbst weiter.</small>
+</section>
 
 <h2 data-i="look">Aussehen</h2>
+<section class="card">
 <div class="row">
  <div><label data-i="on">Leuchtfarbe</label><input type="color" name="on" id="on"></div>
  <div><label data-i="bg">Hintergrund</label><input type="color" name="bg" id="bg"></div>
@@ -83,43 +102,49 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 <input type="range" name="slant" id="slant" min="0" max="30">
 <label><span data-i="bright">Helligkeit (%)</span> <span class="val" id="v_bright"></span></label>
 <input type="range" name="bright" id="bright" min="5" max="100">
+</section>
 
 <h2 data-i="scroll">Lauftext</h2>
+<section class="card">
 <label><span data-i="speed">Geschwindigkeit (Zeichen pro Sekunde)</span> <span class="val" id="v_speed"></span></label>
 <input type="range" name="speed" id="speed" min="1" max="10">
 <label><span data-i="gap">Leerstellen bis zum Neustart</span> <span class="val" id="v_gap"></span></label>
 <input type="range" name="gap" id="gap" min="0" max="10">
 <label><span data-i="fade">Überblendung je Schritt (ms, 0 = aus)</span> <span class="val" id="v_fade"></span></label>
 <input type="range" name="fade" id="fade" min="0" max="500" step="10">
-<div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" style="margin:0" data-i="flip">Anzeige um 180° drehen</label></div>
+<div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" data-i="flip">Anzeige um 180° drehen</label></div>
+</section>
+<div class="act">
 <button type="submit" data-i="save">Speichern</button>
 <div id="msg"></div>
 <button type="button" class="sec" id="defaults" data-i="defaults">Standardeinstellungen wiederherstellen</button>
 <small data-i="h_defaults">Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
+</div>
 </form>
 
 <h2 data-i="wifi">WLAN</h2>
-<form id="w">
+<form id="w" class="card">
 <small data-i="h_wifi">Optional: Heimnetz, mit dem sich das Display zusätzlich verbindet. Danach ist es unter <b>http://textdisplay.local</b> erreichbar.</small>
 <label data-i="ssid">Heimnetz SSID</label><input type="text" name="ssid" id="ssid">
 <label data-i="pass">Heimnetz Passwort</label><input type="password" name="pass" placeholder="(unverändert)" data-p="unch">
 <label data-i="apssid">Eigener Hotspot: Name</label><input type="text" name="apssid" id="apssid">
-<div class="chk"><input type="checkbox" id="apopen" name="apopen" value="1"><label for="apopen" style="margin:0" data-i="apopen">Hotspot ohne Passwort (offen)</label></div>
+<div class="chk"><input type="checkbox" id="apopen" name="apopen" value="1"><label for="apopen" data-i="apopen">Hotspot ohne Passwort (offen)</label></div>
 <div id="appw"><label data-i="appass">Eigener Hotspot: Passwort (min. 8 Zeichen)</label><input type="password" name="appass" placeholder="(unverändert)" data-p="unch"></div>
 <button type="submit" class="sec" data-i="wsave">WLAN speichern &amp; neu starten</button>
 <div id="wmsg"></div>
 </form>
-<p><small id="info"></small></p>
+<small id="info"></small>
 </main>
+<footer>© Christian Holz</footer>
 <script>
 // Sprache: Deutsch steht im HTML, Englisch kommt aus EN. Gewaehlte Sprache bleibt im Browser.
-const EN={ex:'e.g. Hello world',unch:'(unchanged)',row2:'Row 2',
+const EN={txt:'Text',ex:'e.g. Hello world',unch:'(unchanged)',row2:'Row 2',
 h_text:'Texts that are too long scroll automatically, with two rows each row on its own. Two rows are set below under <b>Look → Rows</b>.',
 clock:'Clock',clockon:'Show the time instead of text',tsync:'Take the time from your phone',
 h_time:'With a home network entered (below) the display gets the time from the internet automatically. Otherwise it is taken from your phone when this page is opened and then keeps running on its own.',
 look:'Look',on:'Segment color',bg:'Background',ghost:'Brightness of unlit segments (%, 0 = off)',
 rows:'Rows (with the clock: the date below)',r1:'1 row',r2:'2 rows',chars:'Characters per row (font size)',
-h_chars:'With the clock: from 6 characters with seconds and year (DD.MM.YY), at 8 with a four-digit year.',
+h_chars:'With the clock: from 6 characters with seconds and year (MM/DD/YY), at 8 with a four-digit year and AM/PM.',
 width:'Character width (% of height)',thick:'Stroke thickness (% of height)',slant:'Slant (%)',bright:'Brightness (%)',
 scroll:'Scrolling text',speed:'Speed (characters per second)',gap:'Blanks before restarting',fade:'Cross-fade per step (ms, 0 = off)',
 flip:'Rotate the display by 180°',save:'Save',defaults:'Restore default settings',
@@ -131,6 +156,7 @@ const ERR={pw_short:['Hotspot-Passwort muss mindestens 8 Zeichen haben.','The ho
 pw_missing:['Bitte ein Hotspot-Passwort eingeben oder „ohne Passwort“ anhaken.','Please enter a hotspot password or tick “without password”.'],
 time:['Ungültige Zeit','Invalid time']};
 const LK='textdisplay.lang';
+function msgCls(id,ok){document.getElementById(id).classList.toggle('err',!ok)}
 let lang='de';
 try{lang=localStorage.getItem(LK)||''}catch(e){}
 let chosen=lang==='de'||lang==='en';   // im Browser schon gewaehlt?
@@ -162,18 +188,18 @@ async function send(live){
  d.set('flip',f.flip.checked?1:0);d.set('clock',f.clock.checked?1:0);
  if(live)d.set('live',1);
  const r=await fetch('/api/config',{method:'POST',body:d});
- if(!live)document.getElementById('msg').textContent=r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving');
+ if(!live)msgCls('msg',r.ok),document.getElementById('msg').textContent=r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving');
 }
 f.addEventListener('input',()=>{upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
 f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});
- document.getElementById('wmsg').textContent=r.ok?T('Gespeichert – Display startet neu …','Saved – the display restarts …'):T('Fehler: ','Error: ')+errText(await r.text());});
+ msgCls('wmsg',r.ok);document.getElementById('wmsg').textContent=r.ok?T('Gespeichert – Display startet neu …','Saved – the display restarts …'):T('Fehler: ','Error: ')+errText(await r.text());});
 function errText(c){const m=ERR[c.trim()];return m?T(m[0],m[1]):c}
 document.getElementById('defaults').addEventListener('click',async()=>{
  if(!confirm(T('Alle Darstellungs-Einstellungen auf Standard zurücksetzen?','Reset all display settings to defaults?')))return;
  const r=await fetch('/api/defaults',{method:'POST'});
- document.getElementById('msg').textContent=r.ok?T('Standardeinstellungen wiederhergestellt ✓','Default settings restored ✓'):T('Fehler beim Zurücksetzen','Error while resetting');
+ msgCls('msg',r.ok);document.getElementById('msg').textContent=r.ok?T('Standardeinstellungen wiederhergestellt ✓','Default settings restored ✓'):T('Fehler beim Zurücksetzen','Error while resetting');
  load();});
 // Uhrzeit: Anzeige der Display-Zeit und Uebernahme vom Handy
 let dev=null,devAt=0,src='none',synced=false;

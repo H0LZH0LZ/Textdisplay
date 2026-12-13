@@ -200,10 +200,10 @@ static float colonGap(const SegGeometry &g) { return g.w * 0.3f; }
 // TT.MM.JJ und TT.MM.JJJJ zwei. So stehen die Ziffern von Uhrzeit und Datum untereinander.
 static int dateGaps() { int n = dateDigits(); return n == 0 ? 0 : n == 4 ? 1 : 2; }
 
-// Englisch: 12-Stunden-Uhr. Hinter der Uhrzeit "AM"/"PM" (ab 8 Zeichen) bzw. "A"/"P"
-// (5 und 7 Zeichen), mit einer Luecke davor. Sonst (3, 4, 6) leuchtet nachmittags der
-// Punkt hinter der letzten Ziffer. Datum dann MM/DD, MM/DD/YY bzw. MM/DD/YYYY.
-static int ampmChars() { return !langEn() ? 0 : cfg.chars >= 8 ? 2 : (cfg.chars == 5 || cfg.chars == 7) ? 1 : 0; }
+// Englisch: 12-Stunden-Uhr. Ab 8 Zeichen steht "AM"/"PM" ausgeschrieben dahinter (mit einer
+// Luecke davor), bei weniger Zeichen passt es nicht und entfaellt.
+// Datum dann MM/DD, MM/DD/YY bzw. MM/DD/YYYY.
+static int ampmChars() { return langEn() && cfg.chars >= 8 ? 2 : 0; }
 
 // Breite der Uhrzeit-Zeile (mit Platz fuer die Doppelpunkte und ggf. AM/PM)
 static float clockWidth(const SegGeometry &g) {
@@ -326,11 +326,10 @@ static void drawClock() {
     }
   }
   // AM/PM hinter der Uhrzeit, mit Luecke wie nach einem Doppelpunkt (i / 2 * extra)
-  const char *ap = !timeValid() ? "  " : na == 2 ? (pm ? "PM" : "AM") : (pm ? "P" : "A");
+  const char *ap = !timeValid() ? "  " : pm ? "PM" : "AM";
   for (int i = 0; i < nT + na; i++)
     seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i / 2) * extra, y0,
-                 i < nT ? segPattern(d[i]) | ((en && !na && pm && i == nT - 1) ? (uint32_t)S_DP : 0u)
-                        : segPattern(ap[i - nT]));
+                 segPattern(i < nT ? d[i] : ap[i - nT]));
   // Doppelpunkte mittig zwischen den Zweiergruppen
   for (int k = 0; k < colons; k++) {
     float cx = x0 + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5f;

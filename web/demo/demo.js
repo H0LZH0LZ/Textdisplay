@@ -282,8 +282,8 @@
   const slots = () => cfg.clock ? Math.max(clockDigits(), dateDigits()) : cfg.chars;
   const colonGap = g => g.w * 0.3;
   const dateGaps = () => { const n = dateDigits(); return n === 0 ? 0 : n === 4 ? 1 : 2; };
-  // Englisch: 12 Stunden mit AM/PM (ab 8 Zeichen) bzw. A/P (5 und 7), sonst PM-Punkt; Datum MM/DD/YY
-  const ampmChars = () => cfg.lang !== 'en' ? 0 : cfg.chars >= 8 ? 2 : (cfg.chars === 5 || cfg.chars === 7) ? 1 : 0;
+  // Englisch: 12 Stunden, ab 8 Zeichen mit AM/PM dahinter (sonst ohne); Datum MM/DD/YY
+  const ampmChars = () => cfg.lang === 'en' && cfg.chars >= 8 ? 2 : 0;
   function neededWidth(g) {
     if (!cfg.clock) return segTextWidth(g, cfg.chars);
     const n = clockDigits(), a = ampmChars();
@@ -358,10 +358,10 @@
         else seg.drawBaseDot(fb, LCD_W, LCD_H, cx, y1, true);
       }
     }
-    const ap = !timeValid ? '  ' : na === 2 ? (pm ? 'PM' : 'AM') : (pm ? 'P' : 'A');
+    const ap = !timeValid ? '  ' : pm ? 'PM' : 'AM';
     for (let i = 0; i < nT + na; i++)
       seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + Math.floor(i / 2) * extra, y0,
-        i < nT ? segPattern(d[i]) | ((en && !na && pm && i === nT - 1) ? S_DP : 0) : segPattern(ap[i - nT]));
+        segPattern(i < nT ? d[i] : ap[i - nT]));
     for (let k = 0; k < colons; k++) seg.drawColon(fb, LCD_W, LCD_H, x0 + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5, y0, colon);
   }
   function fadeMix(f) {

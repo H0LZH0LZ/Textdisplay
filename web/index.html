@@ -478,7 +478,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
         Minuten mit führender Null (z. B. <code>08:05</code>) und blinkendem Doppelpunkt, mittig; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.
         Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß. Ab <b>6 Zeichen</b> je Zeile kommen Sekunden und das Jahr dazu (<code>08:05:30</code>, <code>13.12.26</code>), bei 8 Zeichen (T-Display-S3) das vierstellige Jahr (<code>13.12.2026</code>).
-        Ist die Sprache auf Englisch gestellt, zeigt die Uhr das englische Format: 12 Stunden mit AM/PM und das Datum als Monat/Tag/Jahr (<code>8:05 PM</code>, <code>12/13/26</code>).</p>
+        Ist die Sprache auf Englisch gestellt, zeigt die Uhr das englische Format: 12 Stunden und das Datum als Monat/Tag/Jahr (<code>8:05</code>, <code>12/13/26</code>), ab 8 Zeichen (T-Display-S3) mit AM/PM.</p>
       <ul>
         <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
         <li><b>Ohne Internet:</b> Beim Öffnen der Einstellungsseite wird die Uhrzeit vom Handy übernommen, jederzeit auch mit
@@ -515,7 +515,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         minutes with a leading zero (e.g. <code>08:05</code>) and a blinking colon, centered; until the clock is set it shows <code>--:--</code>.
         With <b>2 rows</b> the date appears below, both rows the same size. From <b>6 characters</b> per row seconds and the year are added, with 8 characters (T-Display-S3) the four-digit year.
         With the language set to English the clock uses the 12-hour format and month/day/year (<code>8:05:30 PM</code>, <code>12/13/2026</code>):
-        AM/PM appears as letters with 5, 7 and 8 characters per row, otherwise a dot after the last digit marks PM. With German it uses 24 hours and day.month.year (<code>20:05:30</code>, <code>13.12.26</code>).</p>
+        AM/PM is shown from 8 characters per row (T-Display-S3); with fewer there is no room for it. With German it uses 24 hours and day.month.year (<code>20:05:30</code>, <code>13.12.26</code>).</p>
       <ul>
         <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
         <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
@@ -1113,8 +1113,8 @@ pio run -e t-display-s3 -t upload</code></pre>
   function dateDigits() { return sim.rows < 2 ? 0 : sim.chars >= 8 ? 8 : sim.chars >= 6 ? 6 : 4; }
   // Datum mit denselben Lücken wie die Uhrzeit (TT.MM.: eine, sonst zwei), Punkte unten in der Lücke
   function dateGaps() { var n = dateDigits(); return n === 0 ? 0 : n === 4 ? 1 : 2; }
-  // Englisch: 12 Stunden mit AM/PM (ab 8 Zeichen) bzw. A/P (5 und 7), sonst PM-Punkt; Datum MM/DD/YY
-  function ampmChars() { return lang() !== 'en' ? 0 : sim.chars >= 8 ? 2 : (sim.chars === 5 || sim.chars === 7) ? 1 : 0; }
+  // Englisch: 12 Stunden, ab 8 Zeichen mit AM/PM dahinter (sonst ohne); Datum MM/DD/YY
+  function ampmChars() { return lang() === 'en' && sim.chars >= 8 ? 2 : 0; }
   function neededWidth(g) {
     if (sim.mode !== 'clock') return textWidth(g, sim.chars);
     var na = ampmChars(), t = textWidth(g, clockDigits() + na) + (clockDigits() / 2 - 1 + (na ? 1 : 0)) * g.w * 0.3;
@@ -1217,9 +1217,9 @@ pio run -e t-display-s3 -t upload</code></pre>
       var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
       var en = lang() === 'en', na = ampmChars(), hr = d.getHours(), pm = hr >= 12;
       var s = (en ? ((hr % 12 || 12) < 10 ? ' ' : '') + (hr % 12 || 12) : p2(hr)) + p2(d.getMinutes()) + p2(d.getSeconds());
-      s += na === 2 ? (pm ? 'PM' : 'AM') : na === 1 ? (pm ? 'P' : 'A') : '';
+      if (na) s += pm ? 'PM' : 'AM';
       var x0 = clockX(Math.ceil(textWidth(g, nT + na)) + (colons + (na ? 1 : 0)) * extra);
-      for (i = 0; i < nT + na; i++) drawChar(x0 + i * g.adv + Math.floor(i / 2) * extra, y0, 0, FONT[s[i]] | (en && !na && pm && i === nT - 1 ? DP : 0), 1);
+      for (i = 0; i < nT + na; i++) drawChar(x0 + i * g.adv + Math.floor(i / 2) * extra, y0, 0, FONT[s[i]], 1);
       if (nD) {                    // darunter das Datum (englisch: Monat zuerst, mit Schrägstrichen)
         var yr = '' + d.getFullYear(), dm = en ? p2(d.getMonth() + 1) + p2(d.getDate()) : p2(d.getDate()) + p2(d.getMonth() + 1);
         var ds = dm + (nD === 8 ? yr : yr.slice(2));

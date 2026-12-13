@@ -37,8 +37,8 @@ Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 2. Das Display zeigt jetzt Stunden und Minuten mittig (z. B. 08:05), der Doppelpunkt blinkt im Sekundentakt. Ist **2 Zeilen**
    eingestellt, steht darunter das Datum (Tag.Monat.), ebenfalls mittig. Mit
    6 oder mehr Zeichen je Zeile kommen Sekunden und Jahr dazu (z. B. 08:05:30 und 13.12.26, bei 8
-   Zeichen 13.12.2026, nur T-Display-S3). Auf Englisch zeigt die Uhr 12 Stunden mit AM/PM und das
-   Datum als Monat/Tag/Jahr (z. B. 8:05 PM und 12/13/26). Die Uhr nutzt dann
+   Zeichen 13.12.2026, nur T-Display-S3). Auf Englisch zeigt die Uhr 12 Stunden und das Datum als
+   Monat/Tag/Jahr (z. B. 8:05 und 12/13/26), ab 8 Zeichen mit AM/PM. Die Uhr nutzt dann
    beide Zeilen, die Texte der Zeilen 1 und 2 bleiben gespeichert.
    Solange die Uhrzeit noch nicht gestellt ist, steht dort `--:--`.
 

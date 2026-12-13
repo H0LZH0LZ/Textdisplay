@@ -21,7 +21,7 @@ Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
 
 ![Vorschau](vorschau.png)
 
-**Ausprobieren ohne Gerät:** [Demo im Browser](https://h0lzh0lz.github.io/Textdisplay/demo/) mit der echten Einstellungsseite und simuliertem Display.
+**Ausprobieren ohne Gerät:** [Demo im Browser](https://h0lzh0lz.github.io/esp32-textdisplay/demo/) mit der echten Einstellungsseite und simuliertem Display.
 
 > **Nur den Text ändern?** Dafür gibt es die einfache Schritt-für-Schritt-[ANLEITUNG](ANLEITUNG.md)
 > und eine **Kurzanleitung zum Ausdrucken** (ein DIN-A4-Blatt, beidseitig, mit Bildern): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf),
@@ -109,7 +109,7 @@ Ausführlich in **[FLASHEN.md](FLASHEN.md)**. Kurz zusammengefasst:
   [Espressif Web-Flasher](https://espressif.github.io/esptool-js/) an Adresse `0x0` schreiben:
   `textdisplay.bin` für das Waveshare ESP32-S2-LCD-0.96 (Standard),
   `textdisplay-t-display-s3.bin` für das LILYGO T-Display-S3.
-  Oder die Flash-Seite des Projekts nutzen (Board dort auswählen), falls GitHub Pages aktiviert ist.
+  Oder die Projektseite https://h0lzh0lz.github.io/esp32-textdisplay/ nutzen (Board dort auswählen, Chrome oder Edge).
 - **Arduino IDE:** ZIP herunterladen (Release `Textdisplay-Arduino.zip` oder *Code → Download ZIP*),
   `Textdisplay/Textdisplay.ino` öffnen, Board **ESP32S2 Dev Module** bzw. **LilyGo T-Display-S3**,
   *USB CDC On Boot*: **Enabled**. Das passende Display wird automatisch am Chip erkannt.
@@ -153,7 +153,7 @@ Nach dem Flashen einmal **RESET** drücken (beim T-Display-S3 heißt die Taste *
 - `platformio.ini`: Build für beide Boards (`esp32s2-lcd` und `t-display-s3`)
 - `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin` (je Board)
 - `web/`: Projektseite für GitHub Pages (DE/EN, hell/dunkel) mit Simulation der Anzeige, Installieren im Browser per ESP Web Tools mit Board-Auswahl (`manifest.json`, `manifest-s3.json`) und serieller Konsole (Web Serial)
-- `web/demo/` und `tools/gen_demo.py`: Demo-Seite (https://h0lzh0lz.github.io/Textdisplay/demo/): die echte Einstellungsseite aus `webpage.h` mit simuliertem Display und BOOT/RESET-Tasten, ganz ohne Gerät. Die Anzeige ist aus der Firmware portiert (gleiche Pixel); Zeichensatz, Standardwerte, Wertebereiche und Board-Daten liest das Skript aus den Quellen. CI erzeugt sie bei jedem Push (`python3 tools/gen_demo.py site/demo/index.html`).
+- `web/demo/` und `tools/gen_demo.py`: Demo-Seite (https://h0lzh0lz.github.io/esp32-textdisplay/demo/): die echte Einstellungsseite aus `webpage.h` mit simuliertem Display und BOOT/RESET-Tasten, ganz ohne Gerät. Die Anzeige ist aus der Firmware portiert (gleiche Pixel); Zeichensatz, Standardwerte, Wertebereiche und Board-Daten liest das Skript aus den Quellen. CI erzeugt sie bei jedem Push (`python3 tools/gen_demo.py site/demo/index.html`).
 - `docs/Anleitung-A4.pdf`: Anleitung zum Ausdrucken (2 Seiten, beidseitig) (Quelle: `docs/anleitung-a4/anleitung.html`; englisch: `docs/Anleitung-A4-EN.pdf` aus `anleitung-en.html`;
   im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
 - `docs/anleitung-a4/fonts/`: Schrift Raleway für die Anleitung (SIL Open Font License, siehe `OFL.txt`)

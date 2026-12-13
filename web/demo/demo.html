@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Textdisplay – Demo</title>
 <meta name="description" content="Textdisplay im Browser ausprobieren: die echte Einstellungsseite des Geräts mit simuliertem Display, ohne Hardware.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%235f6368'/%3E%3Cpath fill='%23fff' d='M7 6h18l-2 3H9zM14.5 10h3v6.5h-3zM14.5 17.5h3V24h-3zM7 23h16l2 3H7z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b23a26'/%3E%3Cpath fill='%23fff' d='M7 6h18l-2 3H9zM14.5 10h3v6.5h-3zM14.5 17.5h3V24h-3zM7 23h16l2 3H7z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -30,19 +30,19 @@
   color-scheme: light dark;
   --rad: 4px;
   --bg: #f2f2f5; --card: #fff; --card2: #f2f2f5; --fg: #000; --mute: #38383d; --line: #e3e3e8; --hov: #e9e9ee;
-  --acc: #5f6368; --accfg: #fff; --warn: #c2410c; --warnbg: #fff1e8;
+  --acc: #b23a26; --accfg: #fff; --warn: #c2410c; --warnbg: #fff1e8;
   --sans: 'Raleway', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   --top: env(safe-area-inset-top, 0px); --left: env(safe-area-inset-left, 0px);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 :root[data-theme="dark"] {
   --bg: #000; --card: #1c1c1e; --card2: #000; --fg: #fff; --mute: #d0d0d6; --line: #2c2c2e; --hov: #2c2c2e;
-  --acc: #a1a1aa; --accfg: #0b0b0d; --warn: #ff9f0a; --warnbg: #2e1f05;
+  --acc: #f0604a; --accfg: #0b0b0d; --warn: #ff9f0a; --warnbg: #2e1f05;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #000; --card: #1c1c1e; --card2: #000; --fg: #fff; --mute: #d0d0d6; --line: #2c2c2e; --hov: #2c2c2e;
-    --acc: #a1a1aa; --accfg: #0b0b0d; --warn: #ff9f0a; --warnbg: #2e1f05;
+    --acc: #f0604a; --accfg: #0b0b0d; --warn: #ff9f0a; --warnbg: #2e1f05;
   }
 }
 html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !important; }

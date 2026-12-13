@@ -59,6 +59,7 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 <div class="seg"><input type="radio" name="rows" id="r1" value="1"><label for="r1">1 Zeile</label><input type="radio" name="rows" id="r2" value="2"><label for="r2">2 Zeilen</label></div>
 <label>Zeichen je Zeile (Größe der Schrift)</label>
 <div class="seg" id="charsSeg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label><input type="radio" name="chars" id="c6" value="6"><label for="c6">6</label><input type="radio" name="chars" id="c7" value="7"><label for="c7">7</label><input type="radio" name="chars" id="c8" value="8"><label for="c8">8</label></div>
+<small id="chHint" style="display:none">Bei der Uhrzeit: ab 6 Zeichen mit Sekunden und Jahr (TT.MM.JJ), bei 8 mit vierstelligem Jahr.</small>
 <label>Zeichenbreite (% der Höhe) <span class="val" id="v_width"></span></label>
 <input type="range" name="width" id="width" min="30" max="90">
 <label>Strichstärke (% der Höhe) <span class="val" id="v_thick"></span></label>
@@ -139,6 +140,7 @@ function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  // nur so viele Zeichen anbieten, wie das Board kann (kleines Display: 5, T-Display-S3: 8)
  for(let n=3;n<=8;n++){const on=n<=(c.charsmax||5);document.getElementById('c'+n).disabled=!on;
   document.querySelector('label[for=c'+n+']').style.display=on?'':'none';}
+ document.getElementById('chHint').style.display=(c.charsmax||5)>=6?'':'none';
  f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.bg.value=hex(c.bg);
  f.flip.checked=c.flip;f.clock.checked=c.clock;

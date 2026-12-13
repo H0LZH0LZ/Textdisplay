@@ -30,7 +30,6 @@
 #define TIMEZONE        "CET-1CEST,M3.5.0,M10.5.0/3"   // Mitteleuropaeische Zeit inkl. Sommerzeit
 #define NTP_SERVER1     "pool.ntp.org"
 #define NTP_SERVER2     "time.google.com"
-#define CLOCK_CHARS     4      // Uhrzeit HH:MM belegt immer 4 Zeichenplaetze
 #define STR_(x) #x
 #define STR(x) STR_(x)
 #define CHARS_MAX_STR STR(CHARS_MAX)
@@ -178,11 +177,24 @@ static void clampConfig() {
   if (cfg.text2.length() > MAX_TEXT_LEN) cfg.text2 = cfg.text2.substring(0, MAX_TEXT_LEN);
 }
 
-// Anzahl der Zeichenplaetze: im Uhrzeit-Modus immer 4 (HH:MM), sonst wie eingestellt
-static int slots() { return cfg.clock ? CLOCK_CHARS : cfg.chars; }
+// Uhrzeit-Modus: Ziffern je Zeile haengen von "Zeichen je Zeile" ab.
+// Uhrzeit: bis 5 Zeichen HH:MM, ab 6 HH:MM:SS.
+// Datum (nur zweizeilig): bis 5 TT.MM., 6-7 TT.MM.JJ, ab 8 TT.MM.JJJJ.
+static int clockDigits() { return cfg.chars >= 6 ? 6 : 4; }
+static int dateDigits()  { return cfg.rows < 2 ? 0 : cfg.chars >= 8 ? 8 : cfg.chars >= 6 ? 6 : 4; }
 
-// Zusaetzlicher Abstand zwischen Stunden und Minuten fuer den Doppelpunkt (nur Uhrzeit)
-static float colonExtra(const SegGeometry &g) { return cfg.clock ? g.w * 0.3f : 0.0f; }
+// Anzahl der Zeichenplaetze: im Uhrzeit-Modus die breitere Zeile, sonst wie eingestellt
+static int slots() { return cfg.clock ? max(clockDigits(), dateDigits()) : cfg.chars; }
+
+// Zusaetzlicher Abstand je Doppelpunkt der Uhrzeit
+static float colonGap(const SegGeometry &g) { return g.w * 0.3f; }
+
+// Breite der breitesten Zeile bei Geometrie g (Uhrzeit mit Platz fuer die Doppelpunkte)
+static float neededWidth(const SegGeometry &g) {
+  if (!cfg.clock) return segTextWidth(g, cfg.chars);
+  float t = segTextWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * colonGap(g);
+  return max(t, dateDigits() ? segTextWidth(g, dateDigits()) : 0.0f);
+}
 
 // Abstand zwischen den Zeilen bei zweizeiliger Anzeige
 static int rowGapFor(int h) { return max(3, (int)lroundf(h * 0.18f)); }
@@ -206,7 +218,7 @@ static bool noText() { return rowText[0].isEmpty() && rowText[1].isEmpty(); }
 static void applyConfig(bool geometryChanged) {
   clampConfig();
   if (geometryChanged) {
-    // groesste Zeichenhoehe, bei der slots() Zeichen in eine Zeile und alle Zeilen aufs Display passen
+    // groesste Zeichenhoehe, bei der die breiteste Zeile und alle Zeilen aufs Display passen
     SegGeometry g;
     for (int h = LCD_H - 8; h >= 12; h--) {
       g.h = h;
@@ -214,7 +226,7 @@ static void applyConfig(bool geometryChanged) {
       g.t = max(2.0f, h * cfg.thick / 100.0f);
       g.slant = cfg.slant / 100.0f;
       bool fitsH = cfg.rows * h + (cfg.rows - 1) * rowGapFor(h) <= LCD_H - 8;
-      if (fitsH && segTextWidth(g, slots()) + colonExtra(g) <= LCD_W - 2) break;
+      if (fitsH && neededWidth(g) <= LCD_W - 2) break;
     }
     seg.build(g);
     rowGapPx = cfg.rows > 1 ? rowGapFor((int)g.h) : 0;
@@ -240,41 +252,47 @@ static String networkInfo();
 
 static bool timeValid() { return time(nullptr) > 1700000000; }   // nach Nov. 2023 = gestellt
 
-// Uhrzeit HH:MM mit blinkendem Doppelpunkt. Noch nicht gestellt: "--:--".
-// Zweizeilig: darunter das Datum TT.MM. (Punkte = Dezimalpunkte der Segmente).
 // Linke Kante fuer einen Block der Breite w: mittig, wenn er passt, sonst rechtsbuendig
-// (dann bleiben die Minuten bzw. der Monat sichtbar)
+// (dann bleiben Minuten/Sekunden bzw. Monat/Jahr sichtbar)
 static int clockX(int w) { return w <= LCD_W ? (LCD_W - w) / 2 : LCD_W - w; }
 
+// Uhrzeit HH:MM bzw. HH:MM:SS mit blinkenden Doppelpunkten. Noch nicht gestellt: "--:--".
+// Zweizeilig: darunter das Datum TT.MM., TT.MM.JJ oder TT.MM.JJJJ
+// (Punkte = Dezimalpunkte der Segmente). Beide Zeilen mittig.
 static void drawClock() {
   const SegGeometry &g = seg.geometry();
-  int extra = (int)lroundf(colonExtra(g));
+  int nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1;
+  int extra = (int)lroundf(colonGap(g));
   int y0 = rowY(0);
-  int x0 = clockX(seg.textWidth(CLOCK_CHARS) + extra);
-  char d[12] = "----", dt[12] = "----";
+  int x0 = clockX(seg.textWidth(nT) + colons * extra);
+  char d[16] = "--------", dt[16] = "--------";
   bool colon;
   struct timeval tv;
   gettimeofday(&tv, nullptr);
   if (timeValid()) {
     struct tm tm;
     localtime_r(&tv.tv_sec, &tm);
-    snprintf(d, sizeof d, "%02d%02d", tm.tm_hour % 100, tm.tm_min % 100);
-    snprintf(dt, sizeof dt, "%02d%02d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100);
+    snprintf(d, sizeof d, "%02d%02d%02d", tm.tm_hour % 100, tm.tm_min % 100, tm.tm_sec % 100);
+    int year = 1900 + tm.tm_year;
+    if (nD == 8) snprintf(dt, sizeof dt, "%02d%02d%04d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100, year % 10000);
+    else         snprintf(dt, sizeof dt, "%02d%02d%02d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100, year % 100);
     colon = tv.tv_usec < 500000;
   } else {
     colon = millis() % 1000 < 500;
   }
-  if (cfg.rows > 1) {
-    int xd = clockX(seg.textWidth(CLOCK_CHARS));
-    for (int i = 0; i < CLOCK_CHARS; i++)
+  if (nD) {
+    int xd = clockX(seg.textWidth(nD));
+    for (int i = 0; i < nD; i++)
       seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance, rowY(1),
                    segPattern(dt[i]) | ((i == 1 || i == 3) ? (uint32_t)S_DP : 0u));
   }
-  for (int i = 0; i < CLOCK_CHARS; i++)
-    seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i >= 2 ? extra : 0), y0, segPattern(d[i]));
-  // Doppelpunkt mittig zwischen rechter Kante der 2. und linker Kante der 3. Ziffer
-  float cx = x0 + seg.advance + (g.w + seg.advance + extra) * 0.5f;
-  seg.drawColon(fb, LCD_W, LCD_H, cx, y0, colon);
+  for (int i = 0; i < nT; i++)
+    seg.drawChar(fb, LCD_W, LCD_H, x0 + i * seg.advance + (i / 2) * extra, y0, segPattern(d[i]));
+  // Doppelpunkte mittig zwischen den Zweiergruppen
+  for (int k = 0; k < colons; k++) {
+    float cx = x0 + (2 * k + 1) * seg.advance + k * extra + (g.w + seg.advance + extra) * 0.5f;
+    seg.drawColon(fb, LCD_W, LCD_H, cx, y0, colon);
+  }
 }
 
 // Weicher Verlauf fuer Ueberblendungen: Anteil 0..1 -> Mischstufe 0..16
@@ -535,7 +553,7 @@ static void printHelp() {
     "  /color <RRGGBB>       Leuchtfarbe (z.B. /color 2060FF)\n"
     "  /background <RRGGBB>  Hintergrundfarbe\n"
     "  /ghost <0-30>         Helligkeit unbeleuchteter Segmente in % (0 = aus)\n"
-    "  /chars <3-" CHARS_MAX_STR ">         Zeichen je Zeile\n"
+    "  /chars <3-" CHARS_MAX_STR ">         Zeichen je Zeile (Uhrzeit: ab 6 mit Sekunden und Jahr)\n"
     "  /rows <1|2>           ein- oder zweizeilig (zweizeilig mit Uhrzeit: darunter das Datum)\n"
     "  /width <30-90>        Zeichenbreite in % der Hoehe\n"
     "  /thickness <5-20>     Strichstaerke in % der Hoehe\n"

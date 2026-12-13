@@ -76,7 +76,7 @@ button, input, select { font: inherit; color: inherit; letter-spacing: inherit; 
 #menuBtn { position: fixed; top: calc(10px + var(--top)); left: calc(10px + var(--left)); z-index: 40;
   width: 44px; height: 44px; border: 0; border-radius: var(--rad); background: transparent; cursor: pointer;
   font-size: 22px; line-height: 44px; padding: 0; }
-#menuBtn:hover, #navClose:hover { background: var(--hov); }
+#menuBtn:hover { background: var(--hov); }
 #menuBtn .x { display: none; }
 
 /* ---------- Seitenmenü ---------- */
@@ -87,8 +87,6 @@ button, input, select { font: inherit; color: inherit; letter-spacing: inherit; 
 html.navopen #nav { transform: none; visibility: visible; }
 html.navopen #menuBtn .m { display: none; }
 html.navopen #menuBtn .x { display: inline; }
-#navClose { position: absolute; top: calc(10px + var(--top)); right: 8px; width: 44px; height: 44px; border: 0;
-  background: transparent; border-radius: var(--rad); font-size: 22px; cursor: pointer; }
 #shade { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 33; opacity: 0; visibility: hidden;
   transition: opacity .25s, visibility .25s; }
 html.navopen #shade { opacity: 1; visibility: visible; }
@@ -140,7 +138,7 @@ h2.coll .arr { margin-left: auto; width: 20px; height: 20px; color: var(--acc); 
 .hero p { margin: 0; font-size: 14px; color: var(--mute); }
 .sim { margin: 4px 0 14px; }
 .screen { background: #000; border-radius: var(--rad); padding: 10px; border: 1px solid var(--line); max-width: 560px; margin: 0 auto; }
-.screen canvas { display: block; width: 100%; height: auto; }
+.screen canvas { display: block; width: 100%; height: auto; aspect-ratio: 320 / 170; }
 .ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px auto 0; align-items: flex-end; max-width: 560px; }
 .ctrl .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute); font-weight: 400; }
 .ctrl .f.grow { flex: 1 1 220px; }
@@ -152,6 +150,8 @@ h2.coll .arr { margin-left: auto; width: 20px; height: 20px; color: var(--acc); 
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button:hover { background: var(--hov); }
 .seg button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); font-weight: 600; }
+.seg button:disabled { color: var(--mute); opacity: .45; cursor: not-allowed; background: transparent; }
+.ctrl input[type=text]:disabled { opacity: .5; cursor: not-allowed; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
 .facts li { background: var(--card2); border-radius: var(--rad); padding: 8px 10px; font-size: 13px; color: var(--mute); }
 .facts li b { display: block; color: var(--fg); font-size: 14px; }
@@ -239,7 +239,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
   #nav { top: calc(64px + var(--top)); width: 280px; padding-top: 16px; z-index: 20;
     transform: none; visibility: visible; transition: transform .25s, visibility .25s; }
   html.navoff #nav { transform: translateX(-105%); visibility: hidden; }
-  #navClose, #shade { display: none; }
+  #shade { display: none; }
   main { max-width: none; margin-left: 280px; padding-left: 40px; padding-right: 40px; transition: margin-left .25s; }
   main > *:not(h1) { max-width: 900px; margin-left: auto; margin-right: auto; }
   footer.copy { margin-left: 280px; transition: margin-left .25s; }
@@ -270,7 +270,6 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
 <button id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button>
 
 <nav id="nav" aria-hidden="true" aria-label="Menü / Menu">
-  <button id="navClose" type="button" aria-label="Menü schließen / Close menu">✕</button>
   <label class="navopt">Sprache / Language
     <select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select>
   </label>
@@ -340,16 +339,16 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
         Long texts step through character by character like on a real segment display, in one or two rows. Optionally the display shows the time instead, with two rows including the date.</p>
     </div>
     <div class="sim">
-      <div class="screen"><canvas id="simCv" width="640" height="320" role="img"></canvas></div>
+      <div class="screen"><canvas id="simCv" width="640" height="340" role="img"></canvas></div>
       <div class="ctrl">
-        <label class="f grow"><span id="simL1"><span data-l="de">Text ausprobieren</span><span data-l="en">Try a text</span></span><span id="simL1b" hidden><span data-l="de">Zeile 1</span><span data-l="en">Row 1</span></span>
+        <label class="f grow"><span data-l="de">Text Zeile 1</span><span data-l="en">Text row 1</span>
           <input id="simTxt" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
-        <label class="f grow" id="simRow2" hidden><span data-l="de">Zeile 2</span><span data-l="en">Row 2</span>
-          <input id="simTxt2" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+        <label class="f grow"><span data-l="de">Text Zeile 2 (bei 2 Zeilen)</span><span data-l="en">Text row 2 (with 2 rows)</span>
+          <input id="simTxt2" disabled type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
         <div class="f"><span data-l="de">Anzeige</span><span data-l="en">Mode</span>
           <div class="seg" id="simMode"><button type="button" data-v="text" aria-pressed="true">Text</button><button type="button" data-v="clock" aria-pressed="false"><span data-l="de">Uhrzeit</span><span data-l="en">Clock</span></button></div></div>
         <div class="f"><span data-l="de">Zeichen</span><span data-l="en">Characters</span>
-          <div class="seg" id="simChars"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false" hidden>6</button><button type="button" data-v="7" aria-pressed="false" hidden>7</button><button type="button" data-v="8" aria-pressed="false" hidden>8</button></div></div>
+          <div class="seg" id="simChars"><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="true">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false" disabled>6</button><button type="button" data-v="7" aria-pressed="false" disabled>7</button><button type="button" data-v="8" aria-pressed="false" disabled>8</button></div></div>
         <div class="f"><span data-l="de">Zeilen</span><span data-l="en">Rows</span>
           <div class="seg" id="simRows"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div></div>
         <div class="f">Board
@@ -472,14 +471,14 @@ pio run -e t-display-s3 -t upload</code></pre>
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
         Minuten mit führender Null (z. B. <code>08:05</code>) und blinkendem Doppelpunkt, mittig; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.
-        Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß.</p>
+        Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß. Ab <b>6 Zeichen</b> je Zeile (T-Display-S3) kommen Sekunden und das Jahr dazu (<code>08:05:30</code>, <code>13.12.26</code>), bei 8 Zeichen das vierstellige Jahr (<code>13.12.2026</code>).</p>
       <ul>
         <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
         <li><b>Ohne Internet:</b> Beim Öffnen der Einstellungsseite wird die Uhrzeit vom Handy übernommen, jederzeit auch mit
           <b>Uhrzeit vom Handy übernehmen</b>. Danach zählt das Display selbst weiter. Nach dem Ausstecken neu übernehmen.</li>
         <li><b>Vom Computer:</b> in der <a href="#kap4-1">seriellen Konsole</a> mit <b>Uhrzeit vom Computer stellen</b>.</li>
       </ul>
-      <div class="note">Zeitzone Deutschland, Sommer- und Winterzeit stellen sich selbst um. Im Uhrmodus zeigt das Display immer 4 Stellen je Zeile.</div>
+      <div class="note">Zeitzone Deutschland, Sommer- und Winterzeit stellen sich selbst um. Im Uhrmodus bestimmt „Zeichen je Zeile“ die Form: bis 5 Zeichen HH:MM und TT.MM., ab 6 mit Sekunden und Jahr.</div>
 
       <h3 id="kap2-4">2.4 BOOT-Taste</h3>
       <div class="tw"><table>
@@ -507,14 +506,14 @@ pio run -e t-display-s3 -t upload</code></pre>
       <h3 id="kap2-3-en">2.3 Clock</h3>
       <p>In the <b>Uhrzeit</b> (time) section tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. The display shows hours and
         minutes with a leading zero (e.g. <code>08:05</code>) and a blinking colon, centered; until the clock is set it shows <code>--:--</code>.
-        With <b>2 rows</b> the date (day.month.) appears below, both rows the same size.</p>
+        With <b>2 rows</b> the date (day.month.) appears below, both rows the same size. From <b>6 characters</b> per row (T-Display-S3) seconds and the year are added (<code>08:05:30</code>, <code>13.12.26</code>), with 8 characters the four-digit year (<code>13.12.2026</code>).</p>
       <ul>
         <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
         <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
           <b>Uhrzeit vom Handy übernehmen</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
         <li><b>From a computer:</b> in the <a href="#kap4-1">serial console</a> with <b>Set time from computer</b>.</li>
       </ul>
-      <div class="note">Time zone Germany, daylight saving time switches automatically. Clock mode always uses 4 digits per row.</div>
+      <div class="note">Time zone Germany, daylight saving time switches automatically. In clock mode “characters per row” sets the format: up to 5 characters HH:MM and DD.MM., from 6 with seconds and year.</div>
 
       <h3 id="kap2-4-en">2.4 BOOT button</h3>
       <div class="tw"><table>
@@ -774,14 +773,14 @@ pio run -e t-display-s3 -t upload</code></pre>
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ================= Menü ================= */
-  var nav = $('#nav'), menuBtn = $('#menuBtn'), shade = $('#shade'), navClose = $('#navClose');
+  var nav = $('#nav'), menuBtn = $('#menuBtn'), shade = $('#shade');
   var wide = window.matchMedia('(min-width: 1100px)');
   function navState() {
     var open = wide.matches ? !doc.classList.contains('navoff') : doc.classList.contains('navopen');
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     nav.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
-  function openDrawer() { doc.classList.add('navopen'); navState(); setTimeout(function () { navClose.focus(); }, 50); }
+  function openDrawer() { doc.classList.add('navopen'); navState(); setTimeout(function () { $('#langSel').focus(); }, 50); }   // schließen: Menüknopf (✕) oben links
   function closeDrawer(back) { doc.classList.remove('navopen'); navState(); if (back) menuBtn.focus(); }
   menuBtn.addEventListener('click', function () {
     if (wide.matches) {
@@ -791,7 +790,6 @@ pio run -e t-display-s3 -t upload</code></pre>
     } else if (doc.classList.contains('navopen')) closeDrawer(false);
     else openDrawer();
   });
-  navClose.addEventListener('click', function () { closeDrawer(true); });
   shade.addEventListener('click', function () { closeDrawer(true); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && doc.classList.contains('navopen')) closeDrawer(true);
@@ -1100,13 +1098,20 @@ pio run -e t-display-s3 -t upload</code></pre>
     var g = sim.geo, Hh = BOARDS[sim.board][1], ch = Math.ceil(g.h), block = sim.rows * ch + (sim.rows - 1) * g.gap;
     return Math.floor((Hh - block) / 2) + r * (ch + g.gap);
   }
+  // Uhrzeit: bis 5 Zeichen HH:MM, ab 6 HH:MM:SS; Datum: TT.MM., ab 6 TT.MM.JJ, bei 8 TT.MM.JJJJ (wie die Firmware)
+  function clockDigits() { return sim.chars >= 6 ? 6 : 4; }
+  function dateDigits() { return sim.rows < 2 ? 0 : sim.chars >= 8 ? 8 : sim.chars >= 6 ? 6 : 4; }
+  function neededWidth(g) {
+    if (sim.mode !== 'clock') return textWidth(g, sim.chars);
+    var t = textWidth(g, clockDigits()) + (clockDigits() / 2 - 1) * g.w * 0.3;
+    return Math.max(t, dateDigits() ? textWidth(g, dateDigits()) : 0);
+  }
   function fit() {
-    var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], clock = sim.mode === 'clock';
-    var n = clock ? 4 : sim.chars, g = null, R = sim.rows;
+    var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = null, R = sim.rows;
     for (var h = Hh - 8; h >= 12; h--) {
       g = { h: h, w: h * 0.66, t: Math.max(2, h * 0.09), slant: 0.08 };
       var fitsH = R * h + (R - 1) * gapFor(h) <= Hh - 8;
-      if (fitsH && textWidth(g, n) + (clock ? g.w * 0.3 : 0) <= W - 2) break;
+      if (fitsH && neededWidth(g) <= W - 2) break;
     }
     g.sp = Math.max(g.t * 1.6, 4); g.adv = Math.round(g.w + g.sp);
     g.gap = R > 1 ? gapFor(g.h) : 0;
@@ -1187,27 +1192,31 @@ pio run -e t-display-s3 -t upload</code></pre>
   function frame(ts) {
     var dt = sim.last ? Math.min(0.1, (ts - sim.last) / 1000) : 0; sim.last = ts;
     var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = sim.geo;
-    var sc = cv.width / W;
+    var sc = Math.min(cv.width / W, cv.height / Hh), ox = (cv.width - W * sc) / 2, oy = (cv.height - Hh * sc) / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(' + BG.join(',') + ')'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(sc, 0, 0, sc, 0, 0);
+    ctx.setTransform(sc, 0, 0, sc, ox, oy);
     sim.pos += dt;
     var y0 = rowY(0), i;
     if (sim.mode === 'clock') {
-      var d = new Date(), hh = d.getHours(), mm = d.getMinutes();
-      var s = (hh < 10 ? '0' : '') + hh + (mm < 10 ? '0' : '') + mm, extra = Math.round(g.w * 0.3);
-      var x0 = clockX(Math.ceil(textWidth(g, 4)) + extra);
-      for (i = 0; i < 4; i++) drawChar(x0 + i * g.adv + (i >= 2 ? extra : 0), y0, 0, FONT[s[i]], 1);
-      if (sim.rows > 1) {          // darunter das Datum TT.MM.
-        var dd = d.getDate(), mo = d.getMonth() + 1, ds = (dd < 10 ? '0' : '') + dd + (mo < 10 ? '0' : '') + mo;
-        var xd = clockX(Math.ceil(textWidth(g, 4)));
-        for (i = 0; i < 4; i++) drawChar(xd + i * g.adv, rowY(1), 0, FONT[ds[i]] | (i % 2 ? DP : 0), 1);
+      var d = new Date(), nT = clockDigits(), nD = dateDigits(), colons = nT / 2 - 1, extra = Math.round(g.w * 0.3);
+      var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
+      var s = p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+      var x0 = clockX(Math.ceil(textWidth(g, nT)) + colons * extra);
+      for (i = 0; i < nT; i++) drawChar(x0 + i * g.adv + Math.floor(i / 2) * extra, y0, 0, FONT[s[i]], 1);
+      if (nD) {                    // darunter das Datum
+        var yr = '' + d.getFullYear(), ds = p2(d.getDate()) + p2(d.getMonth() + 1) + (nD === 8 ? yr : yr.slice(2));
+        var xd = clockX(Math.ceil(textWidth(g, nD)));
+        for (i = 0; i < nD; i++) drawChar(xd + i * g.adv, rowY(1), 0, FONT[ds[i]] | (i === 1 || i === 3 ? DP : 0), 1);
       }
-      var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45), cx0 = x0 + g.adv + (g.w + g.adv + extra) / 2;
+      var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45);
       ctx.fillStyle = col(on ? 1 : 0);
-      [0.32, 0.68].forEach(function (fy) {
-        ctx.beginPath(); ctx.arc(cx0 + (g.h - g.h * fy) * g.slant, y0 + g.h * fy, r, 0, 2 * Math.PI); ctx.fill();
-      });
+      for (var k = 0; k < colons; k++) {
+        var cx0 = x0 + (2 * k + 1) * g.adv + k * extra + (g.w + g.adv + extra) / 2;
+        [0.32, 0.68].forEach(function (fy) {
+          ctx.beginPath(); ctx.arc(cx0 + (g.h - g.h * fy) * g.slant, y0 + g.h * fy, r, 0, 2 * Math.PI); ctx.fill();
+        });
+      }
     } else if (sim.rows > 1 && (sim.text || sim.text2)) {
       drawRow(sim.text, rowY(0)); drawRow(sim.text2, rowY(1));   // jede Zeile mit eigenem Text
     } else {
@@ -1216,9 +1225,9 @@ pio run -e t-display-s3 -t upload</code></pre>
     requestAnimationFrame(frame);
   }
   function resizeCv() {
-    var b = BOARDS[sim.board], w = Math.max(160, Math.round(cv.clientWidth * (window.devicePixelRatio || 1)));
+    var w = Math.max(160, Math.round(cv.clientWidth * (window.devicePixelRatio || 1)));
     if (!cv.clientWidth) w = 640;
-    cv.width = w; cv.height = Math.round(w * b[1] / b[0]);
+    cv.width = w; cv.height = Math.round(w * 170 / 320);   // feste Fläche für beide Boards
   }
   function label() {
     cv.setAttribute('aria-label', sim.mode === 'clock'
@@ -1231,7 +1240,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         $$('#' + id + ' button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
         sim[key] = conv ? conv(b.dataset.v) : b.dataset.v;
         if (key === 'board') syncChars();
-        if (key === 'rows') rowsVis();
+        if (key === 'rows' || key === 'mode') rowsVis();
         sim.pos = 0; fit(); resizeCv(); label();
       });
     });
@@ -1241,15 +1250,15 @@ pio run -e t-display-s3 -t upload</code></pre>
     var max = CHARS_MAX[sim.board];
     if (sim.chars > max) sim.chars = max;
     $$('#simChars button').forEach(function (b) {
-      b.hidden = +b.dataset.v > max;
+      b.disabled = +b.dataset.v > max;   // nur sperren, nicht ausblenden: Breite bleibt gleich
       b.setAttribute('aria-pressed', +b.dataset.v === sim.chars ? 'true' : 'false');
     });
   }
   segGroup('simMode', 'mode'); segGroup('simChars', 'chars', Number); segGroup('simRows', 'rows', Number); segGroup('simBoard', 'board');
-  // zweite Zeile: eigenes Textfeld, nur bei 2 Zeilen sichtbar (wie die Einstellungsseite)
+  // Textfelder bleiben stehen (kein Springen); Zeile 2 nur bei 2 Zeilen, beide nicht bei der Uhrzeit
   function rowsVis() {
-    var two = sim.rows > 1;
-    $('#simRow2').hidden = !two; $('#simL1').hidden = two; $('#simL1b').hidden = !two;
+    var clock = sim.mode === 'clock';
+    $('#simTxt').disabled = clock; $('#simTxt2').disabled = clock || sim.rows < 2;
   }
   $('#simTxt').addEventListener('input', function (e) { sim.text = toDisplay(e.target.value); sim.pos = 0; label(); });
   $('#simTxt2').addEventListener('input', function (e) { sim.text2 = toDisplay(e.target.value); sim.pos = 0; label(); });

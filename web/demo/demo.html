@@ -21,6 +21,7 @@
     var l = (q === 'de' || q === 'en') ? q : localStorage.getItem(K + 'lang');
     if (l !== 'de' && l !== 'en') l = /^de/i.test(navigator.language || '') ? 'de' : 'en';
     d.lang = l;
+    if (localStorage.getItem(K + 'navoff') === '1') d.classList.add('navoff');
   } catch (e) {}
 })();
 </script>
@@ -31,6 +32,7 @@
   --bg: #f2f2f5; --card: #fff; --card2: #f2f2f5; --fg: #000; --mute: #38383d; --line: #e3e3e8; --hov: #e9e9ee;
   --acc: #5f6368; --accfg: #fff; --warn: #c2410c; --warnbg: #fff1e8;
   --sans: 'Raleway', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --top: env(safe-area-inset-top, 0px); --left: env(safe-area-inset-left, 0px);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 :root[data-theme="dark"] {
@@ -54,24 +56,51 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 button { font: inherit; color: inherit; letter-spacing: inherit; }
 
-header { position: sticky; top: 0; z-index: 10; height: 64px; display: flex; align-items: center; gap: 10px;
-  padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--line); }
-header .back { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--rad);
-  text-decoration: none; font-size: 22px; }
-header .back:hover { background: var(--hov); }
-header h1 { margin: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.badge { font-size: 13px; font-weight: 600; background: var(--acc); color: var(--accfg); border-radius: var(--rad); padding: 2px 7px; }
-header .sp { flex: 1; }
+/* Rahmen wie auf der Projektseite: Titelleiste, Menüknopf, Seitenmenü */
+#menuBtn { position: fixed; top: calc(10px + var(--top)); left: calc(10px + var(--left)); z-index: 40;
+  width: 44px; height: 44px; border: 0; border-radius: var(--rad); background: transparent; cursor: pointer;
+  font-size: 22px; line-height: 44px; padding: 0; }
+#menuBtn:hover { background: var(--hov); }
+#menuBtn .x { display: none; }
+#nav { position: fixed; left: 0; bottom: 0; z-index: 34; width: min(78vw, 280px); background: var(--card);
+  border-right: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain;
+  top: 0; padding: calc(64px + var(--top)) 12px 24px calc(12px + var(--left));
+  transform: translateX(-105%); visibility: hidden; transition: transform .25s, visibility .25s; }
+html.navopen #nav { transform: none; visibility: visible; }
+html.navopen #menuBtn .m { display: none; }
+html.navopen #menuBtn .x { display: inline; }
+#shade { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 33; opacity: 0; visibility: hidden;
+  transition: opacity .25s, visibility .25s; }
+html.navopen #shade { opacity: 1; visibility: visible; }
+.navopt { display: block; margin: 0 0 12px; font-size: 13px; color: var(--mute); font-weight: 400; }
+.navopt select { display: block; width: 100%; margin-top: 4px; font-size: 16px; min-height: 44px; padding: 0 10px;
+  background: var(--card2); border: 1px solid var(--line); border-radius: var(--rad); color: var(--fg); }
+#nav h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 600;
+  margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+#nav a { display: flex; align-items: center; min-height: 44px; padding: 6px 10px; border-radius: var(--rad);
+  text-decoration: none; font-weight: 400; }
+#nav a:hover { background: var(--hov); }
+.tbar { position: fixed; top: var(--top); left: 0; right: 0; z-index: 30; height: 64px; margin: 0;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px 0 calc(68px + var(--left));
+  background: var(--card); border-bottom: 1px solid var(--line); font-weight: 600; font-size: clamp(13px, 4.4vw, 17px);
+  white-space: nowrap; }
+.tbar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--top) + 50vh); background: var(--card); }
+.tbar .t { overflow: hidden; text-overflow: ellipsis; }
+.ver { background: var(--acc); color: var(--accfg); font-size: 12px; font-weight: 600; padding: 2px 7px;
+  border-radius: var(--rad); letter-spacing: .02em; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: var(--card2); }
 .seg button { min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; font-size: 14px; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button:hover { background: var(--hov); }
 .seg button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); font-weight: 600; }
 
-main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
-.intro { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-left: 4px solid var(--warn); background: var(--warnbg); border-radius: var(--rad); font-size: 15px; }
+main { max-width: 1120px; margin: 0 auto; padding: calc(80px + var(--top)) 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+.demo { grid-column: 1 / -1; margin: 0; padding: 10px 14px; background: var(--card); border: 1px dashed var(--line); border-radius: 12px;
+  font-size: 14px; color: var(--mute); text-align: center; }
+.demo b { color: var(--fg); }
+.card, .phonecol { scroll-margin-top: calc(80px + var(--top)); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); padding: 16px; }
-.devcol { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 12px; }
+.devcol { position: sticky; top: calc(80px + var(--top)); display: flex; flex-direction: column; gap: 12px; }
 .pcbbox { display: flex; flex-direction: column; gap: 8px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 600; margin: 0 0 10px; }
 
@@ -105,15 +134,25 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
 .note { font-size: 13px; color: var(--mute); margin: 8px 4px 0; }
 footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; padding: 8px 16px 24px; }
 
-@media (max-width: 480px) { header .badge { display: none; } header h1 { font-size: 18px; } }
+@media (min-width: 1100px) {
+  #nav { top: calc(64px + var(--top)); width: 280px; padding-top: 16px; z-index: 20; }
+  #nav { transform: none; visibility: visible; }
+  html.navoff #nav { transform: translateX(-105%); visibility: hidden; }
+  #shade { display: none; }
+  main, footer { margin-left: 280px; transition: margin-left .25s; }
+  main { max-width: none; padding-left: 32px; padding-right: 32px; grid-template-columns: minmax(0, 720px) 400px; justify-content: center; }
+  html.navoff main, html.navoff footer { margin-left: 0; }
+}
 @media (max-width: 900px) {
-  main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: calc(76px + var(--top)) 12px 12px; }
   /* Handy: Display bleibt oben stehen, darunter die Einstellungsseite, danach Board und Tasten */
   .devcol { display: contents; }
-  .pcbbox { position: sticky; top: 64px; z-index: 5; order: 1; margin: 0 -12px; padding: 8px 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .pcbbox { position: sticky; top: calc(64px + var(--top)); z-index: 5; order: 1; margin: 0 -12px; padding: 8px 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
   .phonecol { order: 2; }
   .devcol .card { order: 3; }
-  .intro { order: 0; }
+  .demo { order: 0; }
+  /* Sprünge landen unter dem stehenbleibenden Display */
+  .card, .phonecol { scroll-margin-top: calc(72px + var(--top) + var(--stick, 0px)); }
   #evt { margin: 4px 0; }
   .pcb { padding: 10px; }
   .pcbrow { margin-top: 8px; }
@@ -122,24 +161,36 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
 </style>
 </head>
 <body>
-<header>
-  <a class="back" href="../" aria-label="Zur Projektseite / Back to project page" title="Projektseite / Project page">‹</a>
-  <h1>Textdisplay <span data-l="de">Demo</span><span data-l="en">demo</span></h1>
-  <span class="badge">v1.0</span>
-  <span class="sp"></span>
-  <div class="seg" id="langSel" aria-label="Sprache / Language"><button type="button" data-v="de">DE</button><button type="button" data-v="en">EN</button></div>
-</header>
+<button id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button>
+
+<nav id="nav" aria-hidden="true" aria-label="Menü / Menu">
+  <label class="navopt">Sprache / Language
+    <select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select>
+  </label>
+  <label class="navopt">Darstellung / Appearance
+    <select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
+  </label>
+  <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+  <a href="#display">Display</a>
+  <a href="#seite"><span data-l="de">Einstellungsseite</span><span data-l="en">Settings page</span></a>
+  <a href="#board">Board</a>
+  <a href="#tasten"><span data-l="de">Tasten am Gerät</span><span data-l="en">Buttons on the device</span></a>
+  <h3><span data-l="de">Hilfe</span><span data-l="en">Help</span></h3>
+  <a href="https://h0lzh0lz.github.io/esp32-textdisplay/" target="_blank" rel="noopener"><span data-l="de">Projektseite ↗</span><span data-l="en">Project page ↗</span></a>
+</nav>
+<div id="shade"></div>
 
 <main>
-  <p class="intro">
-    <span data-l="de"><b>Simulation im Browser, kein Gerät nötig.</b> Im Handy-Rahmen steht genau die Einstellungsseite, die das Display über seinen Hotspot ausliefert.
-      Was du dort änderst, zeigt das Display sofort. <b>Speichern</b> merkt sich der Browser wie das Gerät.</span>
-    <span data-l="en"><b>Simulation in the browser, no device needed.</b> The phone frame holds exactly the settings page the display serves via its hotspot (in German, as on the device).
-      Changes show on the display right away. <b>Speichern</b> (save) is remembered by the browser like on the device.</span>
-  </p>
+  <h1 class="tbar"><span class="t">Textdisplay <span data-l="de">Demo</span><span data-l="en">demo</span></span><span class="ver">v1.0</span></h1>
+  <div class="demo">
+    <span data-l="de"><b>Demo-Vorschau</b> – kein Gerät verbunden, alle Werte sind simuliert. Im Handy-Rahmen steht genau die Einstellungsseite, die das Display über seinen Hotspot ausliefert;
+      was du dort änderst, zeigt das Display sofort. <b>Speichern</b> merkt sich der Browser wie das Gerät.</span>
+    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The phone frame holds exactly the settings page the display serves via its hotspot (in German, as on the device);
+      changes show on the display right away. <b>Speichern</b> (save) is remembered by the browser like on the device.</span>
+  </div>
 
   <div class="devcol">
-    <div class="pcbbox">
+    <div class="pcbbox" id="display">
     <div class="pcb">
       <div class="bezel"><canvas id="lcd" width="160" height="80" role="img" aria-label="Simuliertes Display / Simulated display"></canvas></div>
       <div class="pcbrow">
@@ -150,7 +201,7 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
     </div>
     <div id="evt" role="status" aria-live="polite"></div>
     </div>
-    <div class="card">
+    <div class="card" id="board">
       <h2>Board</h2>
       <div class="ctl">
         <div class="seg" id="boardSel"><button type="button" data-v="s2">ESP32-S2-LCD-0.96</button><button type="button" data-v="s3">T-Display-S3</button></div>
@@ -158,7 +209,7 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
       <p class="note"><span data-l="de">Das S3 schafft bis zu 8 Zeichen je Zeile, mit 6 und mehr zeigt die Uhr Sekunden und Jahr.</span>
         <span data-l="en">The S3 fits up to 8 characters per row; from 6 on the clock shows seconds and the year.</span></p>
     </div>
-    <div class="card">
+    <div class="card" id="tasten">
       <h2><span data-l="de">Tasten am Gerät</span><span data-l="en">Buttons on the device</span></h2>
       <ul class="help">
         <li><kbd>BOOT</kbd> 1× – <span data-l="de">Anzeige um 180° drehen</span><span data-l="en">rotate the display by 180°</span></li>
@@ -170,7 +221,7 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
     </div>
   </div>
 
-  <div class="phonecol">
+  <div class="phonecol" id="seite">
     <div class="phone">
       <div class="bar"><span aria-hidden="true">🔒</span><span class="url">http://192.168.4.1</span></div>
       <iframe id="dev" title="Einstellungsseite des Displays / Settings page of the display"></iframe>
@@ -187,12 +238,54 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
 </script>
 <script>
 (function () {
-  var d = document.documentElement;
-  function sync() { document.querySelectorAll('#langSel button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === d.lang ? 'true' : 'false'); }); }
-  document.querySelectorAll('#langSel button').forEach(function (b) {
-    b.addEventListener('click', function () { d.lang = b.dataset.v; try { localStorage.setItem('textdisplay.lang', d.lang); } catch (e) {} sync(); });
+  'use strict';
+  var doc = document.documentElement, K = 'textdisplay.';
+  var $ = function (q) { return document.querySelector(q); };
+  var store = function (k, v) { try { localStorage.setItem(K + k, v); } catch (e) {} };
+  var T = function (de, en) { return doc.lang === 'en' ? en : de; };
+
+  /* Menü wie auf der Projektseite */
+  var nav = $('#nav'), menuBtn = $('#menuBtn'), shade = $('#shade');
+  var wide = window.matchMedia('(min-width: 1100px)');
+  function navState() {
+    var open = wide.matches ? !doc.classList.contains('navoff') : doc.classList.contains('navopen');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    nav.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  function openDrawer() { doc.classList.add('navopen'); navState(); setTimeout(function () { $('#langSel').focus(); }, 50); }
+  function closeDrawer(back) { doc.classList.remove('navopen'); navState(); if (back) menuBtn.focus(); }
+  menuBtn.addEventListener('click', function () {
+    if (wide.matches) { store('navoff', doc.classList.toggle('navoff') ? '1' : '0'); navState(); }
+    else if (doc.classList.contains('navopen')) closeDrawer(false);
+    else openDrawer();
   });
-  sync();
+  shade.addEventListener('click', function () { closeDrawer(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && doc.classList.contains('navopen')) closeDrawer(true); });
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (a && !wide.matches) closeDrawer(false);
+  });
+  (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(function () { doc.classList.remove('navopen'); navState(); });
+  navState();
+  var pcb = $('#display');
+  if (window.ResizeObserver) new ResizeObserver(function () { doc.style.setProperty('--stick', pcb.offsetHeight + 'px'); }).observe(pcb);
+
+  /* Sprache und Darstellung */
+  var langSel = $('#langSel'), themeSel = $('#themeSel');
+  function applyLang() {
+    langSel.value = doc.lang === 'en' ? 'en' : 'de';
+    var o = themeSel.options;
+    o[0].text = T('Automatisch', 'Automatic'); o[1].text = T('Hell', 'Light'); o[2].text = T('Dunkel', 'Dark');
+  }
+  langSel.addEventListener('change', function () { doc.lang = langSel.value === 'en' ? 'en' : 'de'; store('lang', doc.lang); applyLang(); });
+  try { var ts = localStorage.getItem(K + 'theme'); themeSel.value = (ts === 'light' || ts === 'dark') ? ts : 'auto'; } catch (e) {}
+  themeSel.addEventListener('change', function () {
+    var v = themeSel.value;
+    if (v === 'light' || v === 'dark') { doc.setAttribute('data-theme', v); doc.style.colorScheme = v; }
+    else { doc.removeAttribute('data-theme'); doc.style.colorScheme = ''; }
+    store('theme', v);
+  });
+  applyLang();
 })();
 </script>
 </body>

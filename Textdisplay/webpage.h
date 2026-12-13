@@ -81,8 +81,9 @@ h2.coll::before{content:''}h2.coll:hover::before,#allBtn:hover{background:var(--
 h2.coll::after,#allBtn::after{content:'';position:absolute;top:calc(50% - 10px);right:6px;width:20px;height:20px;background:var(--acc);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
 h2.coll[aria-expanded=true]::after,#allBtn.open::after{transform:rotate(180deg)}
 h2.coll[aria-expanded=false]+*{display:none}
-.allrow{position:relative;height:32px;margin-top:12px}
-#allBtn{min-height:0;margin:0;padding:0}#allBtn::after{top:5px;right:5px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l7 7 7-7M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l7 7 7-7M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Doppelpfeil in der Zeile des ersten Abschnitts, links neben dessen Pfeil */
+h2.coll:has(#allBtn){padding-right:84px}h2.coll:has(#allBtn:hover)::before{background:var(--card)}
+#allBtn{right:40px;min-height:0;margin:0;padding:0}#allBtn::after{top:5px;right:5px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l7 7 7-7M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l7 7 7-7M5 12l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
 /* Vorschau des Displays: bleibt beim Scrollen oben stehen */
 .pcbbox{position:sticky;top:64px;z-index:6;margin:0 -16px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
 .pcb{display:flex;gap:8px;padding:8px;background:#15161a;border-radius:8px;box-shadow:inset 0 0 0 1px #2a2c33}
@@ -100,7 +101,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <div id="shade"></div>
 <main>
 <div class="pcbbox" id="display"><div class="pcb"><div class="bezel"><canvas id="lcd" width="160" height="80" role="img" aria-label="Display"></canvas></div></div></div>
-<div class="allrow"><button type="button" class="sec" id="allBtn"></button></div>
+<button type="button" class="sec" id="allBtn"></button>
 <form id="f">
 <h2 id="s_text" data-i="txt">Text</h2>
 <section class="card">
@@ -212,9 +213,11 @@ const hs=[...document.querySelectorAll('main h2')],allBtn=$('allBtn');
 function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);allLbl()}
 function allLbl(){const any=hs.some(h=>h.getAttribute('aria-expanded')==='true'),t=any?T('Alle einklappen','Collapse all'):T('Alle aufklappen','Expand all');
  allBtn.classList.toggle('open',any);allBtn.title=t;allBtn.setAttribute('aria-label',t)}
-hs.forEach(h=>{h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
+hs.forEach(h=>{if(h.dataset.i){const t=document.createElement('span');t.dataset.i=h.dataset.i;t.innerHTML=h.innerHTML;h.textContent='';h.appendChild(t);h.removeAttribute('data-i')}
+ h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
  h.addEventListener('click',()=>tog(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(h)}})});
-allBtn.addEventListener('click',()=>{const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');hs.forEach(h=>tog(h,!any))});
+hs[0].appendChild(allBtn);allBtn.addEventListener('keydown',e=>e.stopPropagation());
+allBtn.addEventListener('click',e=>{e.stopPropagation();const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');hs.forEach(h=>tog(h,!any))});
 if(location.hash){const h=document.getElementById(location.hash.slice(1));if(h&&hs.includes(h))tog(h,true)}
 // Abschnitt anspringen (klappt ihn auf)
 let hold=null;

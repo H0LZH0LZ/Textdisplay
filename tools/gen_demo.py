@@ -114,7 +114,7 @@ def demo_page(data_js, demo_js):
         ('<a href="#s_text"', P['navtop'], 'before'),
         ('</nav>', P['navend'], 'before'),
         ('</canvas></div>', P['hw'], 'after'),
-        ('<div class="allrow">', P['banner'] + '\n', 'before'),
+        ('<form id="f">', P['banner'] + '\n', 'before'),
         ('<form id="f">', P['board'] + '\n', 'before'),
         ('<button type="submit" class="sec" data-i="wsave"', P['wifi'] + '\n', 'before'),
         ('</head>', head, 'before'),          # zuletzt: das Skript enthält selbst Zeichenfolgen

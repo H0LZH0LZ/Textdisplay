@@ -20,6 +20,7 @@
 #include "display.h"
 #include "seg16.h"
 #include "webpage.h"
+#include "font.h"      // Raleway (verkleinert) fuer die Einstellungsseite, auch ohne Internet
 
 #define DEFAULT_TEXT    ""          // leer: Display zeigt WLAN-Name und Adresse an
 #define DEFAULT_AP_SSID "Textdisplay"
@@ -533,6 +534,16 @@ static void setupNetwork() {
   MDNS.addService("http", "tcp", 80);
 
   server.on("/", HTTP_GET, [] { server.send_P(200, "text/html", INDEX_HTML); });
+  // Schrift liegt in der Firmware, damit die Seite auch im Hotspot ohne Internet gleich aussieht.
+  // Aendert sich nur mit einer neuen Firmware, darf also lange im Browser bleiben.
+  server.on("/font.woff2", HTTP_GET, [] {
+    server.sendHeader("Cache-Control", "max-age=31536000");
+    server.send_P(200, "font/woff2", (const char *)FONT_WOFF2, sizeof(FONT_WOFF2));
+  });
+  server.on("/font-600.woff2", HTTP_GET, [] {
+    server.sendHeader("Cache-Control", "max-age=31536000");
+    server.send_P(200, "font/woff2", (const char *)FONT_WOFF2_600, sizeof(FONT_WOFF2_600));
+  });
   server.on("/api/config", HTTP_GET, handleGetConfig);
   server.on("/api/config", HTTP_POST, handlePostConfig);
   server.on("/api/wifi", HTTP_POST, handlePostWifi);

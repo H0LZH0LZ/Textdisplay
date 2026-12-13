@@ -123,6 +123,19 @@ def main():
     with open(out, 'w', encoding='utf-8') as f:
         f.write(html)
     print('%s: %d Byte' % (os.path.relpath(out, ROOT), len(html.encode('utf-8'))))
+    # Schrift der Einstellungsseite: dieselben WOFF2-Dateien, die das Gerät ausliefert (font.h).
+    # Die Seite im iframe lädt sie relativ (font.woff2), also aus dem Ordner der Demo.
+    fh = read('Textdisplay/font.h')
+    for name, fn in (('FONT_WOFF2', 'font.woff2'), ('FONT_WOFF2_600', 'font-600.woff2')):
+        m = re.search(r'\b%s\[(\d+)\] PROGMEM = \{(.*?)\};' % name, fh, re.S)
+        if not m:
+            sys.exit('gen_demo.py: %s fehlt in font.h' % name)
+        data = bytes(int(x, 16) for x in re.findall(r'0x([0-9a-f]{2})', m.group(2)))
+        if len(data) != int(m.group(1)):
+            sys.exit('gen_demo.py: %s hat %d statt %s Byte' % (name, len(data), m.group(1)))
+        with open(os.path.join(os.path.dirname(out), fn), 'wb') as f:
+            f.write(data)
+        print('%s: %d Byte' % (fn, len(data)))
 
 
 if __name__ == '__main__':

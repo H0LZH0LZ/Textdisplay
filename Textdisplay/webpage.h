@@ -7,7 +7,11 @@ static const char INDEX_HTML[] PROGMEM = R"HTML(<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Textdisplay</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#f5f6f8;color:#1a1a1a;margin:0;padding:16px}
+@font-face{font-family:'Textdisplay Sans';src:url(font.woff2) format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Textdisplay Sans';src:url(font-600.woff2) format('woff2');font-weight:600 900;font-display:swap}
+body{font-family:'Textdisplay Sans',system-ui,sans-serif;font-weight:300;letter-spacing:.01em;font-variant-numeric:lining-nums;background:#f5f6f8;color:#1a1a1a;margin:0;padding:16px}
+input,button{font-family:inherit;letter-spacing:inherit}
+h1,h2,b,strong,button{font-weight:600}
 main{max-width:520px;margin:auto}
 h1{font-size:1.4em;margin:.2em 0 .8em;padding-bottom:.4em;border-bottom:2px solid #b23a26}
 h2{font-size:1.05em;margin:1.6em 0 .6em;color:#b23a26}
@@ -29,8 +33,8 @@ button.sec{background:#e3e5e9;color:#1a1a1a}
 .val{float:right;color:#1a1a1a;font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
 #msg,#wmsg{margin-top:10px;min-height:1.2em;color:#2a7a2a}
-small{color:#777}
-.tinfo{margin:.6em 0 0;font-size:1.05em}.tinfo b{font-variant-numeric:tabular-nums}
+small{color:#666}
+.tinfo{margin:.6em 0 0;font-size:1.05em}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
 </style></head><body><main>
 <h1>Textdisplay</h1>
 <form id="f">

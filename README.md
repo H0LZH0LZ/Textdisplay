@@ -150,11 +150,13 @@ Nach dem Flashen einmal **RESET** drücken (beim T-Display-S3 heißt die Taste *
 - `Textdisplay/st7735.h`: schlanker Treiber für das Waveshare-Display (ohne externe Bibliotheken)
 - `Textdisplay/st7789_tdisplay_s3.h`: Treiber für das T-Display-S3 (über `esp_lcd` aus dem ESP-IDF)
 - `Textdisplay/webpage.h`: Weboberfläche
+- `Textdisplay/font.h` und `tools/gen_font.py`: Schrift der Einstellungsseite, eine verkleinerte Raleway (Light und SemiBold als WOFF2, „Textdisplay Sans“). Sie liegt in der Firmware, damit die Seite auch im Hotspot ohne Internet in Raleway erscheint. Neu erzeugen mit `python3 tools/gen_font.py > Textdisplay/font.h` (braucht `pip install fonttools brotli`).
 - `platformio.ini`: Build für beide Boards (`esp32s2-lcd` und `t-display-s3`)
 - `merge_bin.py`: erzeugt beim Build die Komplett-Firmware `textdisplay.bin` (je Board)
 - `web/`: Projektseite für GitHub Pages (DE/EN, hell/dunkel) mit Simulation der Anzeige, Installieren im Browser per ESP Web Tools mit Board-Auswahl (`manifest.json`, `manifest-s3.json`) und serieller Konsole (Web Serial)
 - `web/demo/` und `tools/gen_demo.py`: Demo-Seite (https://h0lzh0lz.github.io/esp32-textdisplay/demo/): die echte Einstellungsseite aus `webpage.h` mit simuliertem Display und BOOT/RESET-Tasten, ganz ohne Gerät. Die Anzeige ist aus der Firmware portiert (gleiche Pixel); Zeichensatz, Standardwerte, Wertebereiche und Board-Daten liest das Skript aus den Quellen. CI erzeugt sie bei jedem Push (`python3 tools/gen_demo.py site/demo/index.html`).
 - `docs/Anleitung-A4.pdf`: Anleitung zum Ausdrucken (2 Seiten, beidseitig) (Quelle: `docs/anleitung-a4/anleitung.html`; englisch: `docs/Anleitung-A4-EN.pdf` aus `anleitung-en.html`;
   im Browser öffnen und als PDF drucken: A4, Ränder „Keine“, Hintergrundgrafiken an)
+- `fonts/Raleway-VF.ttf`: Quelle für `font.h` (SIL Open Font License, siehe `fonts/OFL.txt`)
 - `docs/anleitung-a4/fonts/`: Schrift Raleway für die Anleitung (SIL Open Font License, siehe `OFL.txt`)
 - `.github/workflows/firmware.yml`: automatischer Build und Release

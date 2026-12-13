@@ -74,12 +74,14 @@ html.navopen #shade{opacity:1;visibility:visible}
  main{margin-left:calc(280px + max(0px,(100vw - 920px) / 2))}footer{margin-left:280px}main,footer{transition:margin-left .25s}
  .navoff main{margin-left:calc((100vw - 640px) / 2)}.navoff footer{margin-left:0}}
 /* Abschnitte auf- und zuklappen */
-h2.coll{display:flex;align-items:center;gap:10px;min-height:52px;margin:12px 0 4px;cursor:pointer;-webkit-user-select:none;user-select:none}
-h2.coll::before{content:'';flex:none;width:8px;height:8px;margin:0 4px 4px 4px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
-h2.coll[aria-expanded=false]::before{transform:rotate(-45deg);margin-bottom:0}
+h2.coll{display:flex;align-items:center;gap:10px;min-height:52px;margin:12px 0 4px;border-radius:var(--rad);cursor:pointer;-webkit-user-select:none;user-select:none}
+h2.coll::after{content:'';flex:none;margin:0 6px 4px auto;width:9px;height:9px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+h2.coll[aria-expanded=false]::after{transform:rotate(-45deg);margin-bottom:0}
 h2.coll[aria-expanded=false]+*{display:none}
-#allBtn{display:flex;align-items:center;gap:8px;width:auto;margin:12px 0 0 auto;padding:0 12px;font-size:14px}
-#allBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#allBtn{display:flex;align-items:center;gap:6px;width:auto;min-height:34px;margin:12px 0 0 auto;padding:0 10px;font-size:13px;font-weight:400;
+ border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#allBtn:hover{background:var(--hov);filter:none}
+#allBtn svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.6}
 </style></head><body>
 <div id="prog"></div>
 <h1><button type="button" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu"><span class="m">☰</span><span class="x">✕</span></button><span>Textdisplay</span></h1>
@@ -202,7 +204,7 @@ wide.addEventListener('change',()=>{doc.classList.remove('navopen');navState()})
 const hs=[...document.querySelectorAll('main h2')],allBtn=$('allBtn');
 function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);allLbl()}
 function allLbl(){const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');
- allBtn.innerHTML='<svg viewBox="0 0 16 16"><path d="'+(any?'M4 10l4-4 4 4':'M4 6l4 4 4-4')+'"/></svg>'+(any?T('Alle einklappen','Collapse all'):T('Alle aufklappen','Expand all'))}
+ allBtn.innerHTML='<svg viewBox="0 0 16 16"><path d="'+(any?'M4 7l4-4 4 4M4 13l4-4 4 4':'M4 3l4 4 4-4M4 9l4 4 4-4')+'"/></svg>'+(any?T('Alle einklappen','Collapse all'):T('Alle aufklappen','Expand all'))}
 hs.forEach(h=>{h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
  h.addEventListener('click',()=>tog(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(h)}})});
 allBtn.addEventListener('click',()=>{const any=hs.some(h=>h.getAttribute('aria-expanded')==='true');hs.forEach(h=>tog(h,!any))});

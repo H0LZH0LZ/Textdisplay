@@ -467,7 +467,6 @@
     timeValid = false; timeSource = 'none'; timeOffset = 0;
     ntpAt = cfg.ssid ? (initial ? 1 : millis() + 2500) : 0;   // mit Heimnetz: Uhrzeit aus dem Internet
     applyConfig(true);
-    document.getElementById('boardName').textContent = b.name + ' · ' + b.w + ' × ' + b.h;
   }
   function restart(delay) {
     offUntil = performance.now() + delay + 1200;

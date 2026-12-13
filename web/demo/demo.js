@@ -409,7 +409,9 @@
     if (cfg.clock && !ovl) { drawClock(); return; }
     scrollPos += dt;
     const special = overlayUntil || noText();
+    const ip = txt.indexOf(' IP ');
     if (cfg.rows > 1 && !special) { for (let r = 0; r < 2; r++) drawRow(rowText[r], rowY(r)); }
+    else if (cfg.rows > 1 && ip > 0) { drawRow(txt.slice(0, ip), rowY(0)); drawRow(txt.slice(ip + 1), rowY(1)); }   // WLAN-Hinweis zweizeilig
     else drawRow(txt, Math.trunc((LCD_H - seg.cellH) / 2));
   }
 

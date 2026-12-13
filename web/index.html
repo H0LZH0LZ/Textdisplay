@@ -472,7 +472,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <p>Schieberegler und Farben wirken sofort auf dem Display, <b>Speichern</b> übernimmt sie dauerhaft.
         <b>Standardeinstellungen wiederherstellen</b> setzt die Darstellung zurück, Text und WLAN bleiben erhalten.
         Ist ein Heimnetz eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.
-        Die Seite gibt es auf Deutsch und Englisch: <b>DE / EN</b> oben rechts, bis zur Auswahl folgt sie der Sprache des Handys. Meldungen auf dem Display und die serielle Konsole wechseln mit.</p>
+        Die Seite gibt es auf Deutsch und Englisch: Sprache und Darstellung im Menü <b>☰</b> oben links, bis zur Auswahl folgt sie der Sprache des Handys. Meldungen auf dem Display und die serielle Konsole wechseln mit.</p>
 
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
@@ -508,7 +508,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <p>Sliders and colors take effect immediately, <b>Save</b> stores them permanently.
         <b>Restore default settings</b> resets the appearance; text and Wi-Fi are kept.
         With a home network configured, the page is also reachable at <b class="mono">http://textdisplay.local</b>.
-        The page is in German or English: <b>DE / EN</b> at the top right, until you choose it follows the language of your phone. Messages on the display and the serial console follow.</p>
+        The page is in German or English: language and appearance in the menu <b>☰</b> at the top left, until you choose it follows the language of your phone. Messages on the display and the serial console follow.</p>
 
       <h3 id="kap2-3-en">2.3 Clock</h3>
       <p>In the <b>Clock</b> section tick <b>Show the time instead of text</b> and save. The display shows hours and
@@ -1245,8 +1245,11 @@ pio run -e t-display-s3 -t upload</code></pre>
       }
     } else if (sim.rows > 1 && (sim.text || sim.text2)) {
       drawRow(sim.text, rowY(0)); drawRow(sim.text2, rowY(1));   // jede Zeile mit eigenem Text
+    } else if (sim.rows > 1 && !sim.text) {
+      var hs = shown(), ip = hs.indexOf(' IP ');       // Hinweis ohne Text zweizeilig: oben WLAN, unten IP
+      drawRow(hs.slice(0, ip), rowY(0)); drawRow(hs.slice(ip + 1), rowY(1));
     } else {
-      drawRow(shown(), (Hh - Math.ceil(g.h)) / 2);    // Hinweis ohne Text: immer einzeilig
+      drawRow(shown(), (Hh - Math.ceil(g.h)) / 2);
     }
     requestAnimationFrame(frame);
   }

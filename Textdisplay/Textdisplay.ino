@@ -402,9 +402,13 @@ static void renderFrame(float dt) {
   }
 
   scrollPos += dt;
-  bool special = overlayUntil || noText();                  // Info/Hinweis: immer einzeilig, mittig
+  bool special = overlayUntil || noText();                  // Info/Hinweis statt Text
+  int ip = txt.indexOf(" IP ");
   if (cfg.rows > 1 && !special) {
     for (int r = 0; r < 2; r++) drawRow(rowText[r], rowY(r));  // jede Zeile fuer sich, ggf. Lauftext
+  } else if (cfg.rows > 1 && ip > 0) {                      // WLAN-Hinweis zweizeilig: oben WLAN, unten IP
+    drawRow(txt.substring(0, ip), rowY(0));
+    drawRow(txt.substring(ip + 1), rowY(1));
   } else {
     drawRow(txt, (LCD_H - seg.cellH) / 2);
   }

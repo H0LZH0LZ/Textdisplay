@@ -300,6 +300,12 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
   // Sprache in der eingebetteten Einstellungsseite gewechselt (gleicher Speicher): Menü zieht mit
   addEventListener('storage', function (e) {
     if (e.key === K + 'lang' && (e.newValue === 'de' || e.newValue === 'en') && e.newValue !== doc.lang) { doc.lang = e.newValue; applyLang(); }
+    if (e.key === K + 'theme') {     // Darstellung im Menü der Einstellungsseite gewechselt
+      var v = e.newValue;
+      if (v === 'light' || v === 'dark') { doc.setAttribute('data-theme', v); doc.style.colorScheme = v; }
+      else { doc.removeAttribute('data-theme'); doc.style.colorScheme = ''; }
+      themeSel.value = (v === 'light' || v === 'dark') ? v : 'auto';
+    }
   });
   applyLang();
 })();

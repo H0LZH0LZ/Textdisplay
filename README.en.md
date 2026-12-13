@@ -51,7 +51,7 @@ time automatic).
 4. Optionally a home network can be entered in the *Wi-Fi* section. The display is then also
    reachable at **http://textdisplay.local** (or its IP address).
 
-The settings page is available in German and English (**DE / EN** at the top right); until you choose, it follows the language of your phone.
+The settings page is available in German and English (menu **☰** at the top left: language and light/dark appearance); until you choose, it follows the language of your phone.
 The switch applies to the whole device: messages on the display (e.g. Wi-Fi info) and the serial console follow (in the console: `/lang de` or `/lang en`).
 
 **BOOT button:**
@@ -94,7 +94,7 @@ An unknown command or an invalid value gives an error message, the text stays un
 | `/time <HH:MM[:SS]>` | set the time by hand, e.g. `/time 14:30` | | |
 | `/wifi <SSID> [password]` | connect to a home network, then restart; `/wifi` alone removes the home network | | – |
 | `/hotspot <SSID> [password]` | set up the own hotspot, then restart; open without a password | password min. 8 characters | `Textdisplay`, open |
-| `/lang <de\|en>` | language of the console and of messages on the display (e.g. Wi-Fi info); the settings page switches it along with DE/EN | de / en | the language of the settings page when it is first opened, German until then |
+| `/lang <de\|en>` | language of the console and of messages on the display (e.g. Wi-Fi info); the settings page switches it along with its language | de / en | the language of the settings page when it is first opened, German until then |
 | `/info` | show the current settings and network | | |
 | `/defaults` | reset the look to defaults; text and Wi-Fi stay | | |
 | `/reset` | factory reset (everything, including text and Wi-Fi), then restart | | |

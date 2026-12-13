@@ -540,7 +540,12 @@
     const fr = $('dev');
     try {
       const d = fr.contentDocument;
-      if (d && d.documentElement) fr.style.height = Math.max(400, d.documentElement.scrollHeight) + 'px';
+      // Ende des Inhalts messen: scrollHeight ist nie kleiner als der Rahmen und würde nicht mehr schrumpfen
+      if (d && d.body) {
+        const w = d.defaultView, bs = w.getComputedStyle(d.body);
+        const h = d.body.getBoundingClientRect().bottom + w.scrollY + (parseFloat(bs.marginBottom) || 0);
+        fr.style.height = Math.max(400, Math.ceil(h)) + 'px';
+      }
     } catch (e) {}
   }
   function setBoard(k, initial) {

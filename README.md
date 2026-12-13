@@ -13,7 +13,8 @@ Jede Zeile bekommt dann ihren eigenen Text (Weboberfläche: Felder „Zeile 1“
 `/text2` für die untere Zeile); ist eine Zeile zu lang, läuft sie für sich als Lauftext durch. Das
 T-Display-S3 schafft bis zu 8 Zeichen je Zeile.
 
-Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten, blinkender Doppelpunkt; zweizeilig darunter das Datum)
+Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten mit führender Null, z. B. 08:05, blinkender Doppelpunkt; zweizeilig darunter das Datum;
+beides mittig)
 anzeigen. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein Heimnetz eingetragen
 ist. Ohne Internet wird sie mit einem Klick **vom Handy bzw. Browser übernommen** und läuft dann im
 Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).

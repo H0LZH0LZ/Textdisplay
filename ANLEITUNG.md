@@ -34,8 +34,9 @@ Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 ## Uhrzeit anzeigen (statt Text)
 1. Auf der Einstellungsseite im Abschnitt **Uhrzeit** den Haken bei
    **„Uhrzeit statt Text anzeigen“** setzen und **Speichern** tippen.
-2. Das Display zeigt jetzt Stunden und Minuten, der Doppelpunkt blinkt im Sekundentakt. Ist **2 Zeilen**
-   eingestellt, steht darunter das Datum (Tag.Monat.).
+2. Das Display zeigt jetzt Stunden und Minuten mittig (z. B. 08:05), der Doppelpunkt blinkt im Sekundentakt. Ist **2 Zeilen**
+   eingestellt, steht darunter das Datum (Tag.Monat.), ebenfalls mittig. Die Uhr nutzt dann
+   beide Zeilen, die Texte der Zeilen 1 und 2 bleiben gespeichert.
    Solange die Uhrzeit noch nicht gestellt ist, steht dort `--:--`.
 
 **Woher kommt die Uhrzeit?**

@@ -242,11 +242,15 @@ static bool timeValid() { return time(nullptr) > 1700000000; }   // nach Nov. 20
 
 // Uhrzeit HH:MM mit blinkendem Doppelpunkt. Noch nicht gestellt: "--:--".
 // Zweizeilig: darunter das Datum TT.MM. (Punkte = Dezimalpunkte der Segmente).
+// Linke Kante fuer einen Block der Breite w: mittig, wenn er passt, sonst rechtsbuendig
+// (dann bleiben die Minuten bzw. der Monat sichtbar)
+static int clockX(int w) { return w <= LCD_W ? (LCD_W - w) / 2 : LCD_W - w; }
+
 static void drawClock() {
   const SegGeometry &g = seg.geometry();
   int extra = (int)lroundf(colonExtra(g));
   int y0 = rowY(0);
-  int x0 = (LCD_W - seg.textWidth(CLOCK_CHARS) - extra) / 2;
+  int x0 = clockX(seg.textWidth(CLOCK_CHARS) + extra);
   char d[12] = "----", dt[12] = "----";
   bool colon;
   struct timeval tv;
@@ -254,14 +258,14 @@ static void drawClock() {
   if (timeValid()) {
     struct tm tm;
     localtime_r(&tv.tv_sec, &tm);
-    snprintf(d, sizeof d, "%2d%02d", tm.tm_hour % 100, tm.tm_min % 100);
+    snprintf(d, sizeof d, "%02d%02d", tm.tm_hour % 100, tm.tm_min % 100);
     snprintf(dt, sizeof dt, "%02d%02d", tm.tm_mday % 100, (tm.tm_mon + 1) % 100);
     colon = tv.tv_usec < 500000;
   } else {
     colon = millis() % 1000 < 500;
   }
   if (cfg.rows > 1) {
-    int xd = (LCD_W - seg.textWidth(CLOCK_CHARS)) / 2;
+    int xd = clockX(seg.textWidth(CLOCK_CHARS));
     for (int i = 0; i < CLOCK_CHARS; i++)
       seg.drawChar(fb, LCD_W, LCD_H, xd + i * seg.advance, rowY(1),
                    segPattern(dt[i]) | ((i == 1 || i == 3) ? (uint32_t)S_DP : 0u));

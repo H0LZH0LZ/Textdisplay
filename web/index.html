@@ -471,7 +471,7 @@ pio run -e t-display-s3 -t upload</code></pre>
 
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
-        Minuten mit blinkendem Doppelpunkt; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.
+        Minuten mit führender Null (z. B. <code>08:05</code>) und blinkendem Doppelpunkt, mittig; solange die Uhr nicht gestellt ist, steht dort <code>--:--</code>.
         Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß.</p>
       <ul>
         <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
@@ -506,7 +506,7 @@ pio run -e t-display-s3 -t upload</code></pre>
 
       <h3 id="kap2-3-en">2.3 Clock</h3>
       <p>In the <b>Uhrzeit</b> (time) section tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. The display shows hours and
-        minutes with a blinking colon; until the clock is set it shows <code>--:--</code>.
+        minutes with a leading zero (e.g. <code>08:05</code>) and a blinking colon, centered; until the clock is set it shows <code>--:--</code>.
         With <b>2 rows</b> the date (day.month.) appears below, both rows the same size.</p>
       <ul>
         <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
@@ -1182,6 +1182,8 @@ pio run -e t-display-s3 -t upload</code></pre>
     var xs = (W - Math.ceil(textWidth(g, ch))) / 2;
     for (i = 0; i < ch; i++) drawChar(xs + i * g.adv, y, at(st + i - 1), at(st + i), mix);
   }
+  // mittig, wenn es passt, sonst rechtsbündig (wie clockX() in der Firmware)
+  function clockX(w) { var W = BOARDS[sim.board][0]; return w <= W ? (W - w) / 2 : W - w; }
   function frame(ts) {
     var dt = sim.last ? Math.min(0.1, (ts - sim.last) / 1000) : 0; sim.last = ts;
     var W = BOARDS[sim.board][0], Hh = BOARDS[sim.board][1], g = sim.geo;
@@ -1193,12 +1195,12 @@ pio run -e t-display-s3 -t upload</code></pre>
     var y0 = rowY(0), i;
     if (sim.mode === 'clock') {
       var d = new Date(), hh = d.getHours(), mm = d.getMinutes();
-      var s = (hh < 10 ? ' ' + hh : '' + hh) + (mm < 10 ? '0' : '') + mm, extra = Math.round(g.w * 0.3);
-      var x0 = (W - Math.ceil(textWidth(g, 4)) - extra) / 2;
+      var s = (hh < 10 ? '0' : '') + hh + (mm < 10 ? '0' : '') + mm, extra = Math.round(g.w * 0.3);
+      var x0 = clockX(Math.ceil(textWidth(g, 4)) + extra);
       for (i = 0; i < 4; i++) drawChar(x0 + i * g.adv + (i >= 2 ? extra : 0), y0, 0, FONT[s[i]], 1);
       if (sim.rows > 1) {          // darunter das Datum TT.MM.
         var dd = d.getDate(), mo = d.getMonth() + 1, ds = (dd < 10 ? '0' : '') + dd + (mo < 10 ? '0' : '') + mo;
-        var xd = (W - Math.ceil(textWidth(g, 4))) / 2;
+        var xd = clockX(Math.ceil(textWidth(g, 4)));
         for (i = 0; i < 4; i++) drawChar(xd + i * g.adv, rowY(1), 0, FONT[ds[i]] | (i % 2 ? DP : 0), 1);
       }
       var on = d.getMilliseconds() < 500, r = Math.min(g.t * 0.6, g.sp * 0.45), cx0 = x0 + g.adv + (g.w + g.adv + extra) / 2;

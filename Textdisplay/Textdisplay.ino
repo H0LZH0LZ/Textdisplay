@@ -475,7 +475,7 @@ static void setTimeEpoch(double t, TimeSource src) {
 // Vom Browser: "t" = Date.now() in Millisekunden
 static void handlePostTime() {
   double ms = server.arg("t").toDouble();
-  if (ms < 1.7e12) { server.send(400, "text/plain", "Ungueltige Zeit"); return; }
+  if (ms < 1.7e12) { server.send(400, "text/plain", "time"); return; }   // Fehlercodes: die Seite zeigt den Text in ihrer Sprache
   setTimeEpoch(ms / 1000.0, TIME_MANUAL);
   Serial.println("Uhrzeit vom Browser uebernommen");
   server.send(200, "text/plain", "OK");
@@ -489,11 +489,11 @@ static void handlePostWifi() {
   String apPass = server.arg("appass");
   bool apOpen = server.arg("apopen") == "1";
   if (!apOpen && apPass.length() > 0 && apPass.length() < 8) {
-    server.send(400, "text/plain", "Hotspot-Passwort muss mindestens 8 Zeichen haben.");
+    server.send(400, "text/plain", "pw_short");          // Code, die Seite zeigt den Text in ihrer Sprache
     return;
   }
   if (!apOpen && apPass.isEmpty() && cfg.apPass.isEmpty()) {
-    server.send(400, "text/plain", "Bitte ein Hotspot-Passwort eingeben oder \"ohne Passwort\" anhaken.");
+    server.send(400, "text/plain", "pw_missing");
     return;
   }
   cfg.ssid = server.arg("ssid");

@@ -155,9 +155,9 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   </div>
   <div class="step">
     <h3><span>4</span>Change text</h3>
-    <img class="shot" src="ui_text.png" alt="Text field of the settings page">
-    <p>Type the text, then tap <b>Speichern</b> (save) below.</p>
-    <img class="shot" src="ui_btn.png" alt="Save button">
+    <img class="shot" src="ui_text_en.png" alt="Text field of the settings page">
+    <p>Type the text, then tap <b>Save</b> below.</p>
+    <img class="shot" src="ui_btn_en.png" alt="Save button">
   </div>
 </div>
 
@@ -167,7 +167,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
     <ul>
       <li>Only upper case is shown. Umlauts are spelled out (ä → AE).</li>
       <li>Long texts step through character by character.</li>
-      <li>Color, font size, brightness and marquee are set further down the page. The page itself is in German.</li>
+      <li>Color, font size, brightness and marquee are set further down the page. <b>DE / EN</b> at the top switches the language.</li>
       <li>Afterwards, reconnect your phone to your usual Wi-Fi.</li>
     </ul>
   </div>
@@ -195,7 +195,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 <div class="row3">
   <div>
     <h2>Font size</h2>
-    <p style="margin:0"><b>Zeichen je Zeile</b> (characters per row) sets how many characters
+    <p style="margin:0"><b>Characters per row</b> sets how many characters
       are visible at once. Fewer characters give a larger font; longer texts scroll.</p>
   </div>
   <div class="charsrow">
@@ -208,13 +208,13 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 <div class="section">
   <h2>All settings on the page</h2>
   <div class="cols"><table class="set"><tr><td class="k">Rows</td><td>1 or 2, same size</td><td class="d">1</td></tr><tr><td class="k">Characters</td><td>per row, 3 to 5 (S3: 8)</td><td class="d">4</td></tr><tr><td class="k">Lit color</td><td>lit segments</td><td class="d">red</td></tr><tr><td class="k">Unlit</td><td>brightness, 0 = off</td><td class="d">6 %</td></tr><tr><td class="k">Background</td><td>free area</td><td class="d">black</td></tr><tr><td class="k">Char. width</td><td>narrow to wide</td><td class="d">66</td></tr><tr><td class="k">Stroke width</td><td>thin to bold</td><td class="d">9</td></tr></table><table class="set"><tr><td class="k">Slant</td><td>0 = upright</td><td class="d">8</td></tr><tr><td class="k">Brightness</td><td>backlight</td><td class="d">80 %</td></tr><tr><td class="k">Speed</td><td>characters per second</td><td class="d">3</td></tr><tr><td class="k">Gap</td><td>blanks before restart</td><td class="d">3</td></tr><tr><td class="k">Crossfade</td><td>smooth steps, 0 = off</td><td class="d">150 ms</td></tr><tr><td class="k">Rotate</td><td>display by 180°</td><td class="d">on</td></tr><tr><td class="k">Clock</td><td>instead of text, 2 rows: date</td><td class="d">off</td></tr></table></div>
-  <p class="note">With 2 rows, each row has its own text field (Zeile 1, Zeile 2). Default values on the right. Changes show immediately and are kept after <b>Speichern</b> (save).
-    <b>Standardeinstellungen wiederherstellen</b> (restore defaults) resets all values; text and Wi-Fi are kept.</p>
+  <p class="note">With 2 rows, each row has its own text field (Row 1, Row 2). Default values on the right. Changes show immediately and are kept after <b>Save</b>.
+    <b>Restore default settings</b> resets all values; text and Wi-Fi are kept.</p>
 </div>
 
 <div class="section">
   <h2>Time instead of text</h2>
-  <p style="margin:0">Tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. Without internet the time is taken
+  <p style="margin:0">Tick <b>Show the time instead of text</b> and save. Without internet the time is taken
     from the phone when the page opens and keeps running; with a home network the display gets it from the internet.</p>
 </div>
 
@@ -223,8 +223,8 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
     <h2>Home network (optional)</h2>
     <ol>
       <li>Open the settings page (front).</li>
-      <li>Under <b>WLAN</b> enter name and password of your home network.</li>
-      <li>Tap <b>WLAN speichern &amp; neu starten</b> (save and restart).</li>
+      <li>Under <b>Wi-Fi</b> enter name and password of your home network.</li>
+      <li>Tap <b>Save Wi-Fi &amp; restart</b>.</li>
       <li>Phone back to home Wi-Fi, open <span class="mono">textdisplay.local</span>.</li>
     </ol>
     <p class="note">If the address does not work (common on Android): press BOOT twice, the display
@@ -233,9 +233,9 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   <div>
     <h2>Hotspot password</h2>
     <ul>
-      <li><b>Set:</b> under WLAN untick “Hotspot ohne Passwort”, enter a password (min. 8 characters),
+      <li><b>Set:</b> under Wi-Fi untick “Hotspot without password (open)”, enter a password (min. 8 characters),
         save, reconnect with the password.</li>
-      <li><b>Remove:</b> tick “Hotspot ohne Passwort”, save.</li>
+      <li><b>Remove:</b> tick “Hotspot without password (open)”, save.</li>
       <li><b>Forgotten:</b> hold BOOT for 5 s until 3 – 2 – 1 has run.</li>
     </ul>
     <p class="note">The hotspot name can be changed there as well.</p>
@@ -259,7 +259,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
     <tr><td class="k">Upside down</td><td>Press BOOT once.</td>
         <td class="k">Forgot password</td><td>Hold BOOT for 5 s.</td></tr>
     <tr><td class="k">Clock shows ----</td><td>Open page, take over time.</td>
-        <td class="k">Clock wrong</td><td>Tap “Uhrzeit vom Handy übernehmen”.</td></tr>
+        <td class="k">Clock wrong</td><td>Tap “Take the time from your phone”.</td></tr>
   </table>
 </div>
 

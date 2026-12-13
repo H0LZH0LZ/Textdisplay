@@ -34,80 +34,116 @@ button.sec{background:#e3e5e9;color:#1a1a1a}
 .chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
 #msg,#wmsg{margin-top:10px;min-height:1.2em;color:#2a7a2a}
 small{color:#666}
+h1{display:flex;align-items:center;gap:10px}
+.lang{margin-left:auto;display:flex;border:1px solid #c9ccd1;border-radius:8px;overflow:hidden;background:#fff;font-size:.55em}
+.lang button{margin:0;width:auto;min-width:44px;min-height:36px;padding:0 10px;border-radius:0;background:transparent;color:#1a1a1a;font-weight:600}
+.lang button+button{border-left:1px solid #c9ccd1}.lang button[aria-pressed=true]{background:#b23a26;color:#fff}
 .tinfo{margin:.6em 0 0;font-size:1.05em}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
 </style></head><body><main>
-<h1>Textdisplay</h1>
+<h1>Textdisplay<span class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></span></h1>
 <form id="f">
 <label for="text" id="l_text">Angezeigter Text</label>
-<input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt">
-<div id="row2"><label for="text2">Zeile 2</label>
+<input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt" data-p="ex">
+<div id="row2"><label for="text2" data-i="row2">Zeile 2</label>
 <input type="text" id="text2" name="text2" maxlength="200"></div>
-<small>Zu lange Texte laufen automatisch als Lauftext durch, bei zwei Zeilen jede Zeile für sich.
+<small data-i="h_text">Zu lange Texte laufen automatisch als Lauftext durch, bei zwei Zeilen jede Zeile für sich.
 Zwei Zeilen stellst du unten bei <b>Aussehen → Zeilen</b> ein.</small>
 
-<h2>Uhrzeit</h2>
-<div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" style="margin:0">Uhrzeit statt Text anzeigen</label></div>
+<h2 data-i="clock">Uhrzeit</h2>
+<div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" style="margin:0" data-i="clockon">Uhrzeit statt Text anzeigen</label></div>
 <p id="tinfo" class="tinfo"></p>
-<button type="button" class="sec" id="tsync">Uhrzeit vom Handy übernehmen</button>
-<small>Mit eingetragenem Heimnetz (unten) holt sich das Display die Uhrzeit automatisch aus dem Internet.
+<button type="button" class="sec" id="tsync" data-i="tsync">Uhrzeit vom Handy übernehmen</button>
+<small data-i="h_time">Mit eingetragenem Heimnetz (unten) holt sich das Display die Uhrzeit automatisch aus dem Internet.
 Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach selbst weiter.</small>
 
-<h2>Aussehen</h2>
+<h2 data-i="look">Aussehen</h2>
 <div class="row">
- <div><label>Leuchtfarbe</label><input type="color" name="on" id="on"></div>
- <div><label>Hintergrund</label><input type="color" name="bg" id="bg"></div>
+ <div><label data-i="on">Leuchtfarbe</label><input type="color" name="on" id="on"></div>
+ <div><label data-i="bg">Hintergrund</label><input type="color" name="bg" id="bg"></div>
 </div>
-<label>Helligkeit unbeleuchteter Segmente (%, 0 = aus) <span class="val" id="v_ghost"></span></label>
+<label><span data-i="ghost">Helligkeit unbeleuchteter Segmente (%, 0 = aus)</span> <span class="val" id="v_ghost"></span></label>
 <input type="range" name="ghost" id="ghost" min="0" max="30">
-<label>Zeilen (bei der Uhrzeit: darunter das Datum)</label>
-<div class="seg"><input type="radio" name="rows" id="r1" value="1"><label for="r1">1 Zeile</label><input type="radio" name="rows" id="r2" value="2"><label for="r2">2 Zeilen</label></div>
-<label>Zeichen je Zeile (Größe der Schrift)</label>
+<label data-i="rows">Zeilen (bei der Uhrzeit: darunter das Datum)</label>
+<div class="seg"><input type="radio" name="rows" id="r1" value="1"><label for="r1" data-i="r1">1 Zeile</label><input type="radio" name="rows" id="r2" value="2"><label for="r2" data-i="r2">2 Zeilen</label></div>
+<label data-i="chars">Zeichen je Zeile (Größe der Schrift)</label>
 <div class="seg" id="charsSeg"><input type="radio" name="chars" id="c3" value="3"><label for="c3">3</label><input type="radio" name="chars" id="c4" value="4"><label for="c4">4</label><input type="radio" name="chars" id="c5" value="5"><label for="c5">5</label><input type="radio" name="chars" id="c6" value="6"><label for="c6">6</label><input type="radio" name="chars" id="c7" value="7"><label for="c7">7</label><input type="radio" name="chars" id="c8" value="8"><label for="c8">8</label></div>
-<small id="chHint" style="display:none">Bei der Uhrzeit: ab 6 Zeichen mit Sekunden und Jahr (TT.MM.JJ), bei 8 mit vierstelligem Jahr.</small>
-<label>Zeichenbreite (% der Höhe) <span class="val" id="v_width"></span></label>
+<small id="chHint" style="display:none" data-i="h_chars">Bei der Uhrzeit: ab 6 Zeichen mit Sekunden und Jahr (TT.MM.JJ), bei 8 mit vierstelligem Jahr.</small>
+<label><span data-i="width">Zeichenbreite (% der Höhe)</span> <span class="val" id="v_width"></span></label>
 <input type="range" name="width" id="width" min="30" max="90">
-<label>Strichstärke (% der Höhe) <span class="val" id="v_thick"></span></label>
+<label><span data-i="thick">Strichstärke (% der Höhe)</span> <span class="val" id="v_thick"></span></label>
 <input type="range" name="thick" id="thick" min="5" max="20">
-<label>Schrägstellung (%) <span class="val" id="v_slant"></span></label>
+<label><span data-i="slant">Schrägstellung (%)</span> <span class="val" id="v_slant"></span></label>
 <input type="range" name="slant" id="slant" min="0" max="30">
-<label>Helligkeit (%) <span class="val" id="v_bright"></span></label>
+<label><span data-i="bright">Helligkeit (%)</span> <span class="val" id="v_bright"></span></label>
 <input type="range" name="bright" id="bright" min="5" max="100">
 
-<h2>Lauftext</h2>
-<label>Geschwindigkeit (Zeichen pro Sekunde) <span class="val" id="v_speed"></span></label>
+<h2 data-i="scroll">Lauftext</h2>
+<label><span data-i="speed">Geschwindigkeit (Zeichen pro Sekunde)</span> <span class="val" id="v_speed"></span></label>
 <input type="range" name="speed" id="speed" min="1" max="10">
-<label>Leerstellen bis zum Neustart <span class="val" id="v_gap"></span></label>
+<label><span data-i="gap">Leerstellen bis zum Neustart</span> <span class="val" id="v_gap"></span></label>
 <input type="range" name="gap" id="gap" min="0" max="10">
-<label>Überblendung je Schritt (ms, 0 = aus) <span class="val" id="v_fade"></span></label>
+<label><span data-i="fade">Überblendung je Schritt (ms, 0 = aus)</span> <span class="val" id="v_fade"></span></label>
 <input type="range" name="fade" id="fade" min="0" max="500" step="10">
-<div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" style="margin:0">Anzeige um 180° drehen</label></div>
-<button type="submit">Speichern</button>
+<div class="chk"><input type="checkbox" id="flip" name="flip"><label for="flip" style="margin:0" data-i="flip">Anzeige um 180° drehen</label></div>
+<button type="submit" data-i="save">Speichern</button>
 <div id="msg"></div>
-<button type="button" class="sec" id="defaults">Standardeinstellungen wiederherstellen</button>
-<small>Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
+<button type="button" class="sec" id="defaults" data-i="defaults">Standardeinstellungen wiederherstellen</button>
+<small data-i="h_defaults">Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
 </form>
 
-<h2>WLAN</h2>
+<h2 data-i="wifi">WLAN</h2>
 <form id="w">
-<small>Optional: Heimnetz, mit dem sich das Display zusätzlich verbindet. Danach ist es unter <b>http://textdisplay.local</b> erreichbar.</small>
-<label>Heimnetz SSID</label><input type="text" name="ssid" id="ssid">
-<label>Heimnetz Passwort</label><input type="password" name="pass" placeholder="(unverändert)">
-<label>Eigener Hotspot: Name</label><input type="text" name="apssid" id="apssid">
-<div class="chk"><input type="checkbox" id="apopen" name="apopen" value="1"><label for="apopen" style="margin:0">Hotspot ohne Passwort (offen)</label></div>
-<div id="appw"><label>Eigener Hotspot: Passwort (min. 8 Zeichen)</label><input type="password" name="appass" placeholder="(unverändert)"></div>
-<button type="submit" class="sec">WLAN speichern &amp; neu starten</button>
+<small data-i="h_wifi">Optional: Heimnetz, mit dem sich das Display zusätzlich verbindet. Danach ist es unter <b>http://textdisplay.local</b> erreichbar.</small>
+<label data-i="ssid">Heimnetz SSID</label><input type="text" name="ssid" id="ssid">
+<label data-i="pass">Heimnetz Passwort</label><input type="password" name="pass" placeholder="(unverändert)" data-p="unch">
+<label data-i="apssid">Eigener Hotspot: Name</label><input type="text" name="apssid" id="apssid">
+<div class="chk"><input type="checkbox" id="apopen" name="apopen" value="1"><label for="apopen" style="margin:0" data-i="apopen">Hotspot ohne Passwort (offen)</label></div>
+<div id="appw"><label data-i="appass">Eigener Hotspot: Passwort (min. 8 Zeichen)</label><input type="password" name="appass" placeholder="(unverändert)" data-p="unch"></div>
+<button type="submit" class="sec" data-i="wsave">WLAN speichern &amp; neu starten</button>
 <div id="wmsg"></div>
 </form>
 <p><small id="info"></small></p>
 </main>
 <script>
+// Sprache: Deutsch steht im HTML, Englisch kommt aus EN. Gewaehlte Sprache bleibt im Browser.
+const EN={ex:'e.g. Hello world',unch:'(unchanged)',row2:'Row 2',
+h_text:'Texts that are too long scroll automatically, with two rows each row on its own. Two rows are set below under <b>Look → Rows</b>.',
+clock:'Clock',clockon:'Show the time instead of text',tsync:'Take the time from your phone',
+h_time:'With a home network entered (below) the display gets the time from the internet automatically. Otherwise it is taken from your phone when this page is opened and then keeps running on its own.',
+look:'Look',on:'Segment color',bg:'Background',ghost:'Brightness of unlit segments (%, 0 = off)',
+rows:'Rows (with the clock: the date below)',r1:'1 row',r2:'2 rows',chars:'Characters per row (font size)',
+h_chars:'With the clock: from 6 characters with seconds and year (DD.MM.YY), at 8 with a four-digit year.',
+width:'Character width (% of height)',thick:'Stroke thickness (% of height)',slant:'Slant (%)',bright:'Brightness (%)',
+scroll:'Scrolling text',speed:'Speed (characters per second)',gap:'Blanks before restarting',fade:'Cross-fade per step (ms, 0 = off)',
+flip:'Rotate the display by 180°',save:'Save',defaults:'Restore default settings',
+h_defaults:'Resets colors, font, brightness, scrolling and rotation. Text and Wi-Fi are kept.',
+wifi:'Wi-Fi',h_wifi:'Optional: home network the display also connects to. It is then reachable at <b>http://textdisplay.local</b>.',
+ssid:'Home network SSID',pass:'Home network password',apssid:'Own hotspot: name',apopen:'Hotspot without password (open)',
+appass:'Own hotspot: password (min. 8 characters)',wsave:'Save Wi-Fi &amp; restart'};
+const ERR={pw_short:['Hotspot-Passwort muss mindestens 8 Zeichen haben.','The hotspot password must have at least 8 characters.'],
+pw_missing:['Bitte ein Hotspot-Passwort eingeben oder „ohne Passwort“ anhaken.','Please enter a hotspot password or tick “without password”.'],
+time:['Ungültige Zeit','Invalid time']};
+const LK='textdisplay.lang';
+let lang='de';
+try{lang=localStorage.getItem(LK)||''}catch(e){}
+if(lang!=='de'&&lang!=='en')lang=/^de/i.test(navigator.language||'')?'de':'en';
+const T=(de,en)=>lang==='en'?en:de;
+function setLang(l,keep){lang=l==='en'?'en':'de';document.documentElement.lang=lang;
+ if(!keep)try{localStorage.setItem(LK,lang)}catch(e){}
+ document.querySelectorAll('[data-i]').forEach(e=>{if(e._de===undefined)e._de=e.innerHTML;e.innerHTML=lang==='en'?EN[e.dataset.i]:e._de});
+ document.querySelectorAll('[data-p]').forEach(e=>{if(e._de===undefined)e._de=e.placeholder;e.placeholder=lang==='en'?EN[e.dataset.p]:e._de});
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ if(typeof f!=='undefined'){rowsVis();tshow();info();}}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+// andere Fenster derselben Seite (z. B. die Demo) wechseln mit
+addEventListener('storage',e=>{if(e.key===LK&&e.newValue&&e.newValue!==lang)setLang(e.newValue,true)});
 const f=document.getElementById('f'),w=document.getElementById('w');
 const ranges=['ghost','width','thick','slant','bright','speed','gap','fade'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
 function upd(){ranges.forEach(k=>document.getElementById('v_'+k).textContent=f[k].value)}
 // zweite Textzeile nur bei zweizeiliger Anzeige zeigen
 function rowsVis(){const two=f.rows.value==='2';document.getElementById('row2').style.display=two?'':'none';
- document.getElementById('l_text').textContent=two?'Zeile 1':'Angezeigter Text';}
+ document.getElementById('l_text').textContent=two?T('Zeile 1','Row 1'):T('Angezeigter Text','Displayed text');}
 let timer=null;
 function pwVis(){document.getElementById('appw').style.display=w.apopen.checked?'none':''}
 w.apopen.addEventListener('change',pwVis);
@@ -116,25 +152,27 @@ async function send(live){
  d.set('flip',f.flip.checked?1:0);d.set('clock',f.clock.checked?1:0);
  if(live)d.set('live',1);
  const r=await fetch('/api/config',{method:'POST',body:d});
- if(!live)document.getElementById('msg').textContent=r.ok?'Gespeichert ✓':'Fehler beim Speichern';
+ if(!live)document.getElementById('msg').textContent=r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving');
 }
 f.addEventListener('input',()=>{upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
 f.addEventListener('submit',e=>{e.preventDefault();send(false)});
 w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});
- document.getElementById('wmsg').textContent=r.ok?'Gespeichert – Display startet neu …':'Fehler: '+await r.text();});
+ document.getElementById('wmsg').textContent=r.ok?T('Gespeichert – Display startet neu …','Saved – the display restarts …'):T('Fehler: ','Error: ')+errText(await r.text());});
+function errText(c){const m=ERR[c.trim()];return m?T(m[0],m[1]):c}
 document.getElementById('defaults').addEventListener('click',async()=>{
- if(!confirm('Alle Darstellungs-Einstellungen auf Standard zurücksetzen?'))return;
+ if(!confirm(T('Alle Darstellungs-Einstellungen auf Standard zurücksetzen?','Reset all display settings to defaults?')))return;
  const r=await fetch('/api/defaults',{method:'POST'});
- document.getElementById('msg').textContent=r.ok?'Standardeinstellungen wiederhergestellt ✓':'Fehler beim Zurücksetzen';
+ document.getElementById('msg').textContent=r.ok?T('Standardeinstellungen wiederhergestellt ✓','Default settings restored ✓'):T('Fehler beim Zurücksetzen','Error while resetting');
  load();});
 // Uhrzeit: Anzeige der Display-Zeit und Uebernahme vom Handy
 let dev=null,devAt=0,src='none',synced=false;
-const SRC={ntp:'automatisch aus dem Internet',manual:'vom Handy übernommen',none:'noch nicht gestellt'};
+const SRC={ntp:['automatisch aus dem Internet','automatically from the internet'],manual:['vom Handy übernommen','taken from your phone'],none:['noch nicht gestellt','not set yet']};
+const srcT=k=>T(SRC[k][0],SRC[k][1]);
 function tshow(){const el=document.getElementById('tinfo');
- if(!dev){el.textContent='Uhrzeit auf dem Display: '+SRC.none;return;}
+ if(!dev){el.textContent=T('Uhrzeit auf dem Display: ','Time on the display: ')+srcT('none');return;}
  const t=new Date((dev+(Date.now()-devAt)/1000)*1000);
- el.innerHTML='Uhrzeit auf dem Display: <b>'+t.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'})+'</b> ('+SRC[src]+')';}
+ el.innerHTML=T('Uhrzeit auf dem Display: ','Time on the display: ')+'<b>'+t.toLocaleTimeString(T('de-DE','en-GB'),{timeZone:'Europe/Berlin'})+'</b> ('+srcT(src)+')';}
 async function tsync(){const r=await fetch('/api/time',{method:'POST',body:new URLSearchParams({t:Date.now()})});
  if(r.ok){dev=Date.now()/1000;devAt=Date.now();src='manual';tshow();}}
 document.getElementById('tsync').addEventListener('click',tsync);
@@ -151,7 +189,11 @@ function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  dev=c.tsrc==='none'?null:c.now;devAt=Date.now();src=c.tsrc;tshow();
  if(c.tsrc!=='ntp'&&!synced){synced=true;tsync();}
  w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();
- document.getElementById('info').textContent=c.board+' · Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?' · Heimnetz-IP: '+c.staip:'');
+  cfgc=c;info();
  upd();});}
+let cfgc=null;
+function info(){const c=cfgc;if(!c)return;
+ document.getElementById('info').textContent=c.board+' · Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?T(' · Heimnetz-IP: ',' · Home network IP: ')+c.staip:'');}
+setLang(lang,true);
 load();
 </script></body></html>)HTML";

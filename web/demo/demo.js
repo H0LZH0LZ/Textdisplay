@@ -486,15 +486,15 @@
   }
   function postTime(a) {
     const ms = Number(a.get('t'));
-    if (!(ms >= 1.7e12)) return reply(400, 'Ungueltige Zeit');
+    if (!(ms >= 1.7e12)) return reply(400, 'time');
     timeValid = true; timeSource = 'manual'; timeOffset = ms - Date.now();
     log(T('Uhrzeit vom Browser übernommen', 'Time taken from the browser'));
     return reply(200, 'OK');
   }
   function postWifi(a) {
     const apPass = a.get('appass') || '', apOpen = a.get('apopen') === '1';
-    if (!apOpen && apPass.length > 0 && apPass.length < 8) return reply(400, 'Hotspot-Passwort muss mindestens 8 Zeichen haben.');
-    if (!apOpen && !apPass && !cfg.apPass) return reply(400, 'Bitte ein Hotspot-Passwort eingeben oder "ohne Passwort" anhaken.');
+    if (!apOpen && apPass.length > 0 && apPass.length < 8) return reply(400, 'pw_short');
+    if (!apOpen && !apPass && !cfg.apPass) return reply(400, 'pw_missing');
     cfg.ssid = a.get('ssid') || '';
     if (a.get('pass')) cfg.pass = a.get('pass');
     if (!cfg.ssid) cfg.pass = '';

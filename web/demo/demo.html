@@ -199,8 +199,8 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
   <div class="demo">
     <span data-l="de"><b>Demo-Vorschau</b> – kein Gerät verbunden, alle Werte sind simuliert. Die Einstellungsseite ist die echte vom Gerät;
       Änderungen zeigt das Display sofort, <b>Speichern</b> merkt sich der Browser.</span>
-    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The settings page is the real one from the device (in German);
-      the display shows changes right away, <b>Speichern</b> (save) is kept by the browser.</span>
+    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The settings page is the real one from the device;
+      the display shows changes right away, <b>Save</b> is kept by the browser.</span>
   </div>
 
   <div class="boardbar" id="board">
@@ -296,6 +296,10 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
     if (v === 'light' || v === 'dark') { doc.setAttribute('data-theme', v); doc.style.colorScheme = v; }
     else { doc.removeAttribute('data-theme'); doc.style.colorScheme = ''; }
     store('theme', v);
+  });
+  // Sprache in der eingebetteten Einstellungsseite gewechselt (gleicher Speicher): Menü zieht mit
+  addEventListener('storage', function (e) {
+    if (e.key === K + 'lang' && (e.newValue === 'de' || e.newValue === 'en') && e.newValue !== doc.lang) { doc.lang = e.newValue; applyLang(); }
   });
   applyLang();
 })();

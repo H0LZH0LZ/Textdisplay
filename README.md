@@ -47,6 +47,8 @@ Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
 4. Optional kann im Abschnitt *WLAN* ein Heimnetz eingetragen werden. Das Display ist dann
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
 
+Die Einstellungsseite gibt es auf Deutsch und Englisch (**DE / EN** oben rechts); bis zur Auswahl folgt sie der Sprache des Handys.
+
 **BOOT-Taste:**
 - **einmal drücken:** Schrift um 180° drehen (bleibt gespeichert)
 - **zweimal schnell drücken (Doppelklick):** Hotspot-Name, ggf. Passwort und IP-Adressen als Lauftext anzeigen. Ein erneuter Doppelklick blendet die Info wieder aus, sonst verschwindet sie nach 30 Sekunden.

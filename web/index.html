@@ -471,7 +471,8 @@ pio run -e t-display-s3 -t upload</code></pre>
       <h3 id="kap2-2">2.2 Einstellungsseite</h3>
       <p>Schieberegler und Farben wirken sofort auf dem Display, <b>Speichern</b> übernimmt sie dauerhaft.
         <b>Standardeinstellungen wiederherstellen</b> setzt die Darstellung zurück, Text und WLAN bleiben erhalten.
-        Ist ein Heimnetz eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.</p>
+        Ist ein Heimnetz eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.
+        Die Seite gibt es auf Deutsch und Englisch: <b>DE / EN</b> oben rechts, bis zur Auswahl folgt sie der Sprache des Handys.</p>
 
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
@@ -500,22 +501,22 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="step"><b class="n">1</b><div>Power the display via USB (charger, power bank or computer). Without a saved text it shows the Wi-Fi name and address.</div></div>
       <div class="step"><b class="n">2</b><div>On your phone, join the Wi-Fi <b>Textdisplay</b>. By default no password is needed. If the phone reports “no internet”, stay connected anyway.</div></div>
       <div class="step"><b class="n">3</b><div>The settings page usually opens by itself. Otherwise enter <b class="mono">http://192.168.4.1</b> in the browser.</div></div>
-      <div class="step"><b class="n">4</b><div>Type the text at the top and tap <b>Speichern</b> (save). The text is kept without power.</div></div>
+      <div class="step"><b class="n">4</b><div>Type the text at the top and tap <b>Save</b>. The text is kept without power.</div></div>
 
       <h3 id="kap2-2-en">2.2 Settings page</h3>
-      <p>Sliders and colors take effect immediately, <b>Speichern</b> (save) stores them permanently.
-        <b>Standardeinstellungen wiederherstellen</b> (restore defaults) resets the appearance; text and Wi-Fi are kept.
+      <p>Sliders and colors take effect immediately, <b>Save</b> stores them permanently.
+        <b>Restore default settings</b> resets the appearance; text and Wi-Fi are kept.
         With a home network configured, the page is also reachable at <b class="mono">http://textdisplay.local</b>.
-        The settings page itself is in German.</p>
+        The page is in German or English: <b>DE / EN</b> at the top right, until you choose it follows the language of your phone.</p>
 
       <h3 id="kap2-3-en">2.3 Clock</h3>
-      <p>In the <b>Uhrzeit</b> (time) section tick <b>Uhrzeit statt Text anzeigen</b> (show time instead of text) and save. The display shows hours and
+      <p>In the <b>Clock</b> section tick <b>Show the time instead of text</b> and save. The display shows hours and
         minutes with a leading zero (e.g. <code>08:05</code>) and a blinking colon, centered; until the clock is set it shows <code>--:--</code>.
         With <b>2 rows</b> the date (day.month.) appears below, both rows the same size. From <b>6 characters</b> per row (T-Display-S3) seconds and the year are added (<code>08:05:30</code>, <code>13.12.26</code>), with 8 characters the four-digit year (<code>13.12.2026</code>).</p>
       <ul>
         <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
         <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
-          <b>Uhrzeit vom Handy übernehmen</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
+          <b>Take the time from your phone</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
         <li><b>From a computer:</b> in the <a href="#kap4-1">serial console</a> with <b>Set time from computer</b>.</li>
       </ul>
       <div class="note">Time zone Germany, daylight saving time switches automatically. In clock mode “characters per row” sets the format: up to 5 characters HH:MM and DD.MM., from 6 with seconds and year.</div>
@@ -597,7 +598,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <h3 id="kap3-2-en">3.2 Wi-Fi and password</h3>
       <ul>
         <li><b>Hotspot:</b> name <b>Textdisplay</b>, open by default. To set a password, untick
-          “Hotspot ohne Passwort” under <b>WLAN</b>, enter at least 8 characters and tap <b>WLAN speichern &amp; neu starten</b>.</li>
+          “Hotspot without password (open)” under <b>Wi-Fi</b>, enter at least 8 characters and tap <b>Save Wi-Fi &amp; restart</b>.</li>
         <li><b>Home network (optional):</b> enter name and password. The display stays reachable via its hotspot as well
           and fetches the time from the internet.</li>
         <li><b>Forgot the password:</b> press BOOT 2× (shows it) or hold it for 5 s (clears it).</li>
@@ -729,7 +730,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         <tr><td>Page does not load</td><td data-th="Solution">Stay connected to “Textdisplay”, turn off mobile data briefly, open <b class="mono">192.168.4.1</b>.</td></tr>
         <tr><td>Text upside down</td><td data-th="Solution">Press BOOT once.</td></tr>
         <tr><td>Password forgotten</td><td data-th="Solution">Hold BOOT for 5 s.</td></tr>
-        <tr><td>Clock shows <code>--:--</code> or wrong time</td><td data-th="Solution">Open the settings page and tap <b>Uhrzeit vom Handy übernehmen</b>.</td></tr>
+        <tr><td>Clock shows <code>--:--</code> or wrong time</td><td data-th="Solution">Open the settings page and tap <b>Take the time from your phone</b>.</td></tr>
         <tr><td>Installer finds no port</td><td data-th="Solution">Enter download mode again, try another USB cable (with data lines), disconnect the console.</td></tr>
         <tr><td>Characters missing</td><td data-th="Solution">not displayable, see <a href="#kap3-3">3.3</a>.</td></tr>
       </tbody></table></div>

@@ -11,7 +11,7 @@ starts again. Each step is briefly cross-faded (adjustable, can be switched off)
 has been saved, the display shows the Wi-Fi name and the address of the settings page.
 
 Optionally the display shows **two rows** (both the same size, the same number of characters per row).
-Each row then gets its own text (web page: fields “Zeile 1” and “Zeile 2”, console: `/text2` for the
+Each row then gets its own text (web page: fields “Row 1” and “Row 2”, console: `/text2` for the
 lower row); if a row is too long, it scrolls on its own. The T-Display-S3 fits up to 8 characters
 per row.
 
@@ -35,20 +35,20 @@ time automatic).
 ### Web page (recommended)
 1. The display opens its own Wi-Fi hotspot:
    **SSID `Textdisplay`**, **without a password by default**.
-   A password (at least 8 characters) can be set in the *WLAN* section of the web page:
-   untick “Hotspot ohne Passwort” (hotspot without password), enter a password, then
-   “WLAN speichern & neu starten” (save Wi-Fi & restart). Ticking the box again returns to the open
+   A password (at least 8 characters) can be set in the *Wi-Fi* section of the web page:
+   untick “Hotspot without password (open)”, enter a password, then
+   “Save Wi-Fi & restart”. Ticking the box again returns to the open
    hotspot. `/reset` in the console also restores the default (open).
 2. Connect your phone. The settings page usually opens automatically (captive portal),
    otherwise open **http://192.168.4.1** in the browser.
 3. There you can set the text, colors, character size, width, stroke thickness, slant, brightness,
-   scroll speed, gap, cross-fade and rotation. In the *Uhrzeit* (clock) section you can switch on
-   the clock and take the time from your phone. Sliders take effect immediately, **Speichern** (save)
+   scroll speed, gap, cross-fade and rotation. In the *Clock* section you can switch on
+   the clock and take the time from your phone. Sliders take effect immediately, **Save**
    stores the settings permanently.
-4. Optionally a home network can be entered in the *WLAN* section. The display is then also
+4. Optionally a home network can be entered in the *Wi-Fi* section. The display is then also
    reachable at **http://textdisplay.local** (or its IP address).
 
-The settings page on the device is in German.
+The settings page is available in German and English (**DE / EN** at the top right); until you choose, it follows the language of your phone.
 
 **BOOT button:**
 - **press once:** rotate the text by 180° (stays saved)

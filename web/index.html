@@ -192,7 +192,18 @@ kbd { display: inline-block; font-size: .85em; padding: 1px 6px; border: 1px sol
 .warn { border-left-color: var(--warn); background: var(--warnbg); }
 .ok { border-left-color: var(--ok); background: var(--okbg); }
 .err { border-left-color: var(--err); background: var(--errbg); }
-.step { display: flex; gap: 12px; margin: 10px 0; align-items: flex-start; }
+.step { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; padding: 12px 0; align-items: flex-start; }
+.step + .step { border-top: 1px solid var(--line); }   /* Schritte untereinander, Linie dazwischen (wie in der A4-Anleitung) */
+.step .st { display: block; margin-bottom: 2px; }
+/* Bild zum Schritt: rechts daneben, schmal darunter */
+.step .vis { flex: none; width: 210px; font-size: 13px; }
+.vis .box { background: var(--card2); border: 1px solid var(--line); border-radius: var(--rad); padding: 8px 10px; }
+.vis .box b { display: block; margin-bottom: 4px; }
+.vis .it { padding: 3px 6px; }
+.vis .it.sel { border: 1px solid var(--acc); border-radius: var(--rad); background: var(--card); font-weight: 600; }
+.vis .url { display: inline-block; font-size: 15px; font-weight: 600; }
+.vis .lb { color: var(--mute); font-size: 12px; }
+.vis .in { margin-top: 3px; padding: 6px 8px; background: var(--card); border: 1px solid var(--line); border-bottom-color: var(--mute); border-radius: var(--rad); letter-spacing: .04em; }
 .step b.n { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: var(--acc);
   color: var(--accfg); border-radius: var(--rad); font-size: 13px; font-weight: 700; margin-top: 1px; }
 .step > div { flex: 1; min-width: 0; }
@@ -250,6 +261,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
 
 /* ---------- Schmale Fenster ---------- */
 @media (max-width: 599px) {
+  .step .vis { width: auto; flex-basis: calc(100% - 38px); margin-left: 38px; }
   main { padding-left: 12px; padding-right: 12px; }
   .grp > section { padding: 6px 12px; }
   .tw table, .tw tbody, .tw tr, .tw td { display: block; width: 100%; }
@@ -398,18 +410,18 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
     <p data-l="de">Das Installieren läuft direkt hier, ohne weitere Software. Nötig ist <b>Chrome</b> oder <b>Edge</b> auf einem Computer.</p>
     <p data-l="en">Installation runs right here, no other software needed. You need <b>Chrome</b> or <b>Edge</b> on a computer.</p>
 
-    <div class="step"><b class="n">1</b><div><b data-l="de">Board auswählen</b><b data-l="en">Choose your board</b>
+    <div class="step"><b class="n">1</b><div><b class="st"><span data-l="de">Board auswählen</span><span data-l="en">Choose your board</span></b>
       <div class="boards" role="radiogroup">
         <label><input type="radio" name="board" value="s2" checked><span>Waveshare ESP32-S2-LCD-0.96
           <small><span data-l="de">Standard · 0,96″, 160 × 80</span><span data-l="en">default · 0.96″, 160 × 80</span></small></span></label>
         <label><input type="radio" name="board" value="s3"><span>LILYGO T-Display-S3
           <small><span data-l="de">1,9″, 320 × 170 · ESP32-S3</span><span data-l="en">1.9″, 320 × 170 · ESP32-S3</span></small></span></label>
       </div></div></div>
-    <div class="step"><b class="n">2</b><div>
+    <div class="step"><b class="n">2</b><div><b class="st"><span data-l="de">Download-Modus</span><span data-l="en">Download mode</span></b>
       <span data-l="de">Board per USB-C anschließen und in den <b>Download-Modus</b> bringen: <kbd>BOOT</kbd> gedrückt halten, kurz <kbd class="rst">RESET</kbd> drücken, <kbd>BOOT</kbd> loslassen. Das Display bleibt dunkel, das ist richtig.</span>
       <span data-l="en">Connect the board via USB-C and put it into <b>download mode</b>: hold <kbd>BOOT</kbd>, briefly press <kbd class="rst">RESET</kbd>, release <kbd>BOOT</kbd>. The display stays dark, that is expected.</span>
     </div></div>
-    <div class="step"><b class="n">3</b><div>
+    <div class="step"><b class="n">3</b><div><b class="st"><span data-l="de">Installieren</span><span data-l="en">Install</span></b>
       <span data-l="de">Auf <b>Firmware installieren</b> klicken, den Anschluss wählen (z. B. „ESP32-S2“, „ESP32-S3“, „USB JTAG/serial debug unit“ oder „COM…“) und <b>Install</b> bestätigen. Das dauert etwa eine Minute.</span>
       <span data-l="en">Click <b>Install firmware</b>, choose the port (e.g. “ESP32-S2”, “ESP32-S3”, “USB JTAG/serial debug unit” or “COM…”) and confirm <b>Install</b>. It takes about a minute.</span>
       <esp-web-install-button id="inst" manifest="manifest.json">
@@ -419,7 +431,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
       </esp-web-install-button>
       <div class="instv" id="instVer"></div>
     </div></div>
-    <div class="step"><b class="n">4</b><div>
+    <div class="step"><b class="n">4</b><div><b class="st"><span data-l="de">Neu starten</span><span data-l="en">Restart</span></b>
       <span data-l="de">Nach „Installation complete“ einmal <kbd class="rst">RESET</kbd> drücken. Danach erscheint die Anzeige.</span>
       <span data-l="en">After “Installation complete”, press <kbd class="rst">RESET</kbd> once. The display then starts.</span>
     </div></div>
@@ -463,10 +475,10 @@ pio run -e t-display-s3 -t upload</code></pre>
   <section><div class="doc">
     <div data-l="de">
       <h3 id="kap2-1">2.1 Mit dem Handy verbinden</h3>
-      <div class="step"><b class="n">1</b><div>Display mit USB-Strom versorgen (Netzteil, Powerbank oder Computer). Ohne gespeicherten Text zeigt es WLAN-Namen und Adresse.</div></div>
-      <div class="step"><b class="n">2</b><div>Am Handy das WLAN <b>Textdisplay</b> wählen. In der Standardeinstellung ist kein Passwort nötig. Meldet das Handy „kein Internet“: trotzdem verbunden bleiben.</div></div>
-      <div class="step"><b class="n">3</b><div>Die Einstellungsseite öffnet sich meist von selbst. Sonst im Browser <b class="mono">http://192.168.4.1</b> eingeben.</div></div>
-      <div class="step"><b class="n">4</b><div>Oben den Text eintippen. Er wird automatisch gespeichert und bleibt auch ohne Strom erhalten.</div></div>
+      <div class="step"><b class="n">1</b><div><b class="st">Einschalten</b>Display mit USB-Strom versorgen (Netzteil, Powerbank oder Computer). Ohne gespeicherten Text zeigt es WLAN-Namen und Adresse.</div></div>
+      <div class="step"><b class="n">2</b><div><b class="st">Verbinden</b>Am Handy das WLAN <b>Textdisplay</b> wählen. In der Standardeinstellung ist kein Passwort nötig. Meldet das Handy „kein Internet“: trotzdem verbunden bleiben.</div><div class="vis" aria-hidden="true"><div class="box"><b>Einstellungen › WLAN</b><div class="it">Mein WLAN</div><div class="it sel">Textdisplay</div></div></div></div>
+      <div class="step"><b class="n">3</b><div><b class="st">Seite öffnen</b>Die Einstellungsseite öffnet sich meist von selbst. Sonst im Browser <b class="mono">http://192.168.4.1</b> eingeben.</div><div class="vis" aria-hidden="true"><span class="box url mono">192.168.4.1</span></div></div>
+      <div class="step"><b class="n">4</b><div><b class="st">Text ändern</b>Den Text eintippen – fertig. Das Display zeigt ihn sofort, gespeichert wird automatisch, auch ohne Strom bleibt er erhalten.</div><div class="vis" aria-hidden="true"><div class="box"><div class="lb">Angezeigter Text</div><div class="in">HALLO</div></div></div></div>
 
       <h3 id="kap2-2">2.2 Einstellungsseite</h3>
       <p>Schieberegler und Farben wirken sofort auf dem Display und werden automatisch gespeichert.
@@ -499,10 +511,10 @@ pio run -e t-display-s3 -t upload</code></pre>
     </div>
     <div data-l="en">
       <h3 id="kap2-1-en">2.1 Connect your phone</h3>
-      <div class="step"><b class="n">1</b><div>Power the display via USB (charger, power bank or computer). Without a saved text it shows the Wi-Fi name and address.</div></div>
-      <div class="step"><b class="n">2</b><div>On your phone, join the Wi-Fi <b>Textdisplay</b>. By default no password is needed. If the phone reports “no internet”, stay connected anyway.</div></div>
-      <div class="step"><b class="n">3</b><div>The settings page usually opens by itself. Otherwise enter <b class="mono">http://192.168.4.1</b> in the browser.</div></div>
-      <div class="step"><b class="n">4</b><div>Type the text at the top. It is saved automatically and kept without power.</div></div>
+      <div class="step"><b class="n">1</b><div><b class="st">Power on</b>Power the display via USB (charger, power bank or computer). Without a saved text it shows the Wi-Fi name and address.</div></div>
+      <div class="step"><b class="n">2</b><div><b class="st">Connect</b>On your phone, join the Wi-Fi <b>Textdisplay</b>. By default no password is needed. If the phone reports “no internet”, stay connected anyway.</div><div class="vis" aria-hidden="true"><div class="box"><b>Settings › Wi-Fi</b><div class="it">My Wi-Fi</div><div class="it sel">Textdisplay</div></div></div></div>
+      <div class="step"><b class="n">3</b><div><b class="st">Open page</b>The settings page usually opens by itself. Otherwise enter <b class="mono">http://192.168.4.1</b> in the browser.</div><div class="vis" aria-hidden="true"><span class="box url mono">192.168.4.1</span></div></div>
+      <div class="step"><b class="n">4</b><div><b class="st">Change text</b>Type the text – done. The display shows it right away; it is saved automatically and kept without power.</div><div class="vis" aria-hidden="true"><div class="box"><div class="lb">Displayed text</div><div class="in">HELLO</div></div></div></div>
 
       <h3 id="kap2-2-en">2.2 Settings page</h3>
       <p>Sliders and colors take effect immediately and are saved automatically.

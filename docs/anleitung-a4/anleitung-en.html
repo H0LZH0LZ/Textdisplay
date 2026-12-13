@@ -92,6 +92,15 @@ table.cmds { font-size: 8.4pt; }
 table.cmds td { padding: .4mm 2mm .4mm 0; }
 .note { color: #555; font-size: 8.5pt; margin: 1.5mm 0 0; }
 .box { background: var(--soft); border-radius: 2mm; padding: 2.4mm 4mm; }
+/* Vorderseite: die vier Schritte untereinander, Bild jeweils rechts daneben */
+.front .steps { display: flex; flex-direction: column; gap: 0; margin-top: 2mm; }
+.front .step { display: grid; grid-template-columns: 1fr 52mm; column-gap: 8mm; row-gap: 1mm; align-items: start; padding: 2.2mm 0; border-bottom: 0.3mm solid #e3e3e8; }
+.front .step:last-child { border-bottom: 0; }
+.front .step:not(:has(.frame, .url, .shot)) > * { grid-column: 1 / -1; }   /* ohne Bild: ganze Breite */
+.front .step h3 { grid-column: 1; border-bottom: 0; padding-bottom: 0; }
+.front .step > p { grid-column: 1; padding-left: 7.6mm; }
+.front .step > .frame, .front .step > .url, .front .step > .shot { grid-column: 2; grid-row: 1 / span 3; }
+.front .step > .url { justify-self: start; }
 </style></head>
 <body><div class="page front">
 <h1>Textdisplay – Quick guide</h1>

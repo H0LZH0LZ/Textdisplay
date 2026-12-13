@@ -630,7 +630,7 @@
     const items = () => [...list.children];
     function mark(i) {
       act = (i + keys.length) % keys.length;
-      items().forEach((li, j) => li.classList.toggle('act', j === act));
+      items().forEach((li, j) => li.classList.toggle('hi', j === act));
       list.setAttribute('aria-activedescendant', items()[act].id);
     }
     function open(o) {

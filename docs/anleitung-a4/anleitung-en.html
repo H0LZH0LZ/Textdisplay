@@ -143,7 +143,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
     <h3><span>2</span>Connect</h3>
     <div class="frame">
       <div class="t">Settings › Wi-Fi</div>
-      <div class="wifi"><span>Home network</span></div>
+      <div class="wifi"><span>My Wi-Fi</span></div>
       <div class="wifi sel"><span>Textdisplay</span></div>
     </div>
     <p>No password needed. Ignore the “no internet” notice.</p>
@@ -156,8 +156,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   <div class="step">
     <h3><span>4</span>Change text</h3>
     <img class="shot" src="ui_text_en.png" alt="Text field of the settings page">
-    <p>Type the text, then tap <b>Save</b> below.</p>
-    <img class="shot" src="ui_btn_en.png" alt="Save button">
+    <p>Type the text – done. The display shows it right away, it is saved automatically.</p>
   </div>
 </div>
 
@@ -182,7 +181,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   </div>
 </div>
 
-<p class="more">All settings, home network, password and more help: <b>see back</b></p>
+<p class="more">All settings, Wi-Fi, password and more help: <b>see back</b></p>
 
 <div class="foot"><span>Wi-Fi: <b>Textdisplay</b></span><span>Password: none (default)</span><span>Address: <b>192.168.4.1</b></span></div>
 </div>
@@ -208,27 +207,27 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 <div class="section">
   <h2>All settings on the page</h2>
   <div class="cols"><table class="set"><tr><td class="k">Rows</td><td>1 or 2, same size</td><td class="d">1</td></tr><tr><td class="k">Characters</td><td>per row, 3 to 6 (S3: 8)</td><td class="d">4</td></tr><tr><td class="k">Lit color</td><td>lit segments</td><td class="d">red</td></tr><tr><td class="k">Unlit</td><td>brightness, 0 = off</td><td class="d">6 %</td></tr><tr><td class="k">Background</td><td>free area</td><td class="d">black</td></tr><tr><td class="k">Char. width</td><td>narrow to wide</td><td class="d">66</td></tr><tr><td class="k">Stroke width</td><td>thin to bold</td><td class="d">9</td></tr></table><table class="set"><tr><td class="k">Slant</td><td>0 = upright</td><td class="d">8</td></tr><tr><td class="k">Brightness</td><td>backlight</td><td class="d">80 %</td></tr><tr><td class="k">Speed</td><td>characters per second</td><td class="d">3</td></tr><tr><td class="k">Gap</td><td>blanks before restart</td><td class="d">3</td></tr><tr><td class="k">Crossfade</td><td>smooth steps, 0 = off</td><td class="d">150 ms</td></tr><tr><td class="k">Rotate</td><td>display by 180°</td><td class="d">on</td></tr><tr><td class="k">Clock</td><td>instead of text, 2 rows: date</td><td class="d">off</td></tr></table></div>
-  <p class="note">With 2 rows, each row has its own text field (Row 1, Row 2). Default values on the right. Changes show immediately and are kept after <b>Save</b>.
+  <p class="note">With 2 rows, each row has its own text field (Row 1, Row 2). Default values on the right. Changes show immediately and are saved automatically.
     <b>Restore default settings</b> resets all values; text and Wi-Fi are kept.</p>
 </div>
 
 <div class="section">
   <h2>Time instead of text</h2>
-  <p style="margin:0">Tick <b>Show the time instead of text</b> and save. Without internet the time is taken
-    from the phone when the page opens and keeps running; with a home network the display gets it from the internet.</p>
+  <p style="margin:0">Tick <b>Show the time instead of text</b>. Without internet the time is taken
+    from the phone when the page opens and keeps running; with a Wi-Fi network entered the display gets it from the internet.</p>
 </div>
 
 <div class="cols section">
   <div>
-    <h2>Home network (optional)</h2>
+    <h2>Connect to Wi-Fi (optional)</h2>
     <ol>
       <li>Open the settings page (front).</li>
-      <li>Under <b>Wi-Fi</b> enter name and password of your home network.</li>
+      <li>Under <b>Wi-Fi</b> enter Wi-Fi name and Wi-Fi password.</li>
       <li>Tap <b>Save Wi-Fi &amp; restart</b>.</li>
-      <li>Phone back to home Wi-Fi, open <span class="mono">textdisplay.local</span>.</li>
+      <li>Phone back to that Wi-Fi, open <span class="mono">textdisplay.local</span>.</li>
     </ol>
     <p class="note">If the address does not work (common on Android): press BOOT twice, the display
-      shows the home network IP. The own hotspot stays available as well.</p>
+      shows name and IP of the Wi-Fi. The own hotspot stays available as well.</p>
   </div>
   <div>
     <h2>Hotspot password</h2>
@@ -263,6 +262,6 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   </table>
 </div>
 
-<div class="foot"><span>Textdisplay · back</span><span>Home network: <b>textdisplay.local</b></span><span>Hotspot: <b>192.168.4.1</b></span></div>
+<div class="foot"><span>Textdisplay · back</span><span>Wi-Fi: <b>textdisplay.local</b></span><span>Hotspot: <b>192.168.4.1</b></span></div>
 </div>
 </body></html>

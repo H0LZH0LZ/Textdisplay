@@ -388,7 +388,7 @@
     let s = L('WLAN ', 'WIFI ') + cfg.apSsid;
     if (cfg.apPass) s += ' PW ' + cfg.apPass;
     s += ' IP ' + AP_IP;
-    if (cfg.ssid && timeSource === 'ntp') s += L(' HEIMNETZ IP ', ' HOME IP ') + STA_IP;
+    if (cfg.ssid && timeSource === 'ntp') s += ' ' + cfg.ssid + ' IP ' + STA_IP;
     return s;
   }
   function showOverlay(text, ms) { overlayText = toDisplayText(text); overlayUntil = millis() + ms; scrollPos = 0; }
@@ -453,7 +453,7 @@
   }
 
   // ------------------------------------------------------------ Start / Neustart
-  // initial: Seite wurde geöffnet, das Gerät läuft schon eine Weile (Uhrzeit mit Heimnetz also schon da)
+  // initial: Seite wurde geöffnet, das Gerät läuft schon eine Weile (Uhrzeit mit WLAN also schon da)
   function boot(initial) {
     const b = BOARDS[boardKey];
     LCD_W = b.w; LCD_H = b.h;
@@ -465,7 +465,7 @@
     Object.assign(btn, { down: false, clicks: 0, longFired: false });
     bootAt = performance.now();
     timeValid = false; timeSource = 'none'; timeOffset = 0;
-    ntpAt = cfg.ssid ? (initial ? 1 : millis() + 2500) : 0;   // mit Heimnetz: Uhrzeit aus dem Internet
+    ntpAt = cfg.ssid ? (initial ? 1 : millis() + 2500) : 0;   // mit WLAN: Uhrzeit aus dem Internet
     applyConfig(true);
   }
   function restart(delay) {
@@ -529,7 +529,7 @@
     clampConfig();
     const geo = Object.keys(o).some(k => o[k] !== cfg[k]);
     applyConfig(geo);
-    if (!a.has('live')) { saveConfig(); log(T('Einstellungen gespeichert', 'Settings saved')); }
+    if (!a.has('live')) saveConfig();   // Meldung zeigt die Einstellungsseite selbst
     return reply(200, 'OK');
   }
   function postDefaults() {

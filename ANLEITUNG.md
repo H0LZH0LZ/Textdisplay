@@ -24,8 +24,8 @@ Falls nicht: im Browser (Safari, Chrome …) diese Adresse eingeben:
 > **http://192.168.4.1**
 
 ## 4. Text ändern
-1. Ganz oben in das Feld **„Angezeigter Text“** den neuen Text tippen.
-2. Auf **Speichern** tippen. Es erscheint „Gespeichert ✓“.
+Ganz oben in das Feld **„Angezeigter Text“** den neuen Text tippen. Das Display zeigt ihn sofort,
+kurz danach wird er automatisch gespeichert (unten erscheint „Gespeichert ✓“).
 
 Fertig! Der Text bleibt gespeichert, auch wenn das Display ausgesteckt wird.
 
@@ -33,7 +33,7 @@ Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 
 ## Uhrzeit anzeigen (statt Text)
 1. Auf der Einstellungsseite im Abschnitt **Uhrzeit** den Haken bei
-   **„Uhrzeit statt Text anzeigen“** setzen und **Speichern** tippen.
+   **„Uhrzeit statt Text anzeigen“** setzen.
 2. Das Display zeigt jetzt Stunden und Minuten mittig (z. B. 08:05), der Doppelpunkt blinkt im Sekundentakt. Ist **2 Zeilen**
    eingestellt, steht darunter das Datum (Tag.Monat.), ebenfalls mittig. Mit
    6 oder mehr Zeichen je Zeile kommen Sekunden und Jahr dazu (z. B. 08:05:30 und 13.12.26, bei 8
@@ -47,15 +47,15 @@ Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
   automatisch vom Handy. Mit **„Uhrzeit vom Handy übernehmen“** geht das jederzeit noch einmal.
   Danach läuft die Uhr im Display selbst weiter. Nach dem Ausstecken ist sie wieder weg und muss
   neu übernommen werden (einfach die Einstellungsseite öffnen).
-- **Mit Internet:** Ist im Abschnitt **WLAN** ein Heimnetz eingetragen, holt sich das Display die
+- **Mit Internet:** Ist im Abschnitt **WLAN** ein vorhandenes WLAN (z. B. zu Hause) eingetragen, holt sich das Display die
   Uhrzeit selbst aus dem Internet, auch nach dem Ausstecken.
 
 Die Uhr zeigt deutsche Zeit und stellt Sommer- und Winterzeit selbst um. Zurück zum Text:
-Haken entfernen und **Speichern** tippen.
+Haken entfernen oder einfach einen neuen Text eintippen.
 
 ## Was sonst noch geht
 Weiter unten auf der Seite kannst du Folgendes einstellen. Jede Änderung
-siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
+siehst du sofort auf dem Display, gespeichert wird automatisch.
 
 - **Farben:** Leuchtfarbe und Hintergrund
 - **Unbeleuchtete Segmente:** Sie haben immer die Leuchtfarbe, nur sehr dunkel. Einstellbar ist
@@ -68,7 +68,7 @@ siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
 - **Lauftext:** Geschwindigkeit, Anzahl der Leerstellen, bevor der Text von vorn beginnt, und
   Überblendung zwischen den Schritten (0 = aus)
 
-Mit **Standardeinstellungen wiederherstellen** (unter „Speichern“) stellst du alle diese
+Mit **Standardeinstellungen wiederherstellen** (ganz unten) stellst du alle diese
 Einstellungen wieder auf den Auslieferungszustand. Text und WLAN bleiben dabei erhalten.
 
 ## WLAN-Passwort (optional)

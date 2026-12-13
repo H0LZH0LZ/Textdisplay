@@ -53,8 +53,11 @@ button.sec{background:var(--card2);color:var(--fg);border-color:var(--line)}butt
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk label{margin:0;font-size:16px;color:var(--fg)}
 small{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--mute)}
 #msg,#wmsg{margin-top:8px;color:var(--ok);font-weight:400}#msg:empty,#wmsg:empty{display:none}#msg.err,#wmsg.err{color:var(--err)}
+/* Meldung zum automatischen Speichern: kurz unten eingeblendet */
+#msg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;max-width:calc(100% - 32px);margin:0;padding:8px 14px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:var(--rad);box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:15px;pointer-events:none;transition:opacity .3s}
+#msg.gone{opacity:0}
 .tinfo{margin:12px 0 0}.tinfo b{font-variant-numeric:lining-nums tabular-nums}
-.act{margin-top:24px}.act button{margin-top:12px}.act button:first-child{margin-top:0}#info{margin-top:16px}
+.act{margin-top:24px}.act button{margin-top:0}#info{margin-top:16px}
 footer{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 24px}
 #prog{position:fixed;top:0;left:0;right:0;z-index:50;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;pointer-events:none}
 #menuBtn{width:44px;min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--fg);font-size:22px;font-weight:400;flex:none}
@@ -121,7 +124,7 @@ Zwei Zeilen stellst du unten bei <b>Aussehen → Zeilen</b> ein.</small>
 <div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" data-i="clockon">Uhrzeit statt Text anzeigen</label></div>
 <p id="tinfo" class="tinfo"></p>
 <button type="button" class="sec" id="tsync" data-i="tsync">Uhrzeit vom Handy übernehmen</button>
-<small data-i="h_time">Mit eingetragenem Heimnetz (unten) holt sich das Display die Uhrzeit automatisch aus dem Internet.
+<small data-i="h_time">Mit eingetragenem WLAN (unten) holt sich das Display die Uhrzeit automatisch aus dem Internet.
 Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach selbst weiter.</small>
 </section>
 
@@ -162,17 +165,16 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 
 <h2 id="s_wifi" data-i="wifi">WLAN</h2>
 <form id="w" class="card">
-<small data-i="h_wifi">Optional: Heimnetz, mit dem sich das Display zusätzlich verbindet. Danach ist es unter <b>http://textdisplay.local</b> erreichbar.</small>
-<label data-i="ssid">Heimnetz SSID</label><input type="text" name="ssid" id="ssid">
-<label data-i="pass">Heimnetz Passwort</label><input type="password" name="pass" placeholder="(unverändert)" data-p="unch">
-<label data-i="apssid">Eigener Hotspot: Name</label><input type="text" name="apssid" id="apssid">
+<small data-i="h_wifi">Optional: ein vorhandenes WLAN (z. B. zu Hause), mit dem sich das Display zusätzlich verbindet. Danach ist es unter <b>http://textdisplay.local</b> erreichbar.</small>
+<label data-i="ssid">WLAN-Name (SSID)</label><input type="text" name="ssid" id="ssid">
+<label data-i="pass">WLAN-Passwort</label><input type="password" name="pass" placeholder="(unverändert)" data-p="unch">
+<label data-i="apssid">Hotspot-Name</label><input type="text" name="apssid" id="apssid">
 <div class="chk"><input type="checkbox" id="apopen" name="apopen" value="1"><label for="apopen" data-i="apopen">Hotspot ohne Passwort (offen)</label></div>
-<div id="appw"><label data-i="appass">Eigener Hotspot: Passwort (min. 8 Zeichen)</label><input type="password" name="appass" placeholder="(unverändert)" data-p="unch"></div>
+<div id="appw"><label data-i="appass">Hotspot-Passwort (min. 8 Zeichen)</label><input type="password" name="appass" placeholder="(unverändert)" data-p="unch"></div>
 <button type="submit" class="sec" data-i="wsave">WLAN speichern &amp; neu starten</button>
 <div id="wmsg"></div>
 </form>
 <div class="act">
-<button type="submit" form="f" data-i="save">Speichern</button>
 <div id="msg"></div>
 <button type="button" class="sec" id="defaults" data-i="defaults">Standardeinstellungen wiederherstellen</button>
 <small data-i="h_defaults">Setzt Farben, Schrift, Helligkeit, Lauftext und Drehung zurück. Text und WLAN bleiben erhalten.</small>
@@ -185,17 +187,17 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 const EN={txt:'Text',secs:'Sections',help:'Help',manual:'Manual (PDF) ↗',ex:'e.g. Hello world',unch:'(unchanged)',row2:'Row 2',
 h_text:'Texts that are too long scroll automatically, with two rows each row on its own. Two rows are set below under <b>Look → Rows</b>.',
 clock:'Clock',clockon:'Show the time instead of text',tsync:'Take the time from your phone',
-h_time:'With a home network entered (below) the display gets the time from the internet automatically. Otherwise it is taken from your phone when this page is opened and then keeps running on its own.',
+h_time:'With a Wi-Fi network entered (below) the display gets the time from the internet automatically. Otherwise it is taken from your phone when this page is opened and then keeps running on its own.',
 look:'Look',on:'Segment color',bg:'Background',ghost:'Brightness of unlit segments (%, 0 = off)',
 rows:'Rows (with the clock: the date below)',r1:'1 row',r2:'2 rows',chars:'Characters per row (font size)',
 h_chars:'With the clock: from 6 characters with seconds and year (MM/DD/YY), at 8 with a four-digit year and AM/PM.',
 width:'Character width (% of height)',thick:'Stroke thickness (% of height)',slant:'Slant (%)',bright:'Brightness (%)',
 scroll:'Scrolling text',speed:'Speed (characters per second)',gap:'Blanks before restarting',fade:'Cross-fade per step (ms, 0 = off)',
-flip:'Rotate the display by 180°',save:'Save',defaults:'Restore default settings',
+flip:'Rotate the display by 180°',defaults:'Restore default settings',
 h_defaults:'Resets colors, font, brightness, scrolling and rotation. Text and Wi-Fi are kept.',
-wifi:'Wi-Fi',h_wifi:'Optional: home network the display also connects to. It is then reachable at <b>http://textdisplay.local</b>.',
-ssid:'Home network SSID',pass:'Home network password',apssid:'Own hotspot: name',apopen:'Hotspot without password (open)',
-appass:'Own hotspot: password (min. 8 characters)',wsave:'Save Wi-Fi &amp; restart'};
+wifi:'Wi-Fi',h_wifi:'Optional: an existing Wi-Fi network (e.g. at home) the display also connects to. It is then reachable at <b>http://textdisplay.local</b>.',
+ssid:'Wi-Fi name (SSID)',pass:'Wi-Fi password',apssid:'Hotspot name',apopen:'Hotspot without password (open)',
+appass:'Hotspot password (min. 8 characters)',wsave:'Save Wi-Fi &amp; restart'};
 const ERR={pw_short:['Hotspot-Passwort muss mindestens 8 Zeichen haben.','The hotspot password must have at least 8 characters.'],
 pw_missing:['Bitte ein Hotspot-Passwort eingeben oder „ohne Passwort“ anhaken.','Please enter a hotspot password or tick “without password”.'],
 time:['Ungültige Zeit','Invalid time']};
@@ -274,26 +276,38 @@ function rowsVis(){const two=f.rows.value==='2';document.getElementById('row2').
 let timer=null;
 function pwVis(){document.getElementById('appw').style.display=w.apopen.checked?'none':''}
 w.apopen.addEventListener('change',pwVis);
+// Meldung unten, verschwindet nach ein paar Sekunden
+let msgT=null;
+function note(ok,t){const m=$('msg');msgCls('msg',ok);m.textContent=t;m.classList.remove('gone');clearTimeout(msgT);
+ msgT=setTimeout(()=>{m.classList.add('gone');msgT=setTimeout(()=>{m.textContent=''},300)},ok?2000:5000)}
+// Aenderungen: sofort auf dem Display (live), kurz danach automatisch dauerhaft gespeichert.
+// Geschickt werden nur geaenderte Felder: so bleibt z. B. eine Drehung per BOOT-Taste erhalten.
+const dirty=new Set();
 async function send(live){
- const d=new URLSearchParams(new FormData(f));
- d.set('flip',f.flip.checked?1:0);d.set('clock',f.clock.checked?1:0);
+ const d=new URLSearchParams(),all=new FormData(f);
+ dirty.forEach(k=>{if(k==='flip'||k==='clock')d.set(k,f[k].checked?1:0);else if(all.has(k))d.set(k,all.get(k))});
+ dirty.clear();
  if(live)d.set('live',1);
  const r=await fetch('/api/config',{method:'POST',body:d}).catch(()=>({ok:false}));   // Geraet nicht erreichbar
- if(!live)msgCls('msg',r.ok),document.getElementById('msg').textContent=r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving');
+ if(!live)note(r.ok,r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving'));
 }
+let saveT=null;
+function saveSoon(ms){clearTimeout(saveT);saveT=setTimeout(()=>{clearTimeout(timer);send(false)},ms)}
 f.addEventListener('input',e=>{
  // neuer Text im Uhrzeit-Modus: auf Text umschalten
- if((e.target===f.text||e.target===f.text2)&&f.clock.checked)f.clock.checked=false;
- upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250)});
-f.addEventListener('submit',e=>{e.preventDefault();send(false)});
+ if((e.target===f.text||e.target===f.text2)&&f.clock.checked){f.clock.checked=false;dirty.add('clock')}
+ if(e.target.name)dirty.add(e.target.name);
+ upd();rowsVis();clearTimeout(timer);timer=setTimeout(()=>send(true),250);saveSoon(1500)});
+f.addEventListener('submit',e=>{e.preventDefault();saveSoon(0)});
 w.addEventListener('submit',async e=>{e.preventDefault();
  const r=await fetch('/api/wifi',{method:'POST',body:new URLSearchParams(new FormData(w))});
  msgCls('wmsg',r.ok);document.getElementById('wmsg').textContent=r.ok?T('Gespeichert – Display startet neu …','Saved – the display restarts …'):T('Fehler: ','Error: ')+errText(await r.text());});
 function errText(c){const m=ERR[c.trim()];return m?T(m[0],m[1]):c}
 document.getElementById('defaults').addEventListener('click',async()=>{
  if(!confirm(T('Alle Darstellungs-Einstellungen auf Standard zurücksetzen?','Reset all display settings to defaults?')))return;
+ clearTimeout(saveT);clearTimeout(timer);dirty.clear();   // ausstehendes Speichern wuerde den Standard ueberschreiben
  const r=await fetch('/api/defaults',{method:'POST'});
- msgCls('msg',r.ok);document.getElementById('msg').textContent=r.ok?T('Standardeinstellungen wiederhergestellt ✓','Default settings restored ✓'):T('Fehler beim Zurücksetzen','Error while resetting');
+ note(r.ok,r.ok?T('Standardeinstellungen wiederhergestellt ✓','Default settings restored ✓'):T('Fehler beim Zurücksetzen','Error while resetting'));
  load();});
 // Uhrzeit: Anzeige der Display-Zeit und Uebernahme vom Handy
 let dev=null,devAt=0,src='none',synced=false;
@@ -325,19 +339,20 @@ function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  upd();});}
 let cfgc=null;
 function info(){const c=cfgc;if(!c)return;
- document.getElementById('info').textContent=c.board+' · Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?T(' · Heimnetz-IP: ',' · Home network IP: ')+c.staip:'');}
-// Vorschau: Bild des Displays vom Geraet (/api/screen: Breite, Hoehe, dann Paare Anzahl/Farbe RGB565)
+ document.getElementById('info').textContent=c.board+' · Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?T(' · WLAN-IP: ',' · Wi-Fi IP: ')+c.staip:'');}
+// Vorschau: Bild des Displays vom Geraet (/api/screen: Breite, Hoehe, Drehung, dann Paare Anzahl/Farbe RGB565)
 const lcd=$('lcd'),lx=lcd.getContext('2d'),pcb=$('display');
 if(window.ResizeObserver)new ResizeObserver(()=>doc.style.setProperty('--stick',pcb.offsetHeight+'px')).observe(pcb);
 function scr(){if(document.hidden){setTimeout(scr,1000);return}
  fetch('/api/screen').then(r=>{if(r.status===404)throw 0;if(!r.ok)throw 1;return r.arrayBuffer()}).then(b=>{
-  const v=new DataView(b),W=v.getUint16(0,true),H=v.getUint16(2,true);if(lcd.width!==W||lcd.height!==H){lcd.width=W;lcd.height=H}
+  const v=new DataView(b),W=v.getUint16(0,true),H=v.getUint16(2,true),fl=!!(v.getUint16(4,true)&1);if(lcd.width!==W||lcd.height!==H){lcd.width=W;lcd.height=H}
   const im=lx.createImageData(W,H),d=im.data;let p=0;
-  for(let o=4;o+3<b.byteLength;o+=4){let n=v.getUint16(o,true);const c=v.getUint16(o+2,false),
+  for(let o=6;o+3<b.byteLength;o+=4){let n=v.getUint16(o,true);const c=v.getUint16(o+2,false),
    r=(c>>8&248)|(c>>13),g=(c>>3&252)|(c>>9&3),bl=(c<<3&248)|(c>>2&7);
    for(;n>0&&p<W*H;n--,p++){d[p*4]=r;d[p*4+1]=g;d[p*4+2]=bl;d[p*4+3]=255}}
   lx.putImageData(im,0,0);
-  lcd.style.transform=cfgc&&f.flip.checked!==cfgc.flip0?'rotate(180deg)':'';lcd.style.filter='brightness('+f.bright.value/100+')';
+  if(!dirty.has('flip'))f.flip.checked=fl;   // Drehung per BOOT-Taste uebernehmen
+  lcd.style.transform=cfgc&&fl!==cfgc.flip0?'rotate(180deg)':'';lcd.style.filter='brightness('+f.bright.value/100+')';
   setTimeout(scr,150)}).catch(e=>{if(e!==0)setTimeout(scr,2000)})}
 setLang(lang,true);
 load();spy();scr();

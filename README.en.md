@@ -21,7 +21,7 @@ four-digit year). With the language set to English it uses the 12-hour format wi
 date as month/day/year (e.g. 08:05:30 PM and 12/13/2026). AM/PM is shown from 8 characters per row
 (T-Display-S3); with fewer there is no room for it. With German it
 uses the 24-hour format (20:05, 13.12.26). The time comes from the internet via
-**NTP** as soon as a home network is entered. Without internet it is **taken from your phone or
+**NTP** as soon as a Wi-Fi network is entered. Without internet it is **taken from your phone or
 browser** with one click and then keeps running in the display (time zone Germany, daylight saving
 time automatic).
 
@@ -46,9 +46,9 @@ time automatic).
    otherwise open **http://192.168.4.1** in the browser.
 3. There you can set the text, colors, character size, width, stroke thickness, slant, brightness,
    scroll speed, gap, cross-fade and rotation. In the *Clock* section you can switch on
-   the clock and take the time from your phone. Sliders take effect immediately, **Save**
-   stores the settings permanently.
-4. Optionally a home network can be entered in the *Wi-Fi* section. The display is then also
+   the clock and take the time from your phone. Changes take effect immediately and are
+   saved automatically.
+4. Optionally an existing Wi-Fi network (e.g. at home) can be entered in the *Wi-Fi* section. The display is then also
    reachable at **http://textdisplay.local** (or its IP address).
 
 The settings page is available in German and English (menu **☰** at the top left: language, light/dark appearance and the sections, which collapse one by one or all at once); until you choose, it follows the language of your phone. At the top a live preview of the display stays in place while scrolling. Under **Help** in the menu the quick guide can be downloaded as a PDF; it is part of the firmware, so this also works without internet (when built with the Arduino IDE the link points to the project page).
@@ -92,7 +92,7 @@ An unknown command or an invalid value gives an error message, the text stays un
 | `/clock <0\|1>` | show the time instead of the text (with leading zero, e.g. `09:05`; from 6 characters with seconds) | 0 / 1 | `0` |
 | `/time` | show the time and its source (internet, manual, not set) | | |
 | `/time <HH:MM[:SS]>` | set the time by hand, e.g. `/time 14:30` | | |
-| `/wifi <SSID> [password]` | connect to a home network, then restart; `/wifi` alone removes the home network | | – |
+| `/wifi <SSID> [password]` | connect to an existing Wi-Fi network, then restart; `/wifi` alone removes it | | – |
 | `/hotspot <SSID> [password]` | set up the own hotspot, then restart; open without a password | password min. 8 characters | `Textdisplay`, open |
 | `/lang <de\|en>` | language of the console and of messages on the display (e.g. Wi-Fi info); the settings page switches it along with its language | de / en | the language of the settings page when it is first opened, German until then |
 | `/info` | show the current settings and network | | |

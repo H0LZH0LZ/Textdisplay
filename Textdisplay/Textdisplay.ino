@@ -52,7 +52,7 @@ struct Config {
   int fade = 150;              // Lauftext: Ueberblendung je Schritt in ms (0 = aus)
   bool flip = true;            // Anzeige um 180 Grad gedreht
   bool clock = false;          // Uhrzeit statt Text anzeigen
-  String ssid, pass;           // Heimnetz (optional)
+  String ssid, pass;           // vorhandenes WLAN (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
   String lang;                 // Sprache fuer Display-Meldungen und Konsole: "de", "en" oder leer (noch nicht gewaehlt = Deutsch)
 };
@@ -425,7 +425,7 @@ static String networkInfo() {
   String s = String(L("WLAN ", "WIFI ")) + cfg.apSsid;
   if (cfg.apPass.length()) s += " PW " + cfg.apPass;
   s += " IP " + WiFi.softAPIP().toString();
-  if (WiFi.status() == WL_CONNECTED) s += String(L(" HEIMNETZ IP ", " HOME IP ")) + WiFi.localIP().toString();
+  if (WiFi.status() == WL_CONNECTED) s += " " + cfg.ssid + " IP " + WiFi.localIP().toString();   // verbundenes WLAN: Name und Adresse
   return s;
 }
 
@@ -463,19 +463,20 @@ static void sendManual(bool en) {
 #endif
 }
 
-// Bild des Displays fuer die Vorschau der Einstellungsseite: Breite, Hoehe (je uint16),
+// Bild des Displays fuer die Vorschau der Einstellungsseite: Breite, Hoehe, Merker (je uint16;
+// Bit 0: Anzeige gedreht, z. B. per BOOT-Taste),
 // dann Laeufe gleicher Pixel als Paare Anzahl (uint16) / Farbe (RGB565 wie im Bildspeicher, High-Byte zuerst)
 static void handleScreen() {
   const int N = LCD_W * LCD_H;
   size_t runs = 0;
   for (int i = 0; i < N; runs++) { int k = 1; while (i + k < N && fb[i + k] == fb[i] && k < 65535) k++; i += k; }
   server.sendHeader("Cache-Control", "no-store");
-  server.setContentLength(4 + 4 * runs);
+  server.setContentLength(6 + 4 * runs);
   server.send(200, "application/octet-stream", "");
   uint8_t buf[1024];
-  uint16_t hd[2] = {LCD_W, LCD_H};
-  memcpy(buf, hd, 4);
-  size_t n = 4;
+  uint16_t hd[3] = {LCD_W, LCD_H, (uint16_t)(cfg.flip ? 1 : 0)};
+  memcpy(buf, hd, 6);
+  size_t n = 6;
   for (int i = 0; i < N;) {
     int k = 1;
     while (i + k < N && fb[i + k] == fb[i] && k < 65535) k++;
@@ -629,7 +630,7 @@ static void setupNetwork() {
   else WiFi.softAP(cfg.apSsid.c_str());
   if (cfg.ssid.length()) WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str());
 
-  // Zeitzone immer setzen; NTP nur sinnvoll, wenn ein Heimnetz (mit Internet) eingetragen ist.
+  // Zeitzone immer setzen; NTP nur sinnvoll, wenn ein WLAN (mit Internet) eingetragen ist.
   setenv("TZ", TIMEZONE, 1);
   tzset();
   if (cfg.ssid.length()) {
@@ -688,7 +689,7 @@ static void printHelp() {
     "  /flip <0|1>           rotate the display by 180 degrees\n"
     "  /clock <0|1>          show the time instead of the text\n"
     "  /time [HH:MM[:SS]]    show the time or set it by hand\n"
-    "  /wifi <SSID> [pass]   connect to a home network (without SSID: disconnect)\n"
+    "  /wifi <SSID> [pass]   connect to a Wi-Fi network (without SSID: disconnect)\n"
     "  /hotspot <SSID> [PW]  set up the own hotspot (without PW = open, else min. 8 characters)\n"
     "  /lang <de|en>         language of console and display messages (Sprache)\n"
     "  /info                 show settings and network\n"
@@ -716,7 +717,7 @@ static void printHelp() {
     "  /flip <0|1>           Anzeige um 180 Grad drehen\n"
     "  /clock <0|1>          Uhrzeit statt Text anzeigen\n"
     "  /time [HH:MM[:SS]]    Uhrzeit anzeigen bzw. von Hand stellen\n"
-    "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
+    "  /wifi <SSID> [Passw]  mit WLAN verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
     "  /lang <de|en>         Sprache von Konsole und Display-Meldungen (language)\n"
     "  /info                 Einstellungen und Netzwerk anzeigen\n"
@@ -749,7 +750,7 @@ static void printInfo() {
   Serial.printf(L("Hotspot: %s (Passwort: %s) -> http://%s/\n", "Hotspot: %s (password: %s) -> http://%s/\n"), cfg.apSsid.c_str(),
                 cfg.apPass.length() ? cfg.apPass.c_str() : L("(offen)", "(open)"), WiFi.softAPIP().toString().c_str());
   if (cfg.ssid.length())
-    Serial.printf(L("Heimnetz: %s, %s\n", "Home network: %s, %s\n"), cfg.ssid.c_str(),
+    Serial.printf(L("WLAN: %s, %s\n", "Wi-Fi: %s, %s\n"), cfg.ssid.c_str(),
                   WiFi.status() == WL_CONNECTED ? ("http://" + WiFi.localIP().toString() + L("/ bzw. http://", "/ or http://") + HOSTNAME ".local/").c_str()
                                                 : L("nicht verbunden", "not connected"));
   Serial.printf(L("Sprache: %s (/lang de|en)\n", "Language: %s (/lang de|en)\n"), langEn() ? "English" : "Deutsch");
@@ -843,10 +844,10 @@ static void handleCommand(String line) {
     delay(300);
     ESP.restart();
   }
-  else if (cmd == "wifi" && none) {          // "/wifi" allein: Heimnetz trennen
+  else if (cmd == "wifi" && none) {          // "/wifi" allein: WLAN trennen
     cfg.ssid = ""; cfg.pass = "";
     saveConfig();
-    Serial.println(L("Heimnetz entfernt, starte neu ...", "Home network removed, restarting ..."));
+    Serial.println(L("WLAN entfernt, starte neu ...", "Wi-Fi removed, restarting ..."));
     delay(300);
     ESP.restart();
   }

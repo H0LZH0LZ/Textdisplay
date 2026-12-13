@@ -18,7 +18,7 @@ T-Display-S3 schafft bis zu 8 Zeichen je Zeile, das kleine Display bis zu 6.
 Statt des Textes kann das Display auch die **Uhrzeit** (Stunden:Minuten mit führender Null, z. B. 08:05, blinkender Doppelpunkt; zweizeilig darunter das Datum;
 beides mittig; ab 6 Zeichen je Zeile mit Sekunden und Jahr, bei 8 mit vierstelligem Jahr)
 anzeigen. Ist die Sprache auf Englisch gestellt, gilt das englische Format: 12 Stunden und das Datum
-als Monat/Tag/Jahr (z. B. 08:05 und 12/13/26), ab 8 Zeichen (T-Display-S3) mit AM/PM. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein Heimnetz eingetragen
+als Monat/Tag/Jahr (z. B. 08:05 und 12/13/26), ab 8 Zeichen (T-Display-S3) mit AM/PM. Die Uhrzeit kommt automatisch per **NTP** aus dem Internet, sobald ein WLAN eingetragen
 ist. Ohne Internet wird sie mit einem Klick **vom Handy bzw. Browser übernommen** und läuft dann im
 Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
 
@@ -43,9 +43,9 @@ Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
    sonst im Browser **http://192.168.4.1** aufrufen.
 3. Dort lassen sich Text, Farben, Zeichengröße, Breite, Strichstärke, Schrägstellung, Helligkeit,
    Lauftext-Tempo, Abstand, Überblendung und Drehung einstellen. Im Abschnitt *Uhrzeit* lässt sich die
-   Uhr einschalten und die Uhrzeit vom Handy übernehmen. Schieberegler wirken sofort, **Speichern**
-   übernimmt die Einstellungen dauerhaft.
-4. Optional kann im Abschnitt *WLAN* ein Heimnetz eingetragen werden. Das Display ist dann
+   Uhr einschalten und die Uhrzeit vom Handy übernehmen. Änderungen wirken sofort und werden
+   automatisch gespeichert.
+4. Optional kann im Abschnitt *WLAN* ein vorhandenes WLAN (z. B. zu Hause) eingetragen werden. Das Display ist dann
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
 
 Die Einstellungsseite gibt es auf Deutsch und Englisch (Menü **☰** oben links: Sprache, Darstellung hell/dunkel und die Abschnitte, die sich einzeln oder alle zusammen einklappen lassen); bis zur Auswahl folgt sie der Sprache des Handys. Oben steht eine Live-Vorschau des Displays, die beim Scrollen stehen bleibt. Im Menü unter **Hilfe** lässt sich die Kurzanleitung als PDF herunterladen; sie ist in der Firmware enthalten und klappt daher auch ohne Internet (beim Bauen mit der Arduino IDE verweist der Link auf die Projektseite).
@@ -89,7 +89,7 @@ unverändert. `/help` zeigt alle Befehle.
 | `/clock <0\|1>` | Uhrzeit statt Text anzeigen (mit führender Null, z. B. `09:05`; ab 6 Zeichen mit Sekunden) | 0 / 1 | `0` |
 | `/time` | Uhrzeit und ihre Quelle anzeigen (Internet, manuell, nicht gestellt) | | |
 | `/time <HH:MM[:SS]>` | Uhrzeit von Hand stellen, z. B. `/time 14:30` | | |
-| `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
+| `/wifi <SSID> [Passwort]` | mit vorhandenem WLAN verbinden, danach Neustart; `/wifi` allein entfernt es | | – |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |
 | `/lang <de\|en>` | Sprache der Konsole und der Meldungen auf dem Display (z. B. WLAN-Info); die Einstellungsseite stellt sie beim Umschalten der Sprache mit um | de / en | beim ersten Öffnen der Einstellungsseite deren Sprache, bis dahin Deutsch |
 | `/info` | aktuelle Einstellungen und Netzwerk anzeigen | | |

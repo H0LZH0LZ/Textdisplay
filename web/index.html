@@ -466,12 +466,12 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="step"><b class="n">1</b><div>Display mit USB-Strom versorgen (Netzteil, Powerbank oder Computer). Ohne gespeicherten Text zeigt es WLAN-Namen und Adresse.</div></div>
       <div class="step"><b class="n">2</b><div>Am Handy das WLAN <b>Textdisplay</b> wählen. In der Standardeinstellung ist kein Passwort nötig. Meldet das Handy „kein Internet“: trotzdem verbunden bleiben.</div></div>
       <div class="step"><b class="n">3</b><div>Die Einstellungsseite öffnet sich meist von selbst. Sonst im Browser <b class="mono">http://192.168.4.1</b> eingeben.</div></div>
-      <div class="step"><b class="n">4</b><div>Oben den Text eintippen und <b>Speichern</b> antippen. Der Text bleibt auch ohne Strom gespeichert.</div></div>
+      <div class="step"><b class="n">4</b><div>Oben den Text eintippen. Er wird automatisch gespeichert und bleibt auch ohne Strom erhalten.</div></div>
 
       <h3 id="kap2-2">2.2 Einstellungsseite</h3>
-      <p>Schieberegler und Farben wirken sofort auf dem Display, <b>Speichern</b> übernimmt sie dauerhaft.
+      <p>Schieberegler und Farben wirken sofort auf dem Display und werden automatisch gespeichert.
         <b>Standardeinstellungen wiederherstellen</b> setzt die Darstellung zurück, Text und WLAN bleiben erhalten.
-        Ist ein Heimnetz eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.
+        Ist ein vorhandenes WLAN eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.
         Die Seite gibt es auf Deutsch und Englisch: Sprache und Darstellung im Menü <b>☰</b> oben links, bis zur Auswahl folgt sie der Sprache des Handys. Meldungen auf dem Display und die serielle Konsole wechseln mit.</p>
 
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
@@ -480,7 +480,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         Bei <b>2 Zeilen</b> steht darunter das Datum (Tag.Monat.), beide Zeilen gleich groß. Ab <b>6 Zeichen</b> je Zeile kommen Sekunden und das Jahr dazu (<code>08:05:30</code>, <code>13.12.26</code>), bei 8 Zeichen (T-Display-S3) das vierstellige Jahr (<code>13.12.2026</code>).
         Ist die Sprache auf Englisch gestellt, zeigt die Uhr das englische Format: 12 Stunden und das Datum als Monat/Tag/Jahr (<code>08:05</code>, <code>12/13/26</code>), ab 8 Zeichen (T-Display-S3) mit AM/PM.</p>
       <ul>
-        <li><b>Mit Heimnetz:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
+        <li><b>Mit eingetragenem WLAN:</b> Das Display holt die Uhrzeit selbst per NTP aus dem Internet, auch nach einem Neustart.</li>
         <li><b>Ohne Internet:</b> Beim Öffnen der Einstellungsseite wird die Uhrzeit vom Handy übernommen, jederzeit auch mit
           <b>Uhrzeit vom Handy übernehmen</b>. Danach zählt das Display selbst weiter. Nach dem Ausstecken neu übernehmen.</li>
         <li><b>Vom Computer:</b> in der <a href="#kap4-1">seriellen Konsole</a> mit <b>Uhrzeit vom Computer stellen</b>.</li>
@@ -502,12 +502,12 @@ pio run -e t-display-s3 -t upload</code></pre>
       <div class="step"><b class="n">1</b><div>Power the display via USB (charger, power bank or computer). Without a saved text it shows the Wi-Fi name and address.</div></div>
       <div class="step"><b class="n">2</b><div>On your phone, join the Wi-Fi <b>Textdisplay</b>. By default no password is needed. If the phone reports “no internet”, stay connected anyway.</div></div>
       <div class="step"><b class="n">3</b><div>The settings page usually opens by itself. Otherwise enter <b class="mono">http://192.168.4.1</b> in the browser.</div></div>
-      <div class="step"><b class="n">4</b><div>Type the text at the top and tap <b>Save</b>. The text is kept without power.</div></div>
+      <div class="step"><b class="n">4</b><div>Type the text at the top. It is saved automatically and kept without power.</div></div>
 
       <h3 id="kap2-2-en">2.2 Settings page</h3>
-      <p>Sliders and colors take effect immediately, <b>Save</b> stores them permanently.
+      <p>Sliders and colors take effect immediately and are saved automatically.
         <b>Restore default settings</b> resets the appearance; text and Wi-Fi are kept.
-        With a home network configured, the page is also reachable at <b class="mono">http://textdisplay.local</b>.
+        With an existing Wi-Fi network configured, the page is also reachable at <b class="mono">http://textdisplay.local</b>.
         The page is in German or English: language and appearance in the menu <b>☰</b> at the top left, until you choose it follows the language of your phone. Messages on the display and the serial console follow.</p>
 
       <h3 id="kap2-3-en">2.3 Clock</h3>
@@ -517,7 +517,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         With the language set to English the clock uses the 12-hour format and month/day/year (<code>08:05:30 PM</code>, <code>12/13/2026</code>):
         AM/PM is shown from 8 characters per row (T-Display-S3); with fewer there is no room for it. With German it uses 24 hours and day.month.year (<code>20:05:30</code>, <code>13.12.26</code>).</p>
       <ul>
-        <li><b>With a home network:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
+        <li><b>With a Wi-Fi network entered:</b> the display fetches the time via NTP from the internet, also after a restart.</li>
         <li><b>Without internet:</b> opening the settings page takes the time from your phone; the button
           <b>Take the time from your phone</b> does it again at any time. The display then keeps counting. Repeat after unplugging.</li>
         <li><b>From a computer:</b> in the <a href="#kap4-1">serial console</a> with <b>Set time from computer</b>.</li>
@@ -566,7 +566,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <ul>
         <li><b>Hotspot:</b> Name <b>Textdisplay</b>, in der Standardeinstellung ohne Passwort. Zum Festlegen unter <b>WLAN</b> den Haken
           „Hotspot ohne Passwort“ entfernen, ein Passwort mit mindestens 8 Zeichen eingeben und <b>WLAN speichern &amp; neu starten</b>.</li>
-        <li><b>Heimnetz (optional):</b> Name und Passwort eintragen. Das Display bleibt zusätzlich über seinen Hotspot erreichbar
+        <li><b>Vorhandenes WLAN (optional):</b> WLAN-Name und WLAN-Passwort eintragen. Das Display bleibt zusätzlich über seinen Hotspot erreichbar
           und holt sich die Uhrzeit aus dem Internet.</li>
         <li><b>Passwort vergessen:</b> BOOT-Taste 2× drücken (zeigt es an) oder 5 s halten (löscht es).</li>
       </ul>
@@ -602,7 +602,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <ul>
         <li><b>Hotspot:</b> name <b>Textdisplay</b>, open by default. To set a password, untick
           “Hotspot without password (open)” under <b>Wi-Fi</b>, enter at least 8 characters and tap <b>Save Wi-Fi &amp; restart</b>.</li>
-        <li><b>Home network (optional):</b> enter name and password. The display stays reachable via its hotspot as well
+        <li><b>Existing Wi-Fi (optional):</b> enter Wi-Fi name and Wi-Fi password. The display stays reachable via its hotspot as well
           and fetches the time from the internet.</li>
         <li><b>Forgot the password:</b> press BOOT 2× (shows it) or hold it for 5 s (clears it).</li>
       </ul>
@@ -667,7 +667,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         <tr><td><code>/flip &lt;0|1&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Anzeige um 180° drehen</span><span data-l="en">rotate display by 180°</span></td></tr>
         <tr><td><code>/clock &lt;0|1&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Uhrzeit statt Text anzeigen</span><span data-l="en">show time instead of text</span></td></tr>
         <tr><td><code>/time [HH:MM[:SS]]</code></td><td data-th="Wirkung / Effect"><span data-l="de">Uhrzeit anzeigen bzw. von Hand stellen</span><span data-l="en">show the time or set it by hand</span></td></tr>
-        <tr><td><code>/wifi &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">mit Heimnetz verbinden; allein: Heimnetz entfernen</span><span data-l="en">join a home network; alone: remove it</span></td></tr>
+        <tr><td><code>/wifi &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">mit vorhandenem WLAN verbinden; allein: WLAN entfernen</span><span data-l="en">join an existing Wi-Fi network; alone: remove it</span></td></tr>
         <tr><td><code>/hotspot &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">eigenen Hotspot einstellen, ohne PW offen (sonst min. 8 Zeichen)</span><span data-l="en">configure own hotspot, open without PW (else min. 8 characters)</span></td></tr>
         <tr><td><code>/lang &lt;de|en&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Sprache von Konsole und Display-Meldungen (folgt sonst der Einstellungsseite)</span><span data-l="en">language of console and display messages (otherwise follows the settings page)</span></td></tr>
         <tr><td><code>/info</code></td><td data-th="Wirkung / Effect"><span data-l="de">Einstellungen, Board, Uhrzeit und Netzwerk anzeigen</span><span data-l="en">show settings, board, time and network</span></td></tr>

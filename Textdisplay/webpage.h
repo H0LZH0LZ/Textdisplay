@@ -98,6 +98,8 @@ h2.coll:has(#allBtn){padding-right:84px}h2.coll:has(#allBtn:hover)::before{backg
 <label>Darstellung / Appearance<select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
 <a href="#s_text" data-i="txt">Text</a><a href="#s_clock" data-i="clock">Uhrzeit</a><a href="#s_look" data-i="look">Aussehen</a><a href="#s_scroll" data-i="scroll">Lauftext</a><a href="#s_wifi" data-i="wifi">WLAN</a>
+<h3 data-i="help">Hilfe</h3>
+<a id="manual" href="Anleitung-A4.pdf" target="_blank" data-i="manual">Anleitung (PDF) ↗</a>
 </nav>
 <div id="shade"></div>
 <main>
@@ -180,7 +182,7 @@ Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach
 <footer>© Christian Holz</footer>
 <script>
 // Sprache: Deutsch steht im HTML, Englisch kommt aus EN. Gewaehlte Sprache bleibt im Browser.
-const EN={txt:'Text',secs:'Sections',ex:'e.g. Hello world',unch:'(unchanged)',row2:'Row 2',
+const EN={txt:'Text',secs:'Sections',help:'Help',manual:'Manual (PDF) ↗',ex:'e.g. Hello world',unch:'(unchanged)',row2:'Row 2',
 h_text:'Texts that are too long scroll automatically, with two rows each row on its own. Two rows are set below under <b>Look → Rows</b>.',
 clock:'Clock',clockon:'Show the time instead of text',tsync:'Take the time from your phone',
 h_time:'With a home network entered (below) the display gets the time from the internet automatically. Otherwise it is taken from your phone when this page is opened and then keeps running on its own.',
@@ -251,6 +253,7 @@ function setLang(l,keep){lang=l==='en'?'en':'de';document.documentElement.lang=l
  if(!keep)try{localStorage.setItem(LK,lang)}catch(e){}
  document.querySelectorAll('[data-i]').forEach(e=>{if(e._de===undefined)e._de=e.innerHTML;e.innerHTML=lang==='en'?EN[e.dataset.i]:e._de});
  document.querySelectorAll('[data-p]').forEach(e=>{if(e._de===undefined)e._de=e.placeholder;e.placeholder=lang==='en'?EN[e.dataset.p]:e._de});
+ $('manual').href=lang==='en'?'Anleitung-A4-EN.pdf':'Anleitung-A4.pdf';
  langSel.value=lang;const o=themeSel.options;o[0].text=T('Automatisch','Automatic');o[1].text=T('Hell','Light');o[2].text=T('Dunkel','Dark');
  allLbl();if(typeof f!=='undefined'){rowsVis();tshow();info();}}
 langSel.addEventListener('change',()=>{chosen=true;setLang(langSel.value);devLang()});

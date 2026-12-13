@@ -15,6 +15,7 @@ Aufruf:  python3 tools/gen_demo.py [ausgabe]      (Standard: site/demo/index.htm
 import json
 import os
 import re
+import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -144,6 +145,9 @@ def main():
     with open(out, 'w', encoding='utf-8') as f:
         f.write(html)
     print('%s: %d Byte' % (os.path.relpath(out, ROOT), len(html.encode('utf-8'))))
+    # Anleitung (PDF): die Einstellungsseite verlinkt sie relativ, wie auf dem Gerät
+    for fn in ('Anleitung-A4.pdf', 'Anleitung-A4-EN.pdf'):
+        shutil.copyfile(os.path.join(ROOT, 'docs', fn), os.path.join(os.path.dirname(os.path.abspath(out)), fn))
     # Schrift der Einstellungsseite: dieselben WOFF2-Dateien, die das Gerät ausliefert (font.h).
     # Die Seite lädt sie relativ (font.woff2), also aus dem Ordner der Demo.
     fh = read('Textdisplay/font.h')

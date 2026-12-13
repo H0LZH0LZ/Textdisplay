@@ -442,6 +442,27 @@ static String jsonEscape(const String &s) {
   return o;
 }
 
+// Anleitung als PDF (DE/EN). Mit PlatformIO in die Firmware eingebettet (board_build.embed_files),
+// sonst (Arduino IDE) Weiterleitung auf die PDFs der Projektseite.
+#ifdef WITH_MANUAL
+extern const uint8_t manualDe[] asm("_binary_docs_Anleitung_A4_pdf_start");
+extern const uint8_t manualDeEnd[] asm("_binary_docs_Anleitung_A4_pdf_end");
+extern const uint8_t manualEn[] asm("_binary_docs_Anleitung_A4_EN_pdf_start");
+extern const uint8_t manualEnEnd[] asm("_binary_docs_Anleitung_A4_EN_pdf_end");
+#endif
+static void sendManual(bool en) {
+#ifdef WITH_MANUAL
+  const uint8_t *p = en ? manualEn : manualDe, *e = en ? manualEnEnd : manualDeEnd;
+  size_t len = e - p;
+  server.sendHeader("Content-Disposition", en ? "inline; filename=\"Textdisplay-Manual.pdf\"" : "inline; filename=\"Textdisplay-Anleitung.pdf\"");
+  server.send_P(200, "application/pdf", (const char *)p, len);
+#else
+  server.sendHeader("Location", en ? "https://h0lzh0lz.github.io/esp32-textdisplay/Anleitung-A4-EN.pdf"
+                                   : "https://h0lzh0lz.github.io/esp32-textdisplay/Anleitung-A4.pdf");
+  server.send(302, "text/plain", "");
+#endif
+}
+
 // Bild des Displays fuer die Vorschau der Einstellungsseite: Breite, Hoehe (je uint16),
 // dann Laeufe gleicher Pixel als Paare Anzahl (uint16) / Farbe (RGB565 wie im Bildspeicher, High-Byte zuerst)
 static void handleScreen() {
@@ -633,6 +654,8 @@ static void setupNetwork() {
   });
   server.on("/api/config", HTTP_GET, handleGetConfig);
   server.on("/api/screen", HTTP_GET, handleScreen);
+  server.on("/Anleitung-A4.pdf", HTTP_GET, [] { sendManual(false); });
+  server.on("/Anleitung-A4-EN.pdf", HTTP_GET, [] { sendManual(true); });
   server.on("/api/config", HTTP_POST, handlePostConfig);
   server.on("/api/wifi", HTTP_POST, handlePostWifi);
   server.on("/api/defaults", HTTP_POST, handlePostDefaults);

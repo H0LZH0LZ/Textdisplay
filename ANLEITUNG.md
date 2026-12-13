@@ -31,6 +31,23 @@ Fertig! Der Text bleibt gespeichert, auch wenn das Display ausgesteckt wird.
 
 Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
 
+## Uhrzeit anzeigen (statt Text)
+1. Auf der Einstellungsseite im Abschnitt **Uhrzeit** den Haken bei
+   **„Uhrzeit statt Text anzeigen“** setzen und **Speichern** tippen.
+2. Das Display zeigt jetzt Stunden und Minuten, der Doppelpunkt blinkt im Sekundentakt.
+   Solange die Uhrzeit noch nicht gestellt ist, steht dort `--:--`.
+
+**Woher kommt die Uhrzeit?**
+- **Ohne Internet:** Beim Öffnen der Einstellungsseite übernimmt das Display die Uhrzeit
+  automatisch vom Handy. Mit **„Uhrzeit vom Handy übernehmen“** geht das jederzeit noch einmal.
+  Danach läuft die Uhr im Display selbst weiter. Nach dem Ausstecken ist sie wieder weg und muss
+  neu übernommen werden (einfach die Einstellungsseite öffnen).
+- **Mit Internet:** Ist im Abschnitt **WLAN** ein Heimnetz eingetragen, holt sich das Display die
+  Uhrzeit selbst aus dem Internet, auch nach dem Ausstecken.
+
+Die Uhr zeigt deutsche Zeit und stellt Sommer- und Winterzeit selbst um. Zurück zum Text:
+Haken entfernen und **Speichern** tippen.
+
 ## Was sonst noch geht
 Weiter unten auf der Seite kannst du Folgendes einstellen. Jede Änderung
 siehst du sofort auf dem Display. Damit sie bleibt, auf **Speichern** tippen.
@@ -76,7 +93,7 @@ Funktionen:
 | **zweimal schnell** | WLAN-Name und Adresse (und ggf. das Passwort) laufen über das Display. |
 | **5 Sekunden halten** | Das WLAN-Passwort wird gelöscht, das WLAN `Textdisplay` ist wieder ohne Passwort. In den letzten 3 Sekunden zählt das Display 3 – 2 – 1 herunter. Wer vorher loslässt, bricht ab. Text und andere Einstellungen bleiben erhalten. |
 
-Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
+Die Taste **RESET** (beim LILYGO T-Display-S3: **RST**) startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
 
 ## Gut zu wissen
 - Die Schrift kennt **nur Großbuchstaben**. Es ist egal, ob du groß oder klein schreibst, der Text
@@ -93,3 +110,4 @@ Die Taste **RESET** startet das Display neu. Deine Einstellungen gehen dabei nic
 | WLAN `Textdisplay` taucht nicht auf | Display aus- und wieder einstecken, 10 Sekunden warten. |
 | Seite lädt nicht | Prüfen, ob das Handy noch mit `Textdisplay` verbunden ist. Mobile Daten kurz ausschalten. |
 | Schrift steht auf dem Kopf | BOOT-Taste einmal drücken. |
+| Uhr zeigt `--:--` oder falsche Zeit | Einstellungsseite öffnen und **„Uhrzeit vom Handy übernehmen“** tippen. |

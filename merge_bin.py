@@ -1,5 +1,6 @@
 # PlatformIO-Zusatzskript: erzeugt nach jedem Build zusaetzlich eine einzelne
-# Firmware-Datei (textdisplay.bin), die ab Adresse 0x0 geflasht wird.
+# Firmware-Datei (textdisplay.bin, je Board im eigenen Build-Ordner), die ab
+# Adresse 0x0 geflasht wird.
 # Diese Datei wird fuer das Flashen im Webbrowser (ESP Web Tools / esptool-js) benutzt.
 Import("env")
 import os

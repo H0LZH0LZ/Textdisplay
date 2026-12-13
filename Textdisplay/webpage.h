@@ -30,12 +30,20 @@ button.sec{background:#e3e5e9;color:#1a1a1a}
 .chk{display:flex;align-items:center;gap:8px;margin-top:.8em}
 #msg,#wmsg{margin-top:10px;min-height:1.2em;color:#2a7a2a}
 small{color:#777}
+.tinfo{margin:.6em 0 0;font-size:1.05em}.tinfo b{font-variant-numeric:tabular-nums}
 </style></head><body><main>
 <h1>Textdisplay</h1>
 <form id="f">
 <label for="text">Angezeigter Text</label>
 <input type="text" id="text" name="text" maxlength="200" placeholder="z. B. Hallo Welt">
 <small>Zu lange Texte laufen automatisch als Lauftext durch.</small>
+
+<h2>Uhrzeit</h2>
+<div class="chk"><input type="checkbox" id="clock" name="clock"><label for="clock" style="margin:0">Uhrzeit statt Text anzeigen</label></div>
+<p id="tinfo" class="tinfo"></p>
+<button type="button" class="sec" id="tsync">Uhrzeit vom Handy übernehmen</button>
+<small>Mit eingetragenem Heimnetz (unten) holt sich das Display die Uhrzeit automatisch aus dem Internet.
+Sonst wird sie beim Öffnen dieser Seite vom Handy übernommen und läuft danach selbst weiter.</small>
 
 <h2>Aussehen</h2>
 <div class="row">
@@ -92,7 +100,7 @@ function pwVis(){document.getElementById('appw').style.display=w.apopen.checked?
 w.apopen.addEventListener('change',pwVis);
 async function send(live){
  const d=new URLSearchParams(new FormData(f));
- d.set('flip',f.flip.checked?1:0);
+ d.set('flip',f.flip.checked?1:0);d.set('clock',f.clock.checked?1:0);
  if(live)d.set('live',1);
  const r=await fetch('/api/config',{method:'POST',body:d});
  if(!live)document.getElementById('msg').textContent=r.ok?'Gespeichert ✓':'Fehler beim Speichern';
@@ -107,12 +115,25 @@ document.getElementById('defaults').addEventListener('click',async()=>{
  const r=await fetch('/api/defaults',{method:'POST'});
  document.getElementById('msg').textContent=r.ok?'Standardeinstellungen wiederhergestellt ✓':'Fehler beim Zurücksetzen';
  load();});
+// Uhrzeit: Anzeige der Display-Zeit und Uebernahme vom Handy
+let dev=null,devAt=0,src='none',synced=false;
+const SRC={ntp:'automatisch aus dem Internet',manual:'vom Handy übernommen',none:'noch nicht gestellt'};
+function tshow(){const el=document.getElementById('tinfo');
+ if(!dev){el.textContent='Uhrzeit auf dem Display: '+SRC.none;return;}
+ const t=new Date((dev+(Date.now()-devAt)/1000)*1000);
+ el.innerHTML='Uhrzeit auf dem Display: <b>'+t.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'})+'</b> ('+SRC[src]+')';}
+async function tsync(){const r=await fetch('/api/time',{method:'POST',body:new URLSearchParams({t:Date.now()})});
+ if(r.ok){dev=Date.now()/1000;devAt=Date.now();src='manual';tshow();}}
+document.getElementById('tsync').addEventListener('click',tsync);
+setInterval(tshow,1000);
 function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  f.text.value=c.text;f.chars.value=c.chars;ranges.forEach(k=>f[k].value=c[k]);
  f.on.value=hex(c.on);f.bg.value=hex(c.bg);
- f.flip.checked=c.flip;
+ f.flip.checked=c.flip;f.clock.checked=c.clock;
+ dev=c.tsrc==='none'?null:c.now;devAt=Date.now();src=c.tsrc;tshow();
+ if(c.tsrc!=='ntp'&&!synced){synced=true;tsync();}
  w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();
- document.getElementById('info').textContent='Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?' · Heimnetz-IP: '+c.staip:'');
+ document.getElementById('info').textContent=c.board+' · Hotspot: '+c.apssid+' ('+c.apip+')'+(c.staip?' · Heimnetz-IP: '+c.staip:'');
  upd();});}
 load();
 </script></body></html>)HTML";

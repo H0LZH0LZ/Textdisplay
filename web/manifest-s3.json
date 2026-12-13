@@ -1,0 +1,11 @@
+{
+  "name": "Textdisplay (LILYGO T-Display-S3)",
+  "version": "dev",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [{ "path": "textdisplay-t-display-s3.bin", "offset": 0 }]
+    }
+  ]
+}

@@ -16,25 +16,37 @@
   .warn { color: #ffb36b; }
   code { background: #0e0f12; padding: 1px 5px; border-radius: 4px; }
   small { color: #999; }
+  .boards label { display: block; padding: 10px 12px; margin: 6px 0; border-radius: 8px; background: #2c3039; cursor: pointer; }
+  .boards input { margin-right: 8px; }
+  .boards small { display: block; margin-left: 26px; }
 </style>
 </head>
 <body><main>
 <h1>Textdisplay – Firmware installieren</h1>
-<p>Für das <b>Waveshare ESP32-S2-LCD-0.96</b>. Das Installieren läuft direkt hier im Browser,
-du brauchst keine weitere Software.</p>
+<p>Das Installieren läuft direkt hier im Browser, du brauchst keine weitere Software.</p>
+
+<div class="box boards">
+<b>1. Board auswählen</b>
+<label><input type="radio" name="board" value="s2" checked>Waveshare ESP32-S2-LCD-0.96
+  <small>Standard. Kleines Display 0,96″ (160 × 80)</small></label>
+<label><input type="radio" name="board" value="s3">LILYGO T-Display-S3
+  <small>Display 1,9″ (320 × 170), ESP32-S3</small></label>
+</div>
 
 <div class="box">
-<b>Vorbereitung: Board in den Download-Modus bringen</b>
+<b>2. Board in den Download-Modus bringen</b>
 <ol>
   <li>Board per USB-C-Kabel mit dem Computer verbinden.</li>
   <li>Die Taste <b>BOOT</b> gedrückt halten.</li>
-  <li>Kurz die Taste <b>RESET</b> drücken.</li>
+  <li>Kurz die Taste <b><span class="rst">RESET</span></b> drücken.</li>
   <li><b>BOOT</b> loslassen. Das Display bleibt jetzt dunkel, das ist richtig.</li>
 </ol>
+<small class="s3only" hidden>Hinweis: Wenn kein Anschluss erscheint, das USB-Kabel bei gedrückter
+  BOOT-Taste neu einstecken.</small>
 </div>
 
 <p>
-<esp-web-install-button manifest="manifest.json">
+<esp-web-install-button id="inst" manifest="manifest.json">
   <button slot="activate">Firmware installieren</button>
   <span slot="unsupported" class="warn">Dein Browser unterstützt das leider nicht. Bitte
     <b>Chrome</b> oder <b>Edge</b> auf einem Computer verwenden (nicht Firefox/Safari, nicht am Handy).</span>
@@ -44,19 +56,29 @@ du brauchst keine weitere Software.</p>
 
 <ol>
   <li>Auf <b>Firmware installieren</b> klicken und im Fenster den Anschluss auswählen
-    (meist „ESP32-S2“ oder „USB JTAG/serial debug unit“ bzw. „COM…“).</li>
+    (meist „ESP32-S2“, „ESP32-S3“, „USB JTAG/serial debug unit“ bzw. „COM…“).</li>
   <li><b>Install</b> bestätigen. Das Installieren dauert etwa eine Minute.</li>
-  <li>Wenn „Installation complete“ erscheint: einmal <b>RESET</b> drücken.
-    Danach erscheint der Text auf dem Display.</li>
+  <li>Wenn „Installation complete“ erscheint: einmal <b><span class="rst">RESET</span></b> drücken.
+    Danach erscheint die Anzeige auf dem Display.</li>
 </ol>
 
 <p><small>Bei der ersten Installation werden alle bisherigen Daten auf dem Board gelöscht.
 Wie man danach den Text ändert, steht in der Anleitung im Repository (<code>ANLEITUNG.md</code>).</small></p>
 <p><small id="ver"></small></p>
 <script>
-fetch('manifest.json').then(r => r.json()).then(m => {
-  document.getElementById('ver').textContent = 'Firmware-Version: ' + m.version;
-}).catch(() => {});
+const MANIFEST = { s2: 'manifest.json', s3: 'manifest-s3.json' };
+function pick(b) {
+  const m = MANIFEST[b] || MANIFEST.s2;
+  document.getElementById('inst').setAttribute('manifest', m);
+  document.querySelector('.s3only').hidden = b !== 's3';
+  document.querySelectorAll('.rst').forEach(e => e.textContent = b === 's3' ? 'RST' : 'RESET');
+  fetch(m).then(r => r.json()).then(j => {
+    document.getElementById('ver').textContent = 'Firmware-Version: ' + j.version;
+  }).catch(() => {});
+}
+document.querySelectorAll('input[name=board]').forEach(r =>
+  r.addEventListener('change', () => r.checked && pick(r.value)));
+pick(document.querySelector('input[name=board]:checked').value);
 </script>
 </main></body>
 </html>

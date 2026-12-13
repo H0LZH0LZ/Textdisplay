@@ -1,5 +1,6 @@
 # Baut die Firmware bei jeder Aenderung auf main und stellt sie bereit:
-#  - Release "latest": textdisplay.bin (fuer Web-Flasher) und Textdisplay-Arduino.zip
+#  - Release "latest": textdisplay.bin (Waveshare ESP32-S2-LCD-0.96, Standard),
+#    textdisplay-t-display-s3.bin (LILYGO T-Display-S3) und Textdisplay-Arduino.zip
 #  - optional GitHub Pages: Web-Flasher-Seite (Repository-Variable ENABLE_PAGES = true)
 name: Firmware
 
@@ -43,10 +44,13 @@ jobs:
           VERSION="$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}"
           mkdir -p dist site
           cp .pio/build/esp32s2-lcd/textdisplay.bin dist/
+          cp .pio/build/t-display-s3/textdisplay.bin dist/textdisplay-t-display-s3.bin
           zip -r dist/Textdisplay-Arduino.zip Textdisplay
           cp web/index.html site/
-          cp dist/textdisplay.bin site/
-          sed "s/\"version\": \"dev\"/\"version\": \"$VERSION\"/" web/manifest.json > site/manifest.json
+          cp dist/textdisplay.bin dist/textdisplay-t-display-s3.bin site/
+          for m in manifest.json manifest-s3.json; do
+            sed "s/\"version\": \"dev\"/\"version\": \"$VERSION\"/" web/$m > site/$m
+          done
           echo "$VERSION" > dist/VERSION
 
       - uses: actions/upload-artifact@v4
@@ -65,7 +69,8 @@ jobs:
           VERSION="$(cat dist/VERSION)"
           NOTES="Automatisch gebaut aus ${GITHUB_SHA::7} ($VERSION).
 
-          - textdisplay.bin: komplette Firmware fuer den Web-Flasher, Adresse 0x0
+          - textdisplay.bin: Waveshare ESP32-S2-LCD-0.96 (Standard), komplette Firmware, Adresse 0x0
+          - textdisplay-t-display-s3.bin: LILYGO T-Display-S3, komplette Firmware, Adresse 0x0
           - Textdisplay-Arduino.zip: Sketch-Ordner fuer die Arduino IDE"
           git tag -f latest
           git push -f origin latest
@@ -74,7 +79,7 @@ jobs:
           else
             gh release create latest --title "Textdisplay $VERSION" --notes "$NOTES" --latest
           fi
-          gh release upload latest dist/textdisplay.bin dist/Textdisplay-Arduino.zip --clobber
+          gh release upload latest dist/textdisplay.bin dist/textdisplay-t-display-s3.bin dist/Textdisplay-Arduino.zip --clobber
 
   pages:
     needs: build

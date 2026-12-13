@@ -6,6 +6,8 @@
 #include <SPI.h>
 
 // Pinbelegung, Offsets und MADCTL geprueft gegen Waveshare-Schaltplan und -Democode (LCD096.cpp)
+#define BOARD_NAME "Waveshare ESP32-S2-LCD-0.96"
+
 #define LCD_PIN_SCK   10
 #define LCD_PIN_MOSI  11
 #define LCD_PIN_CS     9
@@ -23,7 +25,7 @@
 #define BL_PWM_CHANNEL 0
 #define BL_PWM_FREQ    5000
 
-class ST7735 {
+class Display {
 public:
   void begin() {
     pinMode(LCD_PIN_CS, OUTPUT);

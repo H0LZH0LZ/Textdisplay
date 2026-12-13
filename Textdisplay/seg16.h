@@ -193,6 +193,8 @@ public:
 
   ~Seg16Renderer() { free(map_); }
 
+  const SegGeometry &geometry() const { return geo_; }
+
   // sichtbare Breite von n Zeichen in Pixeln
   int textWidth(int n) const { return n > 0 ? (int)ceilf(segTextWidth(geo_, n)) : 0; }
 
@@ -281,6 +283,35 @@ public:
         uint32_t bit = 1u << ((v >> 5) - 1);
         int lv = ((from & bit) ? 16 - mix : 0) + ((to & bit) ? mix : 0);
         d[x] = lutMix_[lv][v & 31];
+      }
+    }
+  }
+
+  // Doppelpunkt fuer die Uhrzeit: zwei runde Punkte auf 32 % und 68 % der Hoehe, passend
+  // zur Schraege. cx0 = Mitte des Doppelpunkts auf Hoehe der Grundlinie, y0 = Oberkante
+  // der Zeichen. lit = leuchtend, sonst in der Farbe der unbeleuchteten Segmente.
+  void drawColon(uint16_t *fb, int fbW, int fbH, float cx0, int y0, bool lit) const {
+    if (!map_) return;
+    float t = geo_.t, h = geo_.h;
+    float sp = max(t * 1.6f, 4.0f);
+    float r = min(t * 0.6f, sp * 0.45f);
+    const int SS = 4;
+    const float ys[2] = {0.32f, 0.68f};
+    for (float fy : ys) {
+      float cy = y0 + h * fy;
+      float cx = cx0 + (h - h * fy) * geo_.slant;
+      for (int py = (int)floorf(cy - r - 1); py <= (int)ceilf(cy + r + 1); py++) {
+        if (py < 0 || py >= fbH) continue;
+        for (int px = (int)floorf(cx - r - 1); px <= (int)ceilf(cx + r + 1); px++) {
+          if (px < 0 || px >= fbW) continue;
+          int cnt = 0;
+          for (int sy = 0; sy < SS; sy++)
+            for (int sx = 0; sx < SS; sx++) {
+              float dx = px + (sx + 0.5f) / SS - cx, dy = py + (sy + 0.5f) / SS - cy;
+              if (dx * dx + dy * dy <= r * r) cnt++;
+            }
+          if (cnt) fb[py * fbW + px] = lutMix_[lit ? 16 : 0][cnt];
+        }
       }
     }
   }

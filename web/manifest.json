@@ -1,5 +1,5 @@
 {
-  "name": "Textdisplay",
+  "name": "Textdisplay (Waveshare ESP32-S2-LCD-0.96)",
   "version": "dev",
   "new_install_prompt_erase": true,
   "builds": [

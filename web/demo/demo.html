@@ -26,8 +26,24 @@ html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !im
 #evt.show { animation: evt 4s ease forwards; }
 @keyframes evt { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 /* Board-Auswahl (Dropdown), Tasten als Tabelle */
-.dsel { display: block; width: 100%; min-height: 44px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: var(--fg);
-  background: var(--card2); border: 1px solid var(--line); border-bottom-color: var(--mute); border-radius: var(--rad); }
+/* zweizeilige Auswahlliste: Name, darunter Auflösung und Zeichen */
+.dd { position: relative; }
+.ddbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; margin: 0; padding: 8px 40px 8px 12px;
+  text-align: left; font-size: 16px; font-weight: 400; color: var(--fg); background: var(--card2);
+  border: 1px solid var(--line); border-bottom-color: var(--mute); border-radius: var(--rad); position: relative; }
+.ddbtn:hover { background: var(--hov); filter: none; }
+.ddbtn::after { content: ''; position: absolute; right: 16px; top: calc(50% - 6px); width: 8px; height: 8px; border: solid var(--acc);
+  border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.ddbtn[aria-expanded="true"]::after { transform: translateY(4px) rotate(-135deg); }
+.ddn { font-weight: 600; }
+.ddi { font-size: 13px; color: var(--mute); }
+.ddlist { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; margin: 0; padding: 4px; list-style: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); box-shadow: 0 4px 16px rgba(0,0,0,.18); outline: none; }
+.ddlist[hidden] { display: none; }
+.ddlist li { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 8px 10px; border-radius: var(--rad); cursor: pointer; }
+.ddlist li:hover, .ddlist li.act { background: var(--hov); }
+.ddlist:focus-visible li.act { outline: 2px solid var(--acc); outline-offset: -2px; }
+.ddlist li[aria-selected="true"] .ddn { color: var(--acc); }
 .keys { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 15px; }
 .keys th { padding: 6px 8px; text-align: left; font-size: 13px; font-weight: 600; color: var(--mute); border-bottom: 1px solid var(--mute); }
 .keys td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--line); }
@@ -58,9 +74,11 @@ html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !im
 <!--@board-->
 <h2 id="s_board"><span data-l="de">Board und Tasten</span><span data-l="en">Board and buttons</span></h2>
 <section class="card">
-  <label for="boardSel">Board</label>
-  <select id="boardSel" class="dsel"></select>
-  <small id="boardInfo"></small>
+  <label id="boardLbl">Board</label>
+  <div class="dd" id="boardDd">
+    <button type="button" class="ddbtn" id="boardBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="boardLbl boardBtn"></button>
+    <ul class="ddlist" id="boardList" role="listbox" aria-labelledby="boardLbl" tabindex="-1" hidden></ul>
+  </div>
   <table class="keys">
     <thead><tr><th><span data-l="de">Taste</span><span data-l="en">Button</span></th><th><span data-l="de">Funktion</span><span data-l="en">Function</span></th></tr></thead>
     <tbody>

@@ -603,15 +603,51 @@
   function setBoard(k, initial) {
     boardKey = k;
     try { localStorage.setItem(SAVE_KEY + 'board', k); } catch (e) {}
-    $('boardSel').value = k;
-    const B = BOARDS[k];
-    $('boardInfo').innerHTML = '<span data-l="de">' + B.w + ' × ' + B.h + ' Pixel, bis zu ' + B.charsMax + ' Zeichen je Zeile</span>' +
-      '<span data-l="en">' + B.w + ' × ' + B.h + ' pixels, up to ' + B.charsMax + ' characters per row</span>';
+    $('boardBtn').innerHTML = boardItem(k);
+    document.querySelectorAll('#boardList li').forEach(li => li.setAttribute('aria-selected', li.dataset.v === k ? 'true' : 'false'));
     document.documentElement.dataset.board = k;
     clampSaved();
     boot(initial);
     if (initial && cfg.ssid) { ntpAt = 0; timeValid = true; timeSource = 'ntp'; }
     if (!initial) loadPage();   // beim Öffnen holt sich die Seite ihre Werte selbst
+  }
+  // Zweizeiliger Eintrag: Board-Name, darunter Auflösung und Zeichen je Zeile
+  function boardItem(k) {
+    const B = BOARDS[k], px = B.w + ' × ' + B.h;
+    return '<span class="ddn">' + B.name + '</span><span class="ddi"><span data-l="de">' + px + ' Pixel, bis zu ' + B.charsMax +
+      ' Zeichen je Zeile</span><span data-l="en">' + px + ' pixels, up to ' + B.charsMax + ' characters per row</span></span>';
+  }
+  // Auswahlliste (listbox) statt <select>: dort kann ein Eintrag nur einzeilig sein
+  function boardDropdown() {
+    const btn = $('boardBtn'), list = $('boardList'), keys = Object.keys(BOARDS);
+    keys.forEach(k => {
+      const li = document.createElement('li');
+      li.id = 'board_' + k; li.dataset.v = k; li.setAttribute('role', 'option'); li.innerHTML = boardItem(k);
+      li.addEventListener('click', () => pick(k));
+      list.appendChild(li);
+    });
+    let act = 0;
+    const items = () => [...list.children];
+    function mark(i) {
+      act = (i + keys.length) % keys.length;
+      items().forEach((li, j) => li.classList.toggle('act', j === act));
+      list.setAttribute('aria-activedescendant', items()[act].id);
+    }
+    function open(o) {
+      list.hidden = !o; btn.setAttribute('aria-expanded', o);
+      if (o) { mark(Math.max(0, keys.indexOf(boardKey))); list.focus(); }
+    }
+    function pick(k) { open(false); btn.focus(); if (k !== boardKey) setBoard(k); }
+    btn.addEventListener('click', () => open(list.hidden));
+    btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(true); } });
+    list.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark(act + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); mark(e.key === 'Home' ? 0 : keys.length - 1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(keys[act]); }
+      else if (e.key === 'Escape') { e.preventDefault(); open(false); btn.focus(); }
+      else if (e.key === 'Tab') open(false);
+    });
+    document.addEventListener('pointerdown', e => { if (!list.hidden && !$('boardDd').contains(e.target)) open(false); });
   }
   function clampSaved() {
     const [lo, hi] = rng('chars');
@@ -622,9 +658,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     cv = $('lcd'); cx2d = cv.getContext('2d');
     // Board-Auswahl aus den Board-Daten der Firmware (weitere Boards kommen so von selbst dazu)
-    const bs = $('boardSel');
-    Object.keys(BOARDS).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = BOARDS[k].name; bs.appendChild(o); });
-    bs.addEventListener('change', () => setBoard(bs.value));
+    boardDropdown();
     const bb = $('bootBtn');
     const up = e => { if (e) e.preventDefault(); bootPress(false); bb.classList.remove('down'); };
     bb.addEventListener('pointerdown', e => { e.preventDefault(); bb.setPointerCapture && bb.setPointerCapture(e.pointerId); bootPress(true); bb.classList.add('down'); });

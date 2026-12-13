@@ -3,8 +3,8 @@
 > Zum Ausdrucken gibt es diese Anleitung auch als **DIN-A4-Blatt mit Bildern** (Vorder- und Rückseite, beidseitig drucken): [docs/Anleitung-A4.pdf](docs/Anleitung-A4.pdf)
 
 Das kleine Display zeigt einen Text als Leuchtschrift an. Ist der Text zu lang, läuft er
-Zeichen für Zeichen von rechts nach links durch. Den Text kannst du ganz einfach mit dem Handy ändern. Eine App
-brauchst du dafür nicht.
+Zeichen für Zeichen von rechts nach links durch. Der Text lässt sich ganz einfach mit dem Handy ändern. Eine App
+ist dafür nicht nötig.
 
 ## 1. Display einschalten
 Das Display über das USB-C-Kabel mit einem USB-Netzteil, einer Powerbank oder einem Computer
@@ -29,7 +29,7 @@ kurz danach wird er automatisch gespeichert (unten erscheint „Gespeichert ✓�
 
 Fertig! Der Text bleibt gespeichert, auch wenn das Display ausgesteckt wird.
 
-Danach kannst du das Handy wieder mit deinem normalen WLAN verbinden.
+Danach kann das Handy wieder mit dem gewohnten WLAN verbunden werden.
 
 ## Uhrzeit anzeigen (statt Text)
 1. Auf der Einstellungsseite im Abschnitt **Uhrzeit** den Haken bei
@@ -54,8 +54,8 @@ Die Uhr zeigt deutsche Zeit und stellt Sommer- und Winterzeit selbst um. Zurück
 Haken entfernen oder einfach einen neuen Text eintippen.
 
 ## Was sonst noch geht
-Weiter unten auf der Seite kannst du Folgendes einstellen. Jede Änderung
-siehst du sofort auf dem Display, gespeichert wird automatisch.
+Weiter unten auf der Seite lässt sich Folgendes einstellen. Jede Änderung
+ist sofort auf dem Display zu sehen, gespeichert wird automatisch.
 
 - **Farben:** Leuchtfarbe und Hintergrund
 - **Unbeleuchtete Segmente:** Sie haben immer die Leuchtfarbe, nur sehr dunkel. Einstellbar ist
@@ -68,8 +68,8 @@ siehst du sofort auf dem Display, gespeichert wird automatisch.
 - **Lauftext:** Geschwindigkeit, Anzahl der Leerstellen, bevor der Text von vorn beginnt, und
   Überblendung zwischen den Schritten (0 = aus)
 
-Mit **Standardeinstellungen wiederherstellen** (ganz unten) stellst du alle diese
-Einstellungen wieder auf den Auslieferungszustand. Text und WLAN bleiben dabei erhalten.
+Mit **Standardeinstellungen wiederherstellen** (ganz unten) werden alle diese
+Einstellungen auf den Auslieferungszustand zurückgesetzt. Text und WLAN bleiben dabei erhalten.
 
 ## WLAN-Passwort (optional)
 **Standardeinstellung: Das WLAN `Textdisplay` hat kein Passwort.** Das ist am einfachsten.
@@ -100,10 +100,10 @@ Funktionen:
 | **zweimal schnell** | WLAN-Name und Adresse (und ggf. das Passwort) laufen über das Display. |
 | **5 Sekunden halten** | Das WLAN-Passwort wird gelöscht, das WLAN `Textdisplay` ist wieder ohne Passwort. In den letzten 3 Sekunden zählt das Display 3 – 2 – 1 herunter. Wer vorher loslässt, bricht ab. Text und andere Einstellungen bleiben erhalten. |
 
-Die Taste **RESET** (beim LILYGO T-Display-S3: **RST**) startet das Display neu. Deine Einstellungen gehen dabei nicht verloren.
+Die Taste **RESET** (beim LILYGO T-Display-S3: **RST**) startet das Display neu. Die Einstellungen gehen dabei nicht verloren.
 
 ## Gut zu wissen
-- Die Schrift kennt **nur Großbuchstaben**. Es ist egal, ob du groß oder klein schreibst, der Text
+- Die Schrift kennt **nur Großbuchstaben**. Ob groß oder klein geschrieben wird, ist egal: Der Text
   wird automatisch in Großbuchstaben gespeichert.
 - **Umlaute** werden ausgeschrieben: aus „Grüße“ wird GRUESSE, aus „ß“ wird SS.
 - Bei Buchstaben mit **Akzent** fällt der Akzent weg: aus „Café“ wird CAFE.

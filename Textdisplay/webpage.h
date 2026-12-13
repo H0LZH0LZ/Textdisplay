@@ -116,7 +116,7 @@ h2.coll:has(#allBtn){padding-right:84px}h2.coll:has(#allBtn:hover)::before{backg
 <div id="row2"><label for="text2" data-i="row2">Zeile 2</label>
 <input type="text" id="text2" name="text2" maxlength="200"></div>
 <small data-i="h_text">Zu lange Texte laufen automatisch als Lauftext durch, bei zwei Zeilen jede Zeile für sich.
-Zwei Zeilen stellst du unten bei <b>Aussehen → Zeilen</b> ein.</small>
+Zwei Zeilen werden unten bei <b>Aussehen → Zeilen</b> eingestellt.</small>
 </section>
 
 <h2 id="s_clock" data-i="clock">Uhrzeit</h2>

@@ -326,7 +326,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
     <div class="hero">
       <p class="ht" data-l="de">Text oder Uhrzeit als 16-Segment-Anzeige</p>
       <p class="ht" data-l="en">Text or time as a 16-segment display</p>
-      <p data-l="de">Firmware für kleine ESP32-Boards mit LCD. Den Text stellst du mit dem Handy ein, ohne App und ohne Internet.
+      <p data-l="de">Firmware für kleine ESP32-Boards mit LCD. Der Text wird mit dem Handy eingestellt, ohne App und ohne Internet.
         Lange Texte laufen Zeichen für Zeichen durch wie bei einer echten Segmentanzeige, ein- oder zweizeilig. Auf Wunsch zeigt das Display stattdessen die Uhrzeit, zweizeilig mit Datum.</p>
       <p data-l="en">Firmware for small ESP32 boards with an LCD. You set the text from your phone, without an app and without internet.
         Long texts step through character by character like on a real segment display, in one or two rows. Optionally the display shows the time instead, with two rows including the date.</p>
@@ -376,7 +376,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
       <span data-l="en">Click <b>Install firmware</b>, choose the port (e.g. “ESP32-S2”, “ESP32-S3”, “USB JTAG/serial debug unit” or “COM…”) and confirm <b>Install</b>. It takes about a minute.</span>
       <esp-web-install-button id="inst" manifest="manifest.json">
         <button slot="activate" class="btn" type="button"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></button>
-        <div slot="unsupported" class="warn"><span data-l="de">Dein Browser kann das leider nicht. Bitte <b>Chrome</b> oder <b>Edge</b> auf einem Computer verwenden (nicht Firefox oder Safari, nicht am Handy).</span><span data-l="en">Your browser does not support this. Please use <b>Chrome</b> or <b>Edge</b> on a computer (not Firefox or Safari, not on a phone).</span></div>
+        <div slot="unsupported" class="warn"><span data-l="de">Dieser Browser kann das leider nicht. Bitte <b>Chrome</b> oder <b>Edge</b> auf einem Computer verwenden (nicht Firefox oder Safari, nicht am Handy).</span><span data-l="en">Your browser does not support this. Please use <b>Chrome</b> or <b>Edge</b> on a computer (not Firefox or Safari, not on a phone).</span></div>
         <div slot="not-allowed" class="warn"><span data-l="de">Das geht nur über eine sichere Verbindung (https).</span><span data-l="en">This only works over a secure connection (https).</span></div>
       </esp-web-install-button>
       <div class="instv" id="instVer"></div>
@@ -391,7 +391,7 @@ footer.copy { text-align: center; font-size: 12px; color: var(--mute); opacity: 
     <h3 id="kap1-2" data-l="de">1.2 Andere Wege</h3>
     <h3 id="kap1-2-en" data-l="en">1.2 Other ways</h3>
     <div data-l="de">
-      <p><b>Espressif Web-Flasher:</b> aus dem Release „latest“ die Datei für dein Board laden und mit
+      <p><b>Espressif Web-Flasher:</b> aus dem Release „latest“ die Datei für das verwendete Board laden und mit
         <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">esptool-js</a> an Adresse <code>0x0</code> schreiben.</p>
       <p><b>Arduino IDE:</b> <code>Textdisplay-Arduino.zip</code> entpacken, <code>Textdisplay/Textdisplay.ino</code> öffnen.
         Board <b>ESP32S2 Dev Module</b> bzw. <b>LilyGo T-Display-S3</b>, <i>USB CDC On Boot</i>: <b>Enabled</b>.

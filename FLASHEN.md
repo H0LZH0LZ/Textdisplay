@@ -28,7 +28,7 @@ Benötigt **Chrome** oder **Edge** auf einem Computer. Firefox, Safari und Handy
 5. Nach „Installation complete“ einmal **RESET** drücken.
 
 ### A2) Über den Espressif Web-Flasher (geht immer, auch bei privatem Repository)
-1. Im Repository unter **Releases → latest** die Datei für dein Board herunterladen:
+1. Im Repository unter **Releases → latest** die Datei für das verwendete Board herunterladen:
    **`textdisplay.bin`** (Waveshare ESP32-S2-LCD-0.96) oder
    **`textdisplay-t-display-s3.bin`** (LILYGO T-Display-S3).
 2. Board in den **Download-Modus** bringen.

@@ -125,11 +125,8 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
 @keyframes evt { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 .linkbtn { border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; font-size: 14px; color: var(--mute); }
 
-/* Handy mit Einstellungsseite */
-.phone { border: 10px solid #1d1e22; border-radius: 28px; background: #1d1e22; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
-.phone .bar { display: flex; align-items: center; gap: 8px; background: #2b2d33; color: #e8e9ec; padding: 8px 12px; font: 13px var(--mono);
-  border-radius: 18px 18px 0 0; }
-.phone .bar .url { flex: 1; background: #1d1e22; border-radius: 12px; padding: 4px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Einstellungsseite des Geräts */
+.phone { border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: #f5f6f8; }
 #dev { display: block; width: 100%; height: 900px; border: 0; background: #f5f6f8; }
 .note { font-size: 13px; color: var(--mute); margin: 8px 4px 0; }
 footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; padding: 8px 16px 24px; }
@@ -156,7 +153,6 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
   #evt { margin: 4px 0; }
   .pcb { padding: 10px; }
   .pcbrow { margin-top: 8px; }
-  .phone { border-width: 6px; border-radius: 20px; }
 }
 </style>
 </head>
@@ -183,9 +179,9 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
 <main>
   <h1 class="tbar"><span class="t">Textdisplay <span data-l="de">Demo</span><span data-l="en">demo</span></span><span class="ver">v1.0</span></h1>
   <div class="demo">
-    <span data-l="de"><b>Demo-Vorschau</b> – kein Gerät verbunden, alle Werte sind simuliert. Im Handy-Rahmen steht genau die Einstellungsseite, die das Display über seinen Hotspot ausliefert;
+    <span data-l="de"><b>Demo-Vorschau</b> – kein Gerät verbunden, alle Werte sind simuliert. Die Einstellungsseite hier ist genau die, die das Display über seinen Hotspot ausliefert;
       was du dort änderst, zeigt das Display sofort. <b>Speichern</b> merkt sich der Browser wie das Gerät.</span>
-    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The phone frame holds exactly the settings page the display serves via its hotspot (in German, as on the device);
+    <span data-l="en"><b>Demo preview</b> – no device connected, all values are simulated. The settings page here is exactly the one the display serves via its hotspot (in German, as on the device);
       changes show on the display right away. <b>Speichern</b> (save) is remembered by the browser like on the device.</span>
   </div>
 
@@ -223,7 +219,6 @@ footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; p
 
   <div class="phonecol" id="seite">
     <div class="phone">
-      <div class="bar"><span aria-hidden="true">🔒</span><span class="url">http://192.168.4.1</span></div>
       <iframe id="dev" title="Einstellungsseite des Displays / Settings page of the display"></iframe>
     </div>
     <p class="note"><span data-l="de">WLAN-Daten werden nur hier im Browser gespeichert. Ein Heimnetz wird simuliert: Nach dem Neustart kommt die Uhrzeit „aus dem Internet“.</span>

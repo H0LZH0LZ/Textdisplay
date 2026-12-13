@@ -472,7 +472,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <p>Schieberegler und Farben wirken sofort auf dem Display, <b>Speichern</b> übernimmt sie dauerhaft.
         <b>Standardeinstellungen wiederherstellen</b> setzt die Darstellung zurück, Text und WLAN bleiben erhalten.
         Ist ein Heimnetz eingetragen, ist die Seite zusätzlich unter <b class="mono">http://textdisplay.local</b> erreichbar.
-        Die Seite gibt es auf Deutsch und Englisch: <b>DE / EN</b> oben rechts, bis zur Auswahl folgt sie der Sprache des Handys.</p>
+        Die Seite gibt es auf Deutsch und Englisch: <b>DE / EN</b> oben rechts, bis zur Auswahl folgt sie der Sprache des Handys. Meldungen auf dem Display und die serielle Konsole wechseln mit.</p>
 
       <h3 id="kap2-3">2.3 Uhrzeit</h3>
       <p>Im Abschnitt <b>Uhrzeit</b> den Haken <b>Uhrzeit statt Text anzeigen</b> setzen und speichern. Das Display zeigt Stunden und
@@ -507,7 +507,7 @@ pio run -e t-display-s3 -t upload</code></pre>
       <p>Sliders and colors take effect immediately, <b>Save</b> stores them permanently.
         <b>Restore default settings</b> resets the appearance; text and Wi-Fi are kept.
         With a home network configured, the page is also reachable at <b class="mono">http://textdisplay.local</b>.
-        The page is in German or English: <b>DE / EN</b> at the top right, until you choose it follows the language of your phone.</p>
+        The page is in German or English: <b>DE / EN</b> at the top right, until you choose it follows the language of your phone. Messages on the display and the serial console follow.</p>
 
       <h3 id="kap2-3-en">2.3 Clock</h3>
       <p>In the <b>Clock</b> section tick <b>Show the time instead of text</b> and save. The display shows hours and
@@ -666,6 +666,7 @@ pio run -e t-display-s3 -t upload</code></pre>
         <tr><td><code>/time [HH:MM[:SS]]</code></td><td data-th="Wirkung / Effect"><span data-l="de">Uhrzeit anzeigen bzw. von Hand stellen</span><span data-l="en">show the time or set it by hand</span></td></tr>
         <tr><td><code>/wifi &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">mit Heimnetz verbinden; allein: Heimnetz entfernen</span><span data-l="en">join a home network; alone: remove it</span></td></tr>
         <tr><td><code>/hotspot &lt;SSID&gt; [PW]</code></td><td data-th="Wirkung / Effect"><span data-l="de">eigenen Hotspot einstellen, ohne PW offen (sonst min. 8 Zeichen)</span><span data-l="en">configure own hotspot, open without PW (else min. 8 characters)</span></td></tr>
+        <tr><td><code>/lang &lt;de|en&gt;</code></td><td data-th="Wirkung / Effect"><span data-l="de">Sprache von Konsole und Display-Meldungen (folgt sonst der Einstellungsseite)</span><span data-l="en">language of console and display messages (otherwise follows the settings page)</span></td></tr>
         <tr><td><code>/info</code></td><td data-th="Wirkung / Effect"><span data-l="de">Einstellungen, Board, Uhrzeit und Netzwerk anzeigen</span><span data-l="en">show settings, board, time and network</span></td></tr>
         <tr><td><code>/defaults</code></td><td data-th="Wirkung / Effect"><span data-l="de">Darstellung auf Standard, Text und WLAN bleiben</span><span data-l="en">reset appearance, text and Wi-Fi are kept</span></td></tr>
         <tr><td><code>/reset</code></td><td data-th="Wirkung / Effect"><span data-l="de">Werkseinstellungen (alles), danach Neustart</span><span data-l="en">factory reset (everything), then restart</span></td></tr>
@@ -1174,7 +1175,7 @@ pio run -e t-display-s3 -t upload</code></pre>
   }
   function shown() {
     if (sim.rows > 1 && (sim.text || sim.text2)) return sim.text + ' / ' + sim.text2;
-    return sim.text || 'WLAN TEXTDISPLAY IP 192.168.4.1';
+    return sim.text || T('WLAN TEXTDISPLAY IP 192.168.4.1', 'WIFI TEXTDISPLAY IP 192.168.4.1');
   }
   function ease(f) { f = Math.max(0, Math.min(1, f)); return f * f * (3 - 2 * f); }
   // eine Zeile: passt sie, zentriert; sonst Lauftext mit Lücke und Überblendung (wie drawRow())

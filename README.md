@@ -48,6 +48,7 @@ Display selbst weiter (Zeitzone Deutschland, Sommer-/Winterzeit automatisch).
    zusätzlich unter **http://textdisplay.local** (bzw. seiner IP-Adresse) erreichbar.
 
 Die Einstellungsseite gibt es auf Deutsch und Englisch (**DE / EN** oben rechts); bis zur Auswahl folgt sie der Sprache des Handys.
+Die Umschaltung gilt fürs ganze Gerät: Meldungen auf dem Display (z. B. WLAN-Info) und die serielle Konsole wechseln mit (in der Konsole: `/lang de` bzw. `/lang en`).
 
 **BOOT-Taste:**
 - **einmal drücken:** Schrift um 180° drehen (bleibt gespeichert)
@@ -89,6 +90,7 @@ unverändert. `/help` zeigt alle Befehle.
 | `/time <HH:MM[:SS]>` | Uhrzeit von Hand stellen, z. B. `/time 14:30` | | |
 | `/wifi <SSID> [Passwort]` | mit Heimnetz verbinden, danach Neustart; `/wifi` allein entfernt das Heimnetz | | – |
 | `/hotspot <SSID> [Passwort]` | eigenen Hotspot einstellen, danach Neustart; ohne Passwort offen | Passwort min. 8 Zeichen | `Textdisplay`, offen |
+| `/lang <de\|en>` | Sprache der Konsole und der Meldungen auf dem Display (z. B. WLAN-Info); die Einstellungsseite stellt sie beim Umschalten DE/EN mit um | de / en | beim ersten Öffnen der Einstellungsseite deren Sprache, bis dahin Deutsch |
 | `/info` | aktuelle Einstellungen und Netzwerk anzeigen | | |
 | `/defaults` | Darstellung auf Standard zurücksetzen; Text und WLAN bleiben | | |
 | `/reset` | Werkseinstellungen (alles, auch Text und WLAN), danach Neustart | | |

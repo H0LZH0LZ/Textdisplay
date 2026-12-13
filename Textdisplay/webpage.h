@@ -126,7 +126,10 @@ time:['Ungültige Zeit','Invalid time']};
 const LK='textdisplay.lang';
 let lang='de';
 try{lang=localStorage.getItem(LK)||''}catch(e){}
-if(lang!=='de'&&lang!=='en')lang=/^de/i.test(navigator.language||'')?'de':'en';
+let chosen=lang==='de'||lang==='en';   // im Browser schon gewaehlt?
+if(!chosen)lang=/^de/i.test(navigator.language||'')?'de':'en';
+// Display-Meldungen und Konsole des Geraets in derselben Sprache
+function devLang(){fetch('/api/lang',{method:'POST',body:new URLSearchParams({lang})}).catch(()=>{})}
 const T=(de,en)=>lang==='en'?en:de;
 function setLang(l,keep){lang=l==='en'?'en':'de';document.documentElement.lang=lang;
  if(!keep)try{localStorage.setItem(LK,lang)}catch(e){}
@@ -134,9 +137,9 @@ function setLang(l,keep){lang=l==='en'?'en':'de';document.documentElement.lang=l
  document.querySelectorAll('[data-p]').forEach(e=>{if(e._de===undefined)e._de=e.placeholder;e.placeholder=lang==='en'?EN[e.dataset.p]:e._de});
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
  if(typeof f!=='undefined'){rowsVis();tshow();info();}}
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{chosen=true;setLang(b.dataset.lang);devLang()}));
 // andere Fenster derselben Seite (z. B. die Demo) wechseln mit
-addEventListener('storage',e=>{if(e.key===LK&&e.newValue&&e.newValue!==lang)setLang(e.newValue,true)});
+addEventListener('storage',e=>{if(e.key===LK&&e.newValue&&e.newValue!==lang){chosen=true;setLang(e.newValue,true);devLang()}});
 const f=document.getElementById('f'),w=document.getElementById('w');
 const ranges=['ghost','width','thick','slant','bright','speed','gap','fade'];
 function hex(n){return '#'+n.toString(16).padStart(6,'0')}
@@ -190,6 +193,8 @@ function load(){fetch('/api/config').then(r=>r.json()).then(c=>{
  if(c.tsrc!=='ntp'&&!synced){synced=true;tsync();}
  w.ssid.value=c.ssid;w.apssid.value=c.apssid;w.apopen.checked=c.apopen;pwVis();
   cfgc=c;info();
+ // Geraet ohne Sprache: Sprache dieser Seite uebernehmen; sonst ohne eigene Wahl die des Geraets zeigen
+ if(!c.lang)devLang();else if(!chosen&&c.lang!==lang)setLang(c.lang,true);
  upd();});}
 let cfgc=null;
 function info(){const c=cfgc;if(!c)return;

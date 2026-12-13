@@ -59,6 +59,9 @@ def defaults(ino):
     if not m:
         fail('struct Config nicht gefunden')
     d = {'text': '', 'text2': '', 'ssid': '', 'pass': ''}
+    # Strings ohne Startwert sind leer (z. B. lang: noch nicht gewählt)
+    for name in re.findall(r'^\s*String\s+(\w+)\s*;', m.group(1), re.M):
+        d.setdefault(name, '')
     for typ, name, val in re.findall(r'^\s*(int|bool|uint32_t)\s+(\w+)\s*=\s*([^;]+);', m.group(1), re.M):
         val = val.strip()
         d[name] = (val == 'true') if typ == 'bool' else int(val, 0)

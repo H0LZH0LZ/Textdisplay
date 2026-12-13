@@ -215,6 +215,8 @@
   let timeValid = false, timeSource = 'none', timeOffset = 0, ntpAt = 0;
   const millis = () => Math.floor(performance.now() - bootAt);
 
+  // Sprache des Geräts (Display-Meldungen) wie in der Firmware: leer = noch nicht gewählt = Deutsch
+  const L = (de, en) => cfg.lang === 'en' ? en : de;
   function defaults() { return JSON.parse(JSON.stringify(D.defaults)); }
   function loadSaved() {
     let c = defaults();
@@ -331,10 +333,10 @@
     for (let p = 0; p < chars; p++) seg.drawCharFade(fb, LCD_W, LCD_H, x0 + p * seg.advance, y0, at(start + p - 1), at(start + p), mix);
   }
   function networkInfo() {
-    let s = 'WLAN ' + cfg.apSsid;
+    let s = L('WLAN ', 'WIFI ') + cfg.apSsid;
     if (cfg.apPass) s += ' PW ' + cfg.apPass;
     s += ' IP ' + AP_IP;
-    if (cfg.ssid && timeSource === 'ntp') s += ' HEIMNETZ IP ' + STA_IP;
+    if (cfg.ssid && timeSource === 'ntp') s += L(' HEIMNETZ IP ', ' HOME IP ') + STA_IP;
     return s;
   }
   function showOverlay(text, ms) { overlayText = toDisplayText(text); overlayUntil = millis() + ms; scrollPos = 0; }
@@ -392,7 +394,7 @@
   }
   function onLongPress() {
     cfg.apPass = ''; saveConfig();
-    showOverlay('WLAN-Passwort zurueckgesetzt - Hotspot ' + cfg.apSsid + ' ohne Passwort', 20000);
+    showOverlay(L('WLAN-Passwort zurueckgesetzt - Hotspot ', 'Wi-Fi password reset - hotspot ') + cfg.apSsid + L(' ohne Passwort', ' without password'), 20000);
     log(T('BOOT 5 s: Hotspot-Passwort gelöscht', 'BOOT 5 s: hotspot password cleared'));
   }
 
@@ -458,7 +460,7 @@
       text: cfg.text, text2: cfg.text2, on: cfg.on, bg: cfg.bg, ghost: cfg.ghost, chars: cfg.chars, charsmax: b.charsMax, rows: cfg.rows,
       width: cfg.width, thick: cfg.thick, slant: cfg.slant, bright: cfg.bright, speed: cfg.speed, gap: cfg.gap, fade: cfg.fade,
       flip: cfg.flip, clock: cfg.clock, tsrc: timeValid ? timeSource : 'none', now: Math.floor(deviceNow() / 1000), board: b.name,
-      ssid: cfg.ssid, apssid: cfg.apSsid, apopen: !cfg.apPass, apip: AP_IP, staip: cfg.ssid && timeSource === 'ntp' ? STA_IP : ''
+      ssid: cfg.ssid, apssid: cfg.apSsid, apopen: !cfg.apPass, apip: AP_IP, lang: cfg.lang || '', staip: cfg.ssid && timeSource === 'ntp' ? STA_IP : ''
     });
   }
   const NUM = ['ghost', 'chars', 'rows', 'width', 'thick', 'slant', 'bright', 'speed', 'gap', 'fade'];
@@ -479,7 +481,7 @@
   }
   function postDefaults() {
     const d = defaults();
-    for (const k of ['text', 'text2', 'ssid', 'pass', 'apSsid', 'apPass', 'clock']) d[k] = cfg[k];
+    for (const k of ['text', 'text2', 'ssid', 'pass', 'apSsid', 'apPass', 'clock', 'lang']) d[k] = cfg[k];
     cfg = d; applyConfig(true); saveConfig();
     log(T('Darstellung auf Standard zurückgesetzt', 'Look reset to defaults'));
     return reply(200, 'OK');
@@ -505,6 +507,14 @@
     restart(1500);
     return reply(200, 'OK');
   }
+  function postLang(a) {
+    const l = a.get('lang');
+    if (l !== 'de' && l !== 'en') return reply(400, 'lang');
+    // wie die Firmware: nur die Sprache speichern, ungespeicherte Vorschau bleibt ungespeichert
+    cfg.lang = l; saved.lang = l;
+    try { localStorage.setItem(SAVE_KEY + 'cfg', JSON.stringify(saved)); } catch (e) {}
+    return reply(200, 'OK');
+  }
   // Wird von der Einstellungsseite im Rahmen aufgerufen (statt fetch)
   function api(url, opt) {
     opt = opt || {};
@@ -518,6 +528,7 @@
         else if (path === '/api/defaults' && method === 'POST') resolve(postDefaults());
         else if (path === '/api/time' && method === 'POST') resolve(postTime(a));
         else if (path === '/api/wifi' && method === 'POST') resolve(postWifi(a));
+        else if (path === '/api/lang' && method === 'POST') resolve(postLang(a));
         else resolve(reply(404, 'Nicht gefunden'));
       }, 40 + Math.random() * 60);
     });

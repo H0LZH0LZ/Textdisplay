@@ -54,9 +54,13 @@ struct Config {
   bool clock = false;          // Uhrzeit statt Text anzeigen
   String ssid, pass;           // Heimnetz (optional)
   String apSsid = DEFAULT_AP_SSID, apPass = DEFAULT_AP_PASS;
+  String lang;                 // Sprache fuer Display-Meldungen und Konsole: "de", "en" oder leer (noch nicht gewaehlt = Deutsch)
 };
 
 static Config cfg;
+// Text in der eingestellten Sprache (Display-Meldungen und Konsole)
+static inline bool langEn() { return cfg.lang == "en"; }
+static inline const char *L(const char *de, const char *en) { return langEn() ? en : de; }
 static Preferences prefs;
 static Display lcd;
 static Seg16Renderer seg;
@@ -102,6 +106,7 @@ static void loadConfig() {
   cfg.pass   = prefs.getString("pass", cfg.pass);
   cfg.apSsid = prefs.getString("apssid", cfg.apSsid);
   cfg.apPass = prefs.getString("appass", cfg.apPass);
+  cfg.lang   = prefs.getString("lang", cfg.lang);
   prefs.end();
 }
 
@@ -127,6 +132,7 @@ static void saveConfig() {
   prefs.putString("pass", cfg.pass);
   prefs.putString("apssid", cfg.apSsid);
   prefs.putString("appass", cfg.apPass);
+  prefs.putString("lang", cfg.lang);
   prefs.end();
 }
 
@@ -377,10 +383,10 @@ static void showOverlay(const String &text, uint32_t ms) {
 }
 
 static String networkInfo() {
-  String s = "WLAN " + cfg.apSsid;
+  String s = String(L("WLAN ", "WIFI ")) + cfg.apSsid;
   if (cfg.apPass.length()) s += " PW " + cfg.apPass;
   s += " IP " + WiFi.softAPIP().toString();
-  if (WiFi.status() == WL_CONNECTED) s += " HEIMNETZ IP " + WiFi.localIP().toString();
+  if (WiFi.status() == WL_CONNECTED) s += String(L(" HEIMNETZ IP ", " HOME IP ")) + WiFi.localIP().toString();
   return s;
 }
 
@@ -414,6 +420,7 @@ static void handleGetConfig() {
   j += "\"ssid\":\"" + jsonEscape(cfg.ssid) + "\",\"apssid\":\"" + jsonEscape(cfg.apSsid) + "\",";
   j += "\"apopen\":" + String(cfg.apPass.isEmpty() ? "true" : "false") + ",";
   j += "\"apip\":\"" + WiFi.softAPIP().toString() + "\",";
+  j += "\"lang\":\"" + cfg.lang + "\",";
   j += "\"staip\":\"" + (WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : String()) + "\"}";
   server.send(200, "application/json", j);
 }
@@ -451,10 +458,11 @@ static void resetLookToDefaults() {
   d.ssid = cfg.ssid; d.pass = cfg.pass;
   d.apSsid = cfg.apSsid; d.apPass = cfg.apPass;
   d.clock = cfg.clock;
+  d.lang = cfg.lang;
   cfg = d;
   applyConfig(true);
   saveConfig();
-  Serial.println("Darstellung auf Standard zurueckgesetzt (Text und WLAN unveraendert)");
+  Serial.println(L("Darstellung auf Standard zurueckgesetzt (Text und WLAN unveraendert)", "Look reset to defaults (text and Wi-Fi unchanged)"));
 }
 
 static void handlePostDefaults() {
@@ -477,7 +485,7 @@ static void handlePostTime() {
   double ms = server.arg("t").toDouble();
   if (ms < 1.7e12) { server.send(400, "text/plain", "time"); return; }   // Fehlercodes: die Seite zeigt den Text in ihrer Sprache
   setTimeEpoch(ms / 1000.0, TIME_MANUAL);
-  Serial.println("Uhrzeit vom Browser uebernommen");
+  Serial.println(L("Uhrzeit vom Browser uebernommen", "Time taken from the browser"));
   server.send(200, "text/plain", "OK");
 }
 
@@ -506,6 +514,19 @@ static void handlePostWifi() {
   server.send(200, "text/plain", "OK");
   restartPending = true;
   restartAt = millis() + 1500;
+}
+
+// Sprache fuer Display-Meldungen und Konsole (die Einstellungsseite schickt sie beim Umschalten mit)
+static void handlePostLang() {
+  String l = server.arg("lang");
+  if (l != "de" && l != "en") { server.send(400, "text/plain", "lang"); return; }
+  if (cfg.lang != l) {
+    cfg.lang = l;
+    // nur die Sprache speichern: noch nicht gespeicherte Vorschau-Werte bleiben ungespeichert
+    prefs.begin("textdisplay", false); prefs.putString("lang", cfg.lang); prefs.end();
+    Serial.println(L("Sprache: Deutsch", "Language: English"));
+  }
+  server.send(200, "text/plain", "OK");
 }
 
 static void handleNotFound() {
@@ -549,6 +570,7 @@ static void setupNetwork() {
   server.on("/api/wifi", HTTP_POST, handlePostWifi);
   server.on("/api/defaults", HTTP_POST, handlePostDefaults);
   server.on("/api/time", HTTP_POST, handlePostTime);
+  server.on("/api/lang", HTTP_POST, handlePostLang);
   server.onNotFound(handleNotFound);
   server.begin();
 }
@@ -556,7 +578,35 @@ static void setupNetwork() {
 // ---------------------------------------------------------------- Konsole
 
 static void printHelp() {
-  Serial.println(F(
+  if (langEn()) Serial.println(F(
+    "\nTextdisplay - just type the text and press Enter.\n"
+    "Commands start with / :\n"
+    "  /text <text>          set a text that itself starts with / (two rows: upper row)\n"
+    "  /text2 <text>         text of the lower row (with /rows 2)\n"
+    "  /color <RRGGBB>       segment color (e.g. /color 2060FF)\n"
+    "  /background <RRGGBB>  background color\n"
+    "  /ghost <0-30>         brightness of unlit segments in % (0 = off)\n"
+    "  /chars <3-" CHARS_MAX_STR ">         characters per row (clock: from 6 with seconds and year)\n"
+    "  /rows <1|2>           one or two rows (two rows with the clock: date below)\n"
+    "  /width <30-90>        character width in % of the height\n"
+    "  /thickness <5-20>     stroke thickness in % of the height\n"
+    "  /slant <0-30>         slant in %\n"
+    "  /brightness <5-100>   brightness in %\n"
+    "  /speed <1-10>         scroll speed (characters/s)\n"
+    "  /gap <0-10>           blanks before the scrolling text restarts\n"
+    "  /fade <0-500>         cross-fade per scroll step in ms (0 = off)\n"
+    "  /flip <0|1>           rotate the display by 180 degrees\n"
+    "  /clock <0|1>          show the time instead of the text\n"
+    "  /time [HH:MM[:SS]]    show the time or set it by hand\n"
+    "  /wifi <SSID> [pass]   connect to a home network (without SSID: disconnect)\n"
+    "  /hotspot <SSID> [PW]  set up the own hotspot (without PW = open, else min. 8 characters)\n"
+    "  /lang <de|en>         language of console and display messages (Sprache)\n"
+    "  /info                 show settings and network\n"
+    "  /defaults             look to defaults (text and Wi-Fi stay)\n"
+    "  /reset                factory reset (everything, including text and Wi-Fi)\n"
+    "  /restart              restart the controller\n"
+    "  /help                 this help"));
+  else Serial.println(F(
     "\nTextdisplay - Text einfach eintippen und Enter druecken.\n"
     "Befehle beginnen mit / :\n"
     "  /text <Text>          Text setzen, der selbst mit / beginnt (zweizeilig: obere Zeile)\n"
@@ -578,6 +628,7 @@ static void printHelp() {
     "  /time [HH:MM[:SS]]    Uhrzeit anzeigen bzw. von Hand stellen\n"
     "  /wifi <SSID> [Passw]  mit Heimnetz verbinden (ohne SSID: trennen)\n"
     "  /hotspot <SSID> [PW]  eigenen Hotspot einstellen (ohne PW = offen, sonst min. 8 Zeichen)\n"
+    "  /lang <de|en>         Sprache von Konsole und Display-Meldungen (language)\n"
     "  /info                 Einstellungen und Netzwerk anzeigen\n"
     "  /defaults             Darstellung auf Standard (Text und WLAN bleiben)\n"
     "  /reset                Werkseinstellungen (alles, auch Text und WLAN)\n"
@@ -586,29 +637,32 @@ static void printHelp() {
 }
 
 static void printTime() {
-  if (!timeValid()) { Serial.println("Uhrzeit: noch nicht gestellt"); return; }
+  if (!timeValid()) { Serial.println(L("Uhrzeit: noch nicht gestellt", "Time: not set yet")); return; }
   time_t now = time(nullptr);
   struct tm tm;
   localtime_r(&now, &tm);
-  Serial.printf("Uhrzeit: %02d.%02d.%04d %02d:%02d:%02d (%s)\n", tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900,
-                tm.tm_hour, tm.tm_min, tm.tm_sec, timeSource == TIME_NTP ? "NTP" : "manuell");
+  Serial.printf(L("Uhrzeit: %02d.%02d.%04d %02d:%02d:%02d (%s)\n", "Time: %02d.%02d.%04d %02d:%02d:%02d (%s)\n"), tm.tm_mday, tm.tm_mon + 1, tm.tm_year + 1900,
+                tm.tm_hour, tm.tm_min, tm.tm_sec, timeSource == TIME_NTP ? "NTP" : L("manuell", "manual"));
 }
 
 static void printInfo() {
   Serial.printf("Board: %s\n", BOARD_NAME);
-  Serial.printf("Anzeige: %s, Text: %s\n", cfg.clock ? "Uhrzeit" : "Text", cfg.text.c_str());
-  if (cfg.rows > 1) Serial.printf("Text Zeile 2: %s\n", cfg.text2.c_str());
+  Serial.printf(L("Anzeige: %s, Text: %s\n", "Shows: %s, text: %s\n"), cfg.clock ? L("Uhrzeit", "time") : "Text", cfg.text.c_str());
+  if (cfg.rows > 1) Serial.printf(L("Text Zeile 2: %s\n", "Text row 2: %s\n"), cfg.text2.c_str());
   printTime();
-  Serial.printf("Farbe %06X, Hintergrund %06X, unbeleuchtet %d%%\n", (unsigned)cfg.on, (unsigned)cfg.bg, cfg.ghost);
-  Serial.printf("Zeilen %d, Zeichen je Zeile %d (max. %d), Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
+  Serial.printf(L("Farbe %06X, Hintergrund %06X, unbeleuchtet %d%%\n", "Color %06X, background %06X, unlit %d%%\n"), (unsigned)cfg.on, (unsigned)cfg.bg, cfg.ghost);
+  Serial.printf(L("Zeilen %d, Zeichen je Zeile %d (max. %d), Breite %d%%, Staerke %d%%, Schraeg %d%%, Hell %d%%\n",
+                  "Rows %d, characters per row %d (max. %d), width %d%%, thickness %d%%, slant %d%%, brightness %d%%\n"),
                 cfg.rows, cfg.chars, CHARS_MAX, cfg.width, cfg.thick, cfg.slant, cfg.bright);
-  Serial.printf("Tempo %d Zeichen/s, Abstand %d Leerstellen, Ueberblendung %d ms, gedreht %d\n", cfg.speed, cfg.gap, cfg.fade, cfg.flip);
-  Serial.printf("Hotspot: %s (Passwort: %s) -> http://%s/\n", cfg.apSsid.c_str(),
-                cfg.apPass.length() ? cfg.apPass.c_str() : "(offen)", WiFi.softAPIP().toString().c_str());
+  Serial.printf(L("Tempo %d Zeichen/s, Abstand %d Leerstellen, Ueberblendung %d ms, gedreht %d\n",
+                  "Speed %d characters/s, gap %d blanks, cross-fade %d ms, rotated %d\n"), cfg.speed, cfg.gap, cfg.fade, cfg.flip);
+  Serial.printf(L("Hotspot: %s (Passwort: %s) -> http://%s/\n", "Hotspot: %s (password: %s) -> http://%s/\n"), cfg.apSsid.c_str(),
+                cfg.apPass.length() ? cfg.apPass.c_str() : L("(offen)", "(open)"), WiFi.softAPIP().toString().c_str());
   if (cfg.ssid.length())
-    Serial.printf("Heimnetz: %s, %s\n", cfg.ssid.c_str(),
-                  WiFi.status() == WL_CONNECTED ? ("http://" + WiFi.localIP().toString() + "/ bzw. http://" HOSTNAME ".local/").c_str()
-                                                : "nicht verbunden");
+    Serial.printf(L("Heimnetz: %s, %s\n", "Home network: %s, %s\n"), cfg.ssid.c_str(),
+                  WiFi.status() == WL_CONNECTED ? ("http://" + WiFi.localIP().toString() + L("/ bzw. http://", "/ or http://") + HOSTNAME ".local/").c_str()
+                                                : L("nicht verbunden", "not connected"));
+  Serial.printf(L("Sprache: %s (/lang de|en)\n", "Language: %s (/lang de|en)\n"), langEn() ? "English" : "Deutsch");
 }
 
 static bool isNumber(const String &s) {
@@ -628,8 +682,9 @@ static void setText(const String &t, int row = 1) {
   (row == 2 ? cfg.text2 : cfg.text) = t;
   applyConfig(false);
   saveConfig();
-  Serial.printf("Text%s gespeichert: %s\n", row == 2 ? " Zeile 2" : "", (row == 2 ? cfg.text2 : cfg.text).c_str());
-  if (row == 2 && cfg.rows < 2) Serial.println("Hinweis: Zeile 2 erscheint erst mit /rows 2");
+  if (row == 2) Serial.printf(L("Text Zeile 2 gespeichert: %s\n", "Text row 2 saved: %s\n"), cfg.text2.c_str());
+  else Serial.printf(L("Text gespeichert: %s\n", "Text saved: %s\n"), cfg.text.c_str());
+  if (row == 2 && cfg.rows < 2) Serial.println(L("Hinweis: Zeile 2 erscheint erst mit /rows 2", "Note: row 2 only appears with /rows 2"));
 }
 
 // Zeilen, die mit "/" beginnen, sind Befehle (z.B. "/brightness 50").
@@ -668,7 +723,7 @@ static void handleCommand(String line) {
   else if (cmd == "time") {
     int hh, mm, ss = 0;
     if (sscanf(arg.c_str(), "%d:%d:%d", &hh, &mm, &ss) < 2 || hh > 23 || mm > 59 || ss > 59 || hh < 0 || mm < 0 || ss < 0) {
-      Serial.println("Fehler: /time HH:MM oder /time HH:MM:SS");
+      Serial.println(L("Fehler: /time HH:MM oder /time HH:MM:SS", "Error: /time HH:MM or /time HH:MM:SS"));
       return;
     }
     // Datum beibehalten, falls bekannt; sonst ein beliebiges Datum (Winterzeit)
@@ -688,35 +743,41 @@ static void handleCommand(String line) {
     if (cmd == "wifi") { cfg.ssid = ssid; cfg.pass = pw; }
     else {
       if (pw.length() && pw.length() < 8) {
-        Serial.println("Fehler: /hotspot <SSID> [Passwort mit min. 8 Zeichen]");
+        Serial.println(L("Fehler: /hotspot <SSID> [Passwort mit min. 8 Zeichen]", "Error: /hotspot <SSID> [password with min. 8 characters]"));
         return;
       }
       cfg.apSsid = ssid; cfg.apPass = pw;
     }
     saveConfig();
-    Serial.println("Gespeichert, starte neu ...");
+    Serial.println(L("Gespeichert, starte neu ...", "Saved, restarting ..."));
     delay(300);
     ESP.restart();
   }
   else if (cmd == "wifi" && none) {          // "/wifi" allein: Heimnetz trennen
     cfg.ssid = ""; cfg.pass = "";
     saveConfig();
-    Serial.println("Heimnetz entfernt, starte neu ...");
+    Serial.println(L("Heimnetz entfernt, starte neu ...", "Home network removed, restarting ..."));
     delay(300);
     ESP.restart();
+  }
+  else if (cmd == "lang" && (arg == "de" || arg == "en")) {
+    cfg.lang = arg;
+    saveConfig();
+    Serial.println(L("Sprache: Deutsch", "Language: English"));
+    return;
   }
   else if (cmd == "info" && none) { printInfo(); return; }
   else if (cmd == "defaults" && none) { resetLookToDefaults(); return; }
   else if (cmd == "reset" && none) {
     prefs.begin("textdisplay", false); prefs.clear(); prefs.end();
-    Serial.println("Werkseinstellungen geladen, starte neu ...");
+    Serial.println(L("Werkseinstellungen geladen, starte neu ...", "Factory settings loaded, restarting ..."));
     delay(300);
     ESP.restart();
   }
   else if (cmd == "restart" && none) ESP.restart();
   else if ((cmd == "help" || cmd == "?") && none) { printHelp(); return; }
   else {
-    Serial.printf("Unbekannter Befehl oder falsche Angabe: /%s  (/help zeigt alle Befehle)\n", line.c_str());
+    Serial.printf(L("Unbekannter Befehl oder falsche Angabe: /%s  (/help zeigt alle Befehle)\n", "Unknown command or invalid value: /%s  (/help lists all commands)\n"), line.c_str());
     return;
   }
 
@@ -754,7 +815,7 @@ static void onSingleClick() {
   cfg.flip = !cfg.flip;
   applyConfig(false);
   saveConfig();
-  Serial.printf("Taste: Anzeige gedreht (%d)\n", cfg.flip);
+  Serial.printf(L("Taste: Anzeige gedreht (%d)\n", "Button: display rotated (%d)\n"), cfg.flip);
 }
 
 static void onDoubleClick() {
@@ -764,15 +825,15 @@ static void onDoubleClick() {
   } else {
     showOverlay(networkInfo(), 30000);
   }
-  Serial.println("Taste: WLAN-Info");
+  Serial.println(L("Taste: WLAN-Info", "Button: Wi-Fi info"));
 }
 
 static void onLongPress() {
   cfg.apPass = "";
   saveConfig();
   WiFi.softAP(cfg.apSsid.c_str());        // Hotspot sofort ohne Passwort neu starten
-  showOverlay("WLAN-Passwort zurueckgesetzt - Hotspot " + cfg.apSsid + " ohne Passwort", 20000);
-  Serial.println("Taste: WLAN-Passwort zurueckgesetzt, Hotspot ist offen");
+  showOverlay(String(L("WLAN-Passwort zurueckgesetzt - Hotspot ", "Wi-Fi password reset - hotspot ")) + cfg.apSsid + L(" ohne Passwort", " without password"), 20000);
+  Serial.println(L("Taste: WLAN-Passwort zurueckgesetzt, Hotspot ist offen", "Button: Wi-Fi password reset, hotspot is open"));
 }
 
 static void pollButton() {

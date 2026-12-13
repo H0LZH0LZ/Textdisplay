@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Textdisplay – Demo</title>
+<meta name="description" content="Textdisplay im Browser ausprobieren: die echte Einstellungsseite des Geräts mit simuliertem Display, ohne Hardware.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%235f6368'/%3E%3Cpath fill='%23fff' d='M7 6h18l-2 3H9zM14.5 10h3v6.5h-3zM14.5 17.5h3V24h-3zM7 23h16l2 3H7z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script>
+// Darstellung und Sprache wie auf der Projektseite (gleiche Schlüssel)
+(function () {
+  try {
+    var d = document.documentElement, K = 'textdisplay.';
+    var t = localStorage.getItem(K + 'theme');
+    if (t === 'light' || t === 'dark') { d.setAttribute('data-theme', t); d.style.colorScheme = t; }
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var l = (q === 'de' || q === 'en') ? q : localStorage.getItem(K + 'lang');
+    if (l !== 'de' && l !== 'en') l = /^de/i.test(navigator.language || '') ? 'de' : 'en';
+    d.lang = l;
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --rad: 4px;
+  --bg: #f2f2f5; --card: #fff; --card2: #f2f2f5; --fg: #000; --mute: #38383d; --line: #e3e3e8; --hov: #e9e9ee;
+  --acc: #5f6368; --accfg: #fff; --warn: #c2410c; --warnbg: #fff1e8;
+  --sans: 'Raleway', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  --bg: #000; --card: #1c1c1e; --card2: #000; --fg: #fff; --mute: #d0d0d6; --line: #2c2c2e; --hov: #2c2c2e;
+  --acc: #a1a1aa; --accfg: #0b0b0d; --warn: #ff9f0a; --warnbg: #2e1f05;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000; --card: #1c1c1e; --card2: #000; --fg: #fff; --mute: #d0d0d6; --line: #2c2c2e; --hov: #2c2c2e;
+    --acc: #a1a1aa; --accfg: #0b0b0d; --warn: #ff9f0a; --warnbg: #2e1f05;
+  }
+}
+html[lang="de"] [data-l="en"], html[lang="en"] [data-l="de"] { display: none !important; }
+* { box-sizing: border-box; }
+html { background: var(--card); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg); font: 300 16px/1.45 var(--sans); letter-spacing: .01em;
+  -webkit-font-smoothing: antialiased;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+b { font-weight: 600; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+button { font: inherit; color: inherit; letter-spacing: inherit; }
+
+header { position: sticky; top: 0; z-index: 10; height: 64px; display: flex; align-items: center; gap: 10px;
+  padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--line); }
+header .back { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--rad);
+  text-decoration: none; font-size: 22px; }
+header .back:hover { background: var(--hov); }
+header h1 { margin: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { font-size: 13px; font-weight: 600; background: var(--acc); color: var(--accfg); border-radius: var(--rad); padding: 2px 7px; }
+header .sp { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: var(--card2); }
+.seg button { min-height: 40px; min-width: 44px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; font-size: 14px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--hov); }
+.seg button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); font-weight: 600; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+.intro { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-left: 4px solid var(--warn); background: var(--warnbg); border-radius: var(--rad); font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--rad); padding: 16px; }
+.devcol { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 12px; }
+.pcbbox { display: flex; flex-direction: column; gap: 8px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); font-weight: 600; margin: 0 0 10px; }
+
+/* Platine mit Display */
+.pcb { background: #15161a; border-radius: 10px; padding: 16px; box-shadow: inset 0 0 0 1px #2a2c33; }
+.bezel { background: #050505; border-radius: 4px; padding: 8px; box-shadow: inset 0 0 0 1px #222; }
+#lcd { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; background: #000;
+  transition: filter .2s; }
+.pcbrow { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: #c9ccd3; font-size: 13px; }
+.pcbrow .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw { min-width: 72px; min-height: 40px; padding: 0 10px; border: 1px solid #3a3d46; border-radius: 6px; background: #262830; color: #f2f3f5;
+  font: 600 13px/1 var(--mono); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.hw:hover { background: #30333c; }
+.hw.down { background: #4a4e5a; transform: translateY(1px); }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.ctl .lab { font-size: 13px; color: var(--mute); }
+.help { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--mute); }
+.help li { padding: 3px 0; }
+.help kbd { font: 600 12px var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; background: var(--card2); color: var(--fg); }
+#evt { min-height: 1.4em; font-size: 14px; color: var(--mute); opacity: 0; }
+#evt.show { animation: evt 4s ease forwards; }
+@keyframes evt { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.linkbtn { border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; font-size: 14px; color: var(--mute); }
+
+/* Handy mit Einstellungsseite */
+.phone { border: 10px solid #1d1e22; border-radius: 28px; background: #1d1e22; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.phone .bar { display: flex; align-items: center; gap: 8px; background: #2b2d33; color: #e8e9ec; padding: 8px 12px; font: 13px var(--mono);
+  border-radius: 18px 18px 0 0; }
+.phone .bar .url { flex: 1; background: #1d1e22; border-radius: 12px; padding: 4px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#dev { display: block; width: 100%; height: 900px; border: 0; background: #f5f6f8; }
+.note { font-size: 13px; color: var(--mute); margin: 8px 4px 0; }
+footer { text-align: center; font-size: 12px; color: var(--mute); opacity: .7; padding: 8px 16px 24px; }
+
+@media (max-width: 480px) { header .badge { display: none; } header h1 { font-size: 18px; } }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px; }
+  /* Handy: Display bleibt oben stehen, darunter die Einstellungsseite, danach Board und Tasten */
+  .devcol { display: contents; }
+  .pcbbox { position: sticky; top: 64px; z-index: 5; order: 1; margin: 0 -12px; padding: 8px 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .phonecol { order: 2; }
+  .devcol .card { order: 3; }
+  .intro { order: 0; }
+  #evt { margin: 4px 0; }
+  .pcb { padding: 10px; }
+  .pcbrow { margin-top: 8px; }
+  .phone { border-width: 6px; border-radius: 20px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../" aria-label="Zur Projektseite / Back to project page" title="Projektseite / Project page">‹</a>
+  <h1>Textdisplay <span data-l="de">Demo</span><span data-l="en">demo</span></h1>
+  <span class="badge">v1.0</span>
+  <span class="sp"></span>
+  <div class="seg" id="langSel" aria-label="Sprache / Language"><button type="button" data-v="de">DE</button><button type="button" data-v="en">EN</button></div>
+</header>
+
+<main>
+  <p class="intro">
+    <span data-l="de"><b>Simulation im Browser, kein Gerät nötig.</b> Im Handy-Rahmen steht genau die Einstellungsseite, die das Display über seinen Hotspot ausliefert.
+      Was du dort änderst, zeigt das Display sofort. <b>Speichern</b> merkt sich der Browser wie das Gerät.</span>
+    <span data-l="en"><b>Simulation in the browser, no device needed.</b> The phone frame holds exactly the settings page the display serves via its hotspot (in German, as on the device).
+      Changes show on the display right away. <b>Speichern</b> (save) is remembered by the browser like on the device.</span>
+  </p>
+
+  <div class="devcol">
+    <div class="pcbbox">
+    <div class="pcb">
+      <div class="bezel"><canvas id="lcd" width="160" height="80" role="img" aria-label="Simuliertes Display / Simulated display"></canvas></div>
+      <div class="pcbrow">
+        <span class="name" id="boardName"></span>
+        <button type="button" class="hw" id="bootBtn" title="BOOT: 1× drehen · 2× WLAN-Info · 5 s halten Passwort löschen">BOOT</button>
+        <button type="button" class="hw" id="rstBtn" title="RESET: Neustart">RESET</button>
+      </div>
+    </div>
+    <div id="evt" role="status" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2>Board</h2>
+      <div class="ctl">
+        <div class="seg" id="boardSel"><button type="button" data-v="s2">ESP32-S2-LCD-0.96</button><button type="button" data-v="s3">T-Display-S3</button></div>
+      </div>
+      <p class="note"><span data-l="de">Das S3 schafft bis zu 8 Zeichen je Zeile, mit 6 und mehr zeigt die Uhr Sekunden und Jahr.</span>
+        <span data-l="en">The S3 fits up to 8 characters per row; from 6 on the clock shows seconds and the year.</span></p>
+    </div>
+    <div class="card">
+      <h2><span data-l="de">Tasten am Gerät</span><span data-l="en">Buttons on the device</span></h2>
+      <ul class="help">
+        <li><kbd>BOOT</kbd> 1× – <span data-l="de">Anzeige um 180° drehen</span><span data-l="en">rotate the display by 180°</span></li>
+        <li><kbd>BOOT</kbd> 2× – <span data-l="de">WLAN-Name und Adresse als Lauftext, erneut 2× blendet aus</span><span data-l="en">Wi-Fi name and address as marquee, 2× again hides it</span></li>
+        <li><kbd>BOOT</kbd> <span data-l="de">5 s halten – Hotspot-Passwort löschen (zählt 3 – 2 – 1)</span><span data-l="en">hold 5 s – clear hotspot password (counts 3 – 2 – 1)</span></li>
+        <li><kbd>RESET</kbd> – <span data-l="de">Neustart, Gespeichertes bleibt; nicht Gespeichertes ist weg</span><span data-l="en">restart, saved settings stay; unsaved changes are lost</span></li>
+      </ul>
+      <p class="note"><button type="button" class="linkbtn" id="wipeBtn"><span data-l="de">Demo zurücksetzen</span><span data-l="en">Reset demo</span></button></p>
+    </div>
+  </div>
+
+  <div class="phonecol">
+    <div class="phone">
+      <div class="bar"><span aria-hidden="true">🔒</span><span class="url">http://192.168.4.1</span></div>
+      <iframe id="dev" title="Einstellungsseite des Displays / Settings page of the display"></iframe>
+    </div>
+    <p class="note"><span data-l="de">WLAN-Daten werden nur hier im Browser gespeichert. Ein Heimnetz wird simuliert: Nach dem Neustart kommt die Uhrzeit „aus dem Internet“.</span>
+      <span data-l="en">Wi-Fi data is only stored here in the browser. A home network is simulated: after the restart the time comes “from the internet”.</span></p>
+  </div>
+</main>
+<footer>© Christian Holz</footer>
+
+<script>const TD_DATA = /*@DATA@*/;</script>
+<script>
+/*@JS@*/
+</script>
+<script>
+(function () {
+  var d = document.documentElement;
+  function sync() { document.querySelectorAll('#langSel button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === d.lang ? 'true' : 'false'); }); }
+  document.querySelectorAll('#langSel button').forEach(function (b) {
+    b.addEventListener('click', function () { d.lang = b.dataset.v; try { localStorage.setItem('textdisplay.lang', d.lang); } catch (e) {} sync(); });
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

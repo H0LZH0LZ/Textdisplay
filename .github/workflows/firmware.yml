@@ -1,7 +1,7 @@
 # Baut die Firmware bei jeder Aenderung auf main und stellt sie bereit:
 #  - Release "latest": textdisplay.bin (Waveshare ESP32-S2-LCD-0.96, Standard),
 #    textdisplay-t-display-s3.bin (LILYGO T-Display-S3) und Textdisplay-Arduino.zip
-#  - optional GitHub Pages: Web-Flasher-Seite (Repository-Variable ENABLE_PAGES = true)
+#  - optional GitHub Pages: Projektseite mit Web-Flasher und Demo unter demo/ (Repository-Variable ENABLE_PAGES = true)
 name: Firmware
 
 on:
@@ -47,6 +47,7 @@ jobs:
           cp .pio/build/t-display-s3/textdisplay.bin dist/textdisplay-t-display-s3.bin
           zip -r dist/Textdisplay-Arduino.zip Textdisplay
           cp web/index.html site/
+          python3 tools/gen_demo.py site/demo/index.html
           cp dist/textdisplay.bin dist/textdisplay-t-display-s3.bin site/
           cp docs/Anleitung-A4.pdf docs/Anleitung-A4-EN.pdf site/
           for m in manifest.json manifest-s3.json; do

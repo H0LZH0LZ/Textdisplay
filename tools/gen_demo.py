@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Erzeugt die Demo-Seite des Textdisplays: eine einzelne HTML-Datei, die ohne Gerät im Browser läuft.
+
+Die Seite besteht aus
+  - web/demo/demo.html   Rahmen (Kopfleiste, Platine mit Display, Handy-Rahmen), DE/EN
+  - web/demo/demo.js     Anzeige wie in der Firmware (Portierung aus Textdisplay.ino und seg16.h)
+                         und Ersatz für die Schnittstellen /api/… des Geräts
+  - der echten Einstellungsseite aus Textdisplay/webpage.h; ihr fetch() wird auf die Ersatzschicht
+    umgeleitet, sonst bleibt sie unverändert.
+Zeichensatz, Standardwerte, Wertebereiche, Tasten-Zeiten und Board-Daten liest das Skript aus den
+Firmware-Quellen. So passt die Demo immer zur Firmware.
+
+Aufruf:  python3 tools/gen_demo.py [ausgabe]      (Standard: site/demo/index.html)
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FW = os.path.join(ROOT, 'Textdisplay')
+DEMO = os.path.join(ROOT, 'web', 'demo')
+
+
+def read(*p):
+    with open(os.path.join(*p), encoding='utf-8') as f:
+        return f.read()
+
+
+def fail(msg):
+    sys.exit('gen_demo: ' + msg)
+
+
+def font(seg16):
+    """SEG_FONT[95] aus seg16.h als Liste von Bitmasken."""
+    bits = {m.group(1): 1 << int(m.group(2)) for m in re.finditer(r'(S_\w+)\s*=\s*1u\s*<<\s*(\d+)', seg16)}
+    m = re.search(r'SEG_FONT\[95\]\s*=\s*\{(.*?)\n\};', seg16, re.S)
+    if not m or len(bits) != 17:
+        fail('SEG_FONT oder Segmentnamen in seg16.h nicht gefunden')
+    body = re.sub(r'//[^\n]*', '', m.group(1))
+    out = []
+    for e in (x.strip() for x in body.split(',')):
+        if not e:
+            continue
+        v = 0
+        for part in e.split('|'):
+            part = part.strip()
+            v |= bits[part] if part in bits else int(part, 0)
+        out.append(v)
+    if len(out) != 95:
+        fail('SEG_FONT hat %d statt 95 Einträge' % len(out))
+    return out
+
+
+def defaults(ino):
+    """Standardwerte aus struct Config und den #defines."""
+    defs = dict(re.findall(r'#define\s+(\w+)\s+"([^"]*)"', ino))
+    m = re.search(r'struct Config \{(.*?)\n\};', ino, re.S)
+    if not m:
+        fail('struct Config nicht gefunden')
+    d = {'text': '', 'text2': '', 'ssid': '', 'pass': ''}
+    for typ, name, val in re.findall(r'^\s*(int|bool|uint32_t)\s+(\w+)\s*=\s*([^;]+);', m.group(1), re.M):
+        val = val.strip()
+        d[name] = (val == 'true') if typ == 'bool' else int(val, 0)
+    for name, macro in re.findall(r'(\w+)\s*=\s*(DEFAULT_\w+)', m.group(1)):
+        d[name] = defs.get(macro, '')
+    for k in ('on', 'bg', 'chars', 'rows', 'width', 'thick', 'slant', 'bright', 'speed', 'gap', 'fade', 'ghost', 'flip', 'clock', 'apSsid', 'apPass'):
+        if k not in d:
+            fail('Standardwert %s fehlt' % k)
+    return d
+
+
+def ranges(ino):
+    """Wertebereiche aus clampConfig()."""
+    r = {}
+    for k, lo, hi in re.findall(r'cfg\.(\w+)\s*=\s*constrain\(cfg\.\1,\s*(\w+),\s*(\w+)\)', ino):
+        r[k] = [int(lo), hi if hi == 'CHARS_MAX' else int(hi)]
+    if len(r) < 10:
+        fail('Wertebereiche in clampConfig() nicht gefunden')
+    return r
+
+
+def board(header):
+    h = read(FW, header)
+    v = dict(re.findall(r'#define\s+(LCD_W|LCD_H|CHARS_MAX)\s+(\d+)', h))
+    name = re.search(r'#define\s+BOARD_NAME\s+"([^"]+)"', h)
+    if len(v) != 3 or not name:
+        fail('Board-Daten in %s unvollständig' % header)
+    return {'w': int(v['LCD_W']), 'h': int(v['LCD_H']), 'charsMax': int(v['CHARS_MAX']), 'name': name.group(1)}
+
+
+def device_page():
+    """Einstellungsseite aus webpage.h; fetch() geht an die Ersatzschicht im übergeordneten Fenster."""
+    m = re.search(r'R"HTML\((.*)\)HTML"', read(FW, 'webpage.h'), re.S)
+    if not m:
+        fail('INDEX_HTML in webpage.h nicht gefunden')
+    page = m.group(1)
+    hook = '<script>window.fetch=function(u,o){return parent.TD.api(u,o)};</script>'
+    if '<head>' not in page:
+        fail('<head> fehlt in der Einstellungsseite')
+    return page.replace('<head>', '<head>' + hook, 1)
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'site', 'demo', 'index.html')
+    ino = read(FW, 'Textdisplay.ino')
+    data = {
+        'font': font(read(FW, 'seg16.h')),
+        'defaults': defaults(ino),
+        'ranges': ranges(ino),
+        'maxLen': int(re.search(r'#define\s+MAX_TEXT_LEN\s+(\d+)', ino).group(1)),
+        'defines': {k: int(v) for k, v in re.findall(r'#define\s+(\w+_MS)\s+(\d+)', ino)},
+        'boards': {'s2': board('st7735.h'), 's3': board('st7789_tdisplay_s3.h')},
+        'page': device_page(),
+    }
+    js_data = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    shell = read(DEMO, 'demo.html')
+    for mark in ('/*@DATA@*/', '/*@JS@*/'):
+        if shell.count(mark) != 1:
+            fail('Markierung %s fehlt in demo.html' % mark)
+    html = shell.replace('/*@DATA@*/', js_data).replace('/*@JS@*/', read(DEMO, 'demo.js').replace('</script', '<\\/script'))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(html)
+    print('%s: %d Byte' % (os.path.relpath(out, ROOT), len(html.encode('utf-8'))))
+
+
+if __name__ == '__main__':
+    main()

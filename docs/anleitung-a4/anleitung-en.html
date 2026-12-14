@@ -171,7 +171,14 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   </div>
 </div>
 
-<p class="more">All settings, Wi-Fi, password and more help: <b>see back</b><br>Project page: <a href="https://h0lzh0lz.github.io/esp32-textdisplay/"><b>h0lzh0lz.github.io/esp32-textdisplay</b></a></p>
+<div class="section">
+  <h2>Which characters work?</h2>
+  <p style="margin:0">Letters (always upper case), digits and most punctuation. Umlauts are spelled out
+    (ä → AE, ö → OE, ü → UE, ß → SS), accents are dropped (é → E). Emojis and : ; @ ~ are removed.
+    At most 200 characters, kept without power.</p>
+</div>
+
+<p class="more">All settings, clock, Wi-Fi, password and troubleshooting: <b>see back</b><br>Project page: <a href="https://h0lzh0lz.github.io/esp32-textdisplay/"><b>h0lzh0lz.github.io/esp32-textdisplay</b></a></p>
 
 <div class="foot"><span>Wi-Fi: <b>Textdisplay</b></span><span>Password: none (default)</span><span>Address: <b>192.168.4.1</b></span></div>
 </div>
@@ -231,20 +238,13 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   </div>
 </div>
 
-<div class="section">
-  <h2>Which characters work?</h2>
-  <p style="margin:0">Letters (always upper case), digits and most punctuation. Umlauts are spelled out
-    (ä → AE, ö → OE, ü → UE, ß → SS), accents are dropped (é → E). Emojis and : ; @ ~ are removed.
-    At most 200 characters, kept without power.</p>
-</div>
-
 <div class="section box">
   <h2>Troubleshooting</h2>
   <table class="nw">
     <tr><td class="k">Wi-Fi not visible</td><td>Unplug briefly.</td>
         <td class="k">Display dark</td><td>Check cable/charger.</td></tr>
     <tr><td class="k">Page won’t load</td><td>Mobile data off, <span class="mono">192.168.4.1</span></td>
-        <td class="k">Characters missing</td><td>not displayable (see above).</td></tr>
+        <td class="k">Characters missing</td><td>not displayable (see front).</td></tr>
     <tr><td class="k">Upside down</td><td>Press BOOT once.</td>
         <td class="k">Forgot password</td><td>Hold BOOT for 5 s.</td></tr>
     <tr><td class="k">Clock shows ----</td><td>Open page, take over time.</td>

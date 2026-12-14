@@ -73,7 +73,9 @@ table.fix { font-size: 9.8pt; }
 table.fix td.k { width: 34mm; }
 .front .box h2 { margin-bottom: 1.5mm; }
 table.fix td { padding: 1mm 2mm 1mm 0; }
-.more { margin: 11mm 0 0; padding: 2.5mm 4mm; border: 0.4mm solid var(--accent); border-radius: 2mm; text-align: center; }
+.more a { color: inherit; text-decoration: none; }
+.front .more { position: absolute; left: 15mm; right: 15mm; bottom: 18mm; margin: 0; }   /* Verweis unten über der Fußzeile */
+.more { line-height: 1.6; margin: 11mm 0 0; padding: 2.5mm 4mm; border: 0.4mm solid var(--accent); border-radius: 2mm; text-align: center; }
 .page:last-child { break-after: auto; }
 .row3 { display: grid; grid-template-columns: 52mm 1fr; gap: 6mm; align-items: center; }
 .charsrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
@@ -94,7 +96,7 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
 .box { background: var(--soft); border-radius: 2mm; padding: 2.4mm 4mm; }
 /* Vorderseite: die vier Schritte untereinander, Bild jeweils rechts daneben */
 .front .steps { display: flex; flex-direction: column; gap: 0; margin-top: 2mm; }
-.front .step { display: grid; grid-template-columns: 1fr 52mm; column-gap: 8mm; row-gap: 1mm; align-items: start; padding: 2.2mm 0; border-bottom: 0.3mm solid #e3e3e8; }
+.front .step { display: grid; grid-template-columns: 1fr 52mm; column-gap: 8mm; row-gap: 1mm; align-items: start; padding: 4mm 0; border-bottom: 0.3mm solid #e3e3e8; }
 .front .step:last-child { border-bottom: 0; }
 .front .step:not(:has(.frame, .url, .shot)) > * { grid-column: 1 / -1; }   /* ohne Bild: ganze Breite */
 .front .step h3 { grid-column: 1; border-bottom: 0; padding-bottom: 0; }
@@ -165,32 +167,11 @@ table.cmds td { padding: .4mm 2mm .4mm 0; }
   <div class="step">
     <h3><span>4</span>Change text</h3>
     <img class="shot" src="ui_text_en.png" alt="Text field of the settings page">
-    <p>Type the text – done. The display shows it right away, it is saved automatically.</p>
+    <p>Type the text – done. The display shows it right away, it is saved automatically. Then reconnect the phone to the usual Wi-Fi.</p>
   </div>
 </div>
 
-<div class="cols section">
-  <div>
-    <h2>Good to know</h2>
-    <ul>
-      <li>Only upper case is shown. Umlauts are spelled out (ä → AE).</li>
-      <li>Long texts step through character by character.</li>
-      <li>Color, font size, brightness and marquee are set further down the page. The menu <b>☰</b> at the top left switches the language.</li>
-      <li>Afterwards, reconnect your phone to your usual Wi-Fi.</li>
-    </ul>
-  </div>
-  <div class="box">
-    <h2>If something goes wrong</h2>
-    <table class="fix">
-      <tr><td class="k">No Wi-Fi</td><td>Unplug briefly.</td></tr>
-      <tr><td class="k">Page won’t load</td><td>Turn off mobile data.</td></tr>
-      <tr><td class="k">Upside down</td><td>Press BOOT once.</td></tr>
-      <tr><td class="k">Forgot password</td><td>Hold BOOT 5 s.</td></tr>
-    </table>
-  </div>
-</div>
-
-<p class="more">All settings, Wi-Fi, password and more help: <b>see back</b></p>
+<p class="more">All settings, Wi-Fi, password and more help: <b>see back</b><br>Project page: <a href="https://h0lzh0lz.github.io/esp32-textdisplay/"><b>h0lzh0lz.github.io/esp32-textdisplay</b></a></p>
 
 <div class="foot"><span>Wi-Fi: <b>Textdisplay</b></span><span>Password: none (default)</span><span>Address: <b>192.168.4.1</b></span></div>
 </div>

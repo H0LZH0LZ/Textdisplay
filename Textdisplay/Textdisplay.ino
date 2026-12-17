@@ -480,11 +480,11 @@ static void handleScreen() {
   for (int i = 0; i < N;) {
     int k = 1;
     while (i + k < N && fb[i + k] == fb[i] && k < 65535) k++;
+    if (n + 4 > sizeof(buf)) { server.sendContent((const char *)buf, n); n = 0; }   // erst senden, dann weiterschreiben
     uint16_t run[2] = {(uint16_t)k, fb[i]};
     memcpy(buf + n, run, 4);
     n += 4;
     i += k;
-    if (n == sizeof(buf)) { server.sendContent((const char *)buf, n); n = 0; }
   }
   if (n) server.sendContent((const char *)buf, n);
 }

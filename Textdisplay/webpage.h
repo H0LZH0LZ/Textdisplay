@@ -287,7 +287,7 @@ async function send(live){
  const d=new URLSearchParams(),all=new FormData(f);
  dirty.forEach(k=>{if(k==='flip'||k==='clock')d.set(k,f[k].checked?1:0);else if(all.has(k))d.set(k,all.get(k))});
  dirty.clear();
- if(live)d.set('live',1);
+ if(live)d.set('live',1);else d.set('save',1);   // nie mit leerem Inhalt senden
  const r=await fetch('/api/config',{method:'POST',body:d}).catch(()=>({ok:false}));   // Geraet nicht erreichbar
  if(!live)note(r.ok,r.ok?T('Gespeichert ✓','Saved ✓'):T('Fehler beim Speichern','Error while saving'));
 }
